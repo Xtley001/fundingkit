@@ -1,0 +1,8 @@
+[package]
+name = "legkit"
+version = "0.0.1"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Packaging preview for legkit, part of the fundingkit project."
+
+[workspace]

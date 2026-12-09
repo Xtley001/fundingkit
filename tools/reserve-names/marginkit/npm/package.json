@@ -1,0 +1,7 @@
+{
+  "name": "marginkit",
+  "version": "0.0.1",
+  "description": "Packaging preview for marginkit, part of the fundingkit project.",
+  "license": "MIT OR Apache-2.0",
+  "main": "index.js"
+}

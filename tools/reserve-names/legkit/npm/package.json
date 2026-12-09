@@ -1,0 +1,7 @@
+{
+  "name": "legkit",
+  "version": "0.0.1",
+  "description": "Packaging preview for legkit, part of the fundingkit project.",
+  "license": "MIT OR Apache-2.0",
+  "main": "index.js"
+}

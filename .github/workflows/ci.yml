@@ -1,0 +1,104 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  rust:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: cargo fmt --all -- --check
+      - run: cargo build --workspace --locked
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test -p fundingkit -p fundingkit-schema
+  codegen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo run -p fundingkit-schema --bin codegen -- --check
+  python:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.10', '3.11', '3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '${{ matrix.python }}'
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python python .venv
+      - run: uv pip install --group bindings/python/pyproject.toml:dev -e oracle
+      - run: uv run --no-project maturin develop --release --uv --manifest-path bindings/python/Cargo.toml
+      - run: uv run --no-project pytest bindings/python/tests oracle/tests tools/parity/test_runner.py
+      - run: uv run --no-project pyright -p bindings/python
+      - run: uv run --no-project ruff check bindings/python oracle
+  node:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '${{ matrix.node }}'
+      - run: npm ci --prefix bindings/node
+      - run: npm run build --prefix bindings/node
+      - run: npm test --prefix bindings/node
+      - run: npm run typecheck --prefix bindings/node
+  wasm:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: npm ci --prefix bindings/node
+      - run: rustup target add wasm32-unknown-unknown
+      - run: npm run build:wasm --prefix bindings/node
+      - run: npm run test:wasm --prefix bindings/node
+  parity:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python python .venv
+      - run: uv pip install --group bindings/python/pyproject.toml:dev -e oracle
+      - run: uv run --no-project maturin develop --release --uv --manifest-path bindings/python/Cargo.toml
+      - run: npm ci --prefix bindings/node
+      - run: npm run build --prefix bindings/node
+      - run: rustup target add wasm32-unknown-unknown
+      - run: npm run build:wasm --prefix bindings/node
+      - run: uv run --no-project python tools/parity/run.py
