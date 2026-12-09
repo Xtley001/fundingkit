@@ -1,0 +1,11 @@
+{
+  "type": "Fees",
+  "valid": [
+    { "makerPerp": 0.00015, "takerPerp": 0.00045, "source": "tier" },
+    { "makerPerp": 0.0, "takerPerp": 0.0004, "makerSpot": 0.0004, "takerSpot": 0.0007, "source": "live" }
+  ],
+  "invalid": [
+    { "makerPerp": 0.00015, "takerPerp": 0.00045, "source": "Tier" },
+    { "makerPerp": 0.00015, "takerPerp": 0.00045 }
+  ]
+}

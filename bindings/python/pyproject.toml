@@ -1,0 +1,44 @@
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "fundingkit"
+description = "Funding-rate and carry math for perpetual futures: unit-safe, deterministic, no I/O."
+readme = "../../README.md"
+license = "MIT OR Apache-2.0"
+requires-python = ">=3.10"
+keywords = ["funding rate", "perpetual futures", "crypto", "carry", "basis", "hyperliquid", "binance"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Topic :: Office/Business :: Financial :: Investment",
+  "Programming Language :: Rust",
+  "Programming Language :: Python :: 3",
+]
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/fundingkit/fundingkit"
+
+[dependency-groups]
+dev = ["pytest>=8", "hypothesis>=6.100", "pyright>=1.1.400", "ruff>=0.8", "maturin>=1.16,<2"]
+
+[tool.maturin]
+python-source = "python"
+module-name = "fundingkit._native"
+features = ["pyo3/extension-module"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.pyright]
+include = ["python", "tests"]
+extraPaths = ["python", "../../oracle"]
+typeCheckingMode = "strict"
+pythonVersion = "3.10"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+extend-exclude = ["python/fundingkit/schema.py"]

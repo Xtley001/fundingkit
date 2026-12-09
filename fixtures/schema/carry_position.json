@@ -1,0 +1,13 @@
+{
+  "type": "CarryPosition",
+  "valid": [
+    { "openedAt": 1765000000000, "legs": [
+      { "venue": "hyperliquid", "symbol": "BTC", "kind": "perp", "side": "short", "qty": 0.5, "entryPrice": 100000.0 },
+      { "venue": "hyperliquid", "symbol": "UBTC/USDC", "kind": "spot", "side": "long", "qty": 0.5, "entryPrice": 100020.0 }
+    ] }
+  ],
+  "invalid": [
+    { "openedAt": 1765000000000, "legs": [ { "venue": "hyperliquid", "symbol": "BTC", "kind": "swap", "side": "short", "qty": 0.5, "entryPrice": 100000.0 } ] },
+    { "openedAt": 1765000000000, "legs": {} }
+  ]
+}

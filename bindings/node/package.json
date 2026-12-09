@@ -1,0 +1,33 @@
+{
+  "name": "fundingkit",
+  "version": "0.0.1",
+  "description": "Unit-safe funding-rate math",
+  "license": "MIT OR Apache-2.0",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./schema": {
+      "types": "./schema.d.ts"
+    }
+  },
+  "napi": {
+    "binaryName": "fundingkit"
+  },
+  "scripts": {
+    "build": "napi build --platform --release",
+    "test": "node --test test/*.test.cjs",
+    "typecheck": "tsc --strict --noEmit --target es2022 --module nodenext schema.d.ts test/schema.ts",
+    "build:wasm": "wasm-pack build ../wasm --target nodejs --release",
+    "test:wasm": "node --test ../wasm/test/*.test.cjs"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.12.0",
+    "fast-check": "^4.11.0",
+    "typescript": "^7.0.2",
+    "wasm-pack": "^0.15.1"
+  }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "fundingkit-parity"
+description = "Runs parity cases through the Rust core and prints the results as JSON."
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+fundingkit.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+
+[lints]
+workspace = true

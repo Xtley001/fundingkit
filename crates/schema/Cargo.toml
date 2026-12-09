@@ -1,0 +1,25 @@
+[package]
+name = "fundingkit-schema"
+description = "Shared data types for fundingkit (funding rates, payments, fees, legs). Source of truth for the TypeScript and Python types."
+keywords = ["funding-rate", "perpetual", "schema"]
+categories = ["finance", "data-structures"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[[bin]]
+name = "codegen"
+path = "src/bin/codegen.rs"
+
+[lints]
+workspace = true

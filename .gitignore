@@ -1,0 +1,15 @@
+target/
+node_modules/
+.venv/
+bindings/wasm/pkg/
+*.node
+*.pyd
+*.pdb
+*.so
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+dist/
+build/

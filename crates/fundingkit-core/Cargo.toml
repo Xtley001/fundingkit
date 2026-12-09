@@ -1,0 +1,21 @@
+[package]
+name = "fundingkit"
+description = "Funding-rate and carry math for perpetual futures: unit-safe, deterministic, no I/O."
+keywords = ["funding-rate", "perpetual", "crypto", "carry", "finance"]
+categories = ["finance", "mathematics"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
