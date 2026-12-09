@@ -61,6 +61,7 @@ jobs:
       - run: npm ci --prefix bindings/node
       - run: npm run build --prefix bindings/node
       - run: npm test --prefix bindings/node
+      - run: npm run test:package --prefix bindings/node
       - run: npm run typecheck --prefix bindings/node
   wasm:
     runs-on: ${{ matrix.os }}
@@ -78,6 +79,7 @@ jobs:
       - run: rustup target add wasm32-unknown-unknown
       - run: npm run build:wasm --prefix bindings/node
       - run: npm run test:wasm --prefix bindings/node
+      - run: npm run test:wasm-package --prefix bindings/node
   parity:
     runs-on: ${{ matrix.os }}
     strategy:

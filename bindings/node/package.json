@@ -5,6 +5,7 @@
   "license": "MIT OR Apache-2.0",
   "main": "index.js",
   "types": "index.d.ts",
+  "files": ["index.js", "index.d.ts", "schema.d.ts", "*.node", "LICENSE-MIT", "LICENSE-APACHE"],
   "exports": {
     ".": {
       "types": "./index.d.ts",
@@ -20,6 +21,8 @@
   "scripts": {
     "build": "napi build --platform --release",
     "test": "node --test test/*.test.cjs",
+    "test:package": "node ../../tools/check-js-package.mjs . index.js index.d.ts schema.d.ts",
+    "test:wasm-package": "node ../../tools/check-js-package.mjs ../wasm/pkg fundingkit_wasm.js fundingkit_wasm.d.ts fundingkit_wasm_bg.wasm",
     "typecheck": "tsc --strict --noEmit --target es2022 --module nodenext schema.d.ts test/schema.ts",
     "build:wasm": "wasm-pack build ../wasm --target nodejs --release",
     "test:wasm": "node --test ../wasm/test/*.test.cjs"

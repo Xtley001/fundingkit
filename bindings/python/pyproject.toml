@@ -7,6 +7,7 @@ name = "fundingkit"
 description = "Funding-rate and carry math for perpetual futures: unit-safe, deterministic, no I/O."
 readme = "../../README.md"
 license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.10"
 keywords = ["funding rate", "perpetual futures", "crypto", "carry", "basis", "hyperliquid", "binance"]
 classifiers = [
@@ -25,6 +26,7 @@ Repository = "https://github.com/fundingkit/fundingkit"
 dev = ["pytest>=8", "hypothesis>=6.100", "pyright>=1.1.400", "ruff>=0.8", "maturin>=1.16,<2"]
 
 [tool.maturin]
+exclude = ["**/__pycache__/**", "**/*.pyc"]
 python-source = "python"
 module-name = "fundingkit._native"
 features = ["pyo3/extension-module"]
