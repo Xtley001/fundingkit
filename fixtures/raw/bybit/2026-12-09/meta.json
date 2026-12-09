@@ -1,0 +1,26 @@
+{
+  "funding": {
+    "url": "https://api.bybit.com/v5/market/funding/history?category=linear&symbol=BTCUSDT&limit=3",
+    "fetchedAt": "2026-12-09T12:01:31.548Z",
+    "docs": "https://bybit-exchange.github.io/docs/v5/market/history-fund-rate",
+    "error": "fetch failed: Connect Timeout Error (attempted addresses: 108.156.147.54:443, timeout: 10000ms)"
+  },
+  "prices": {
+    "url": "https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT",
+    "fetchedAt": "2026-12-09T12:01:42.307Z",
+    "docs": "https://bybit-exchange.github.io/docs/v5/market/history-fund-rate",
+    "error": "fetch failed: Connect Timeout Error (attempted addresses: 108.156.147.100:443, timeout: 10000ms)"
+  },
+  "premium": {
+    "url": "https://api.bybit.com/v5/market/premium-index-price-kline?category=linear&symbol=BTCUSDT&interval=60&limit=3",
+    "fetchedAt": "2026-12-09T12:01:53.183Z",
+    "docs": "https://bybit-exchange.github.io/docs/v5/market/history-fund-rate",
+    "error": "fetch failed: Connect Timeout Error (attempted addresses: 108.156.147.100:443, timeout: 10000ms)"
+  },
+  "margin": {
+    "url": "https://api.bybit.com/v5/market/risk-limit?category=linear&symbol=BTCUSDT",
+    "fetchedAt": "2026-12-09T12:02:03.877Z",
+    "docs": "https://bybit-exchange.github.io/docs/v5/market/history-fund-rate",
+    "error": "fetch failed: Connect Timeout Error (attempted addresses: 108.156.147.100:443, timeout: 10000ms)"
+  }
+}

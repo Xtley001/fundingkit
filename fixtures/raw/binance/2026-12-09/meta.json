@@ -1,0 +1,17 @@
+{
+  "funding": {
+    "url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=3",
+    "fetchedAt": "2026-12-09T11:56:10.634Z",
+    "docs": "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api"
+  },
+  "prices": {
+    "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT",
+    "fetchedAt": "2026-12-09T11:56:12.751Z",
+    "docs": "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api"
+  },
+  "premium": {
+    "url": "https://fapi.binance.com/fapi/v1/premiumIndexKlines?symbol=BTCUSDT&interval=1h&limit=3",
+    "fetchedAt": "2026-12-09T11:56:13.188Z",
+    "docs": "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api"
+  }
+}
