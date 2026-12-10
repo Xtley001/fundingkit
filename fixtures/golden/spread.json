@@ -1,0 +1,94 @@
+{
+ "function": "spread",
+ "description": "Funding earned by short one perp and long another, per the shorter interval.",
+ "derivation": "short − long, both expressed per min(short interval, long interval).",
+ "tolerance": {
+  "relative": 1e-12
+ },
+ "cases": [
+  {
+   "id": "short-binance-long-hl",
+   "args": {
+    "short": {
+     "value": 0.0001,
+     "interval": "8h"
+    },
+    "long": {
+     "value": -5e-05,
+     "interval": "1h"
+    }
+   },
+   "expect": {
+    "value": "0.0000625",
+    "intervalMs": 3600000
+   }
+  },
+  {
+   "id": "same-interval",
+   "args": {
+    "short": {
+     "value": 0.0003,
+     "interval": "8h"
+    },
+    "long": {
+     "value": 0.0001,
+     "interval": "8h"
+    }
+   },
+   "expect": {
+    "value": "0.0002",
+    "intervalMs": 28800000
+   }
+  },
+  {
+   "id": "equal-rates",
+   "args": {
+    "short": {
+     "value": 0.0001,
+     "interval": "1h"
+    },
+    "long": {
+     "value": 0.0008,
+     "interval": "8h"
+    }
+   },
+   "expect": {
+    "value": "0",
+    "intervalMs": 3600000
+   }
+  },
+  {
+   "id": "losing-spread",
+   "args": {
+    "short": {
+     "value": -0.0001,
+     "interval": "4h"
+    },
+    "long": {
+     "value": 0.0001,
+     "interval": "1h"
+    }
+   },
+   "expect": {
+    "value": "-0.000125",
+    "intervalMs": 3600000
+   }
+  },
+  {
+   "id": "err-overflow",
+   "args": {
+    "short": {
+     "value": 1.7e+308,
+     "interval": "1h"
+    },
+    "long": {
+     "value": -1.7e+308,
+     "interval": "1h"
+    }
+   },
+   "expect": {
+    "error": "overflow"
+   }
+  }
+ ]
+}

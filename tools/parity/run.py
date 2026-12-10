@@ -1,10 +1,12 @@
 """Parity runner: one case set, every runtime, identical answers.
 
-For each case set (the golden fixture plus seeded random cases) this runs the
-Rust core, the Python wheel, the Node addon and the WASM build, then checks:
+For each case set (every golden fixture plus seeded random cases for every
+function) this runs the Rust core, the Python wheel, the Node addon and the
+WASM build, then checks:
 
 1. golden:  every runtime matches the hand-derived expected values (rel 1e-12)
-2. oracle:  every runtime is within 2 ulp of the exact Decimal/Fraction oracle
+2. oracle:  every runtime agrees with the exact Fraction/Decimal oracle:
+            to_interval within 2 ulp, the rest within 1e-12 of the error scale
 3. parity:  all runtimes return bit-identical results and identical error codes
 
 usage: python tools/parity/run.py [--runtimes rust,python,node,wasm] [--random N] [--seed S]
@@ -18,8 +20,8 @@ import json
 import math
 import os
 import random
-import subprocess
 import struct
+import subprocess
 import sys
 import tempfile
 from decimal import Decimal
@@ -28,9 +30,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "oracle"))
-from fundingkit_oracle import OracleError, interval_ms, nearest_float, to_interval  # noqa: E402
+from fundingkit_oracle import OracleError, interval_ms, nearest_float, to_interval
+from fundingkit_oracle.core_math import evaluate
 
-GOLDEN = ROOT / "fixtures/golden/to_interval.json"
+GOLDEN_DIR = ROOT / "fixtures/golden"
+GOLDEN = GOLDEN_DIR / "to_interval.json"
+TOL = Fraction(1, 10**12)
 UNITS = ["ms", "s", "m", "h", "d", "w"]
 
 
@@ -94,12 +99,78 @@ def ulp_distance(a: float, b: float) -> int:
     return abs(key(a) - key(b))
 
 
+def adapter_case(c: dict) -> dict:
+    """Legacy to_interval cases keep their arguments at the top level."""
+    if "fn" in c:
+        return {"id": c["id"], "fn": c["fn"], "args": c["args"]}
+    return {"id": c["id"], "fn": "to_interval", "args": {"rate": c["rate"], "target": c["target"]}}
+
+
+def canonical(o: dict):
+    if "error" in o:
+        return ("error", o["error"])
+    return tuple(sorted(
+        (k, v if v is None or isinstance(v, int) else struct.pack(">d", float(v))) for k, v in o.items()
+    ))
+
+
+def check_generic(c: dict, outs: dict[str, dict], golden: bool) -> list[str]:
+    errors: list[str] = []
+    cid, fn = c["id"], c["fn"]
+    if len({canonical(o) for o in outs.values()}) != 1:
+        return [f"PARITY {fn}/{cid}: {outs}"]
+    out = next(iter(outs.values()))
+    try:
+        want = evaluate(fn, c["args"])
+    except OracleError as e:
+        if out.get("error") != e.code:
+            errors.append(f"ORACLE {fn}/{cid}: oracle says {e.code}, runtimes say {out}")
+        want = None
+    if want is not None:
+        if "error" in out:
+            errors.append(f"ORACLE {fn}/{cid}: oracle has a result, runtimes say {out}")
+        else:
+            for field, (exact, scale) in want.items():
+                g = out.get(field)
+                if exact is None or field == "intervalMs":
+                    if g != exact:
+                        errors.append(f"ORACLE {fn}/{cid}.{field}: want {exact}, got {g}")
+                elif g is None or abs(Fraction(float(g)) - Fraction(exact)) > TOL * Fraction(scale) + Fraction(1, 10**300):
+                    errors.append(f"ORACLE {fn}/{cid}.{field}: got {g}, exact {float(exact)!r}")
+    if golden:
+        expect = c["expect"]
+        if "error" in expect:
+            if out.get("error") != expect["error"]:
+                errors.append(f"GOLDEN {fn}/{cid}: expected error {expect['error']}, got {out}")
+        elif "error" in out:
+            errors.append(f"GOLDEN {fn}/{cid}: expected {expect}, got {out}")
+        else:
+            for field, w in expect.items():
+                g = out.get(field)
+                if w is None or isinstance(w, int):
+                    ok = g == w
+                else:
+                    want_f, got_f = Fraction(Decimal(w)), Fraction(float(g)) if g is not None else None
+                    ok = got_f is not None and abs(got_f - want_f) <= abs(want_f) * TOL
+                if not ok:
+                    errors.append(f"GOLDEN {fn}/{cid}.{field}: expected {w}, got {g}")
+    return errors
+
+
 def check(cases: list[dict], results: dict[str, dict], golden: bool) -> list[str]:
     errors: list[str] = []
     runtimes = list(results)
     for c in cases:
         cid = c["id"]
         outs = {rt: results[rt].get(cid) for rt in runtimes}
+        if "fn" in c and c["fn"] != "to_interval":
+            if any(o is None for o in outs.values()):
+                errors.append(f"MISSING {cid}: {outs}")
+            else:
+                errors.extend(check_generic(c, outs, golden))
+            continue
+        if "fn" in c:  # generic-form to_interval case
+            c = {"id": cid, **c["args"], **({"expect": c["expect"]} if "expect" in c else {})}
         # 3. parity: identical everywhere (compare parsed bits, not text)
         if any(o is None for o in outs.values()):
             errors.append(f"MISSING {cid}: {outs}")
@@ -147,6 +218,63 @@ def check(cases: list[dict], results: dict[str, dict], golden: bool) -> list[str
     return errors
 
 
+def random_core_math(n: int, seed: int) -> list[dict]:
+    """Seeded valid (and occasionally invalid) inputs for every L2 function."""
+    rng = random.Random(seed)
+    ivs = ["1m", "5m", "1h", "4h", "8h", "1d", "1w", 1, 1000, 3_600_000]
+
+    def rate(lo=-0.05, hi=0.05):
+        return {"value": rng.uniform(lo, hi), "interval": rng.choice(ivs)}
+
+    def method():
+        return rng.choice(["simple", "compound"])
+
+    def book(side):
+        price, levels = rng.uniform(1, 1e5), []
+        for _ in range(rng.randint(1, 25)):
+            levels.append([price, rng.uniform(1e-3, 50)])
+            price = price * (1 + rng.uniform(1e-5, 1e-2) * (1 if side == "buy" else -1))
+        return levels
+
+    def walk():
+        side = rng.choice(["buy", "sell"])
+        levels = book(side)
+        return {"levels": levels, "side": side, "qty": sum(x[1] for x in levels) * rng.uniform(0.001, 0.999)}
+
+    gens = {
+        "normalize": lambda: {"value": rng.uniform(-1e4, 1e4), "unit": rng.choice(["decimal", "percent", "bps"]),
+                              "interval": rng.choice(ivs)},
+        "annualize": lambda: {"rate": rate(), "method": method()},
+        "deannualize": lambda: {"annual": rng.uniform(-0.99, 20), "method": method(), "interval": rng.choice(ivs)},
+        "annualize_history": lambda: {"rates": [rate(-0.01, 0.01) for _ in range(rng.randint(1, 60))],
+                                      "method": method()},
+        "round_trip_cost": lambda: {"legs": [{"maker": rng.uniform(-2, 5), "taker": rng.uniform(0, 20)}
+                                             for _ in range(rng.randint(1, 4))], "makerFraction": rng.random()},
+        "walk_book": walk,
+        "breakeven_hours": lambda: {"rate": rate(), "cost": rng.uniform(-0.001, 0.02)},
+        "net_carry": lambda: {"rate": rate(), "hold": rng.choice(ivs + ["72h", "30d"]),
+                              "cost": rng.uniform(-0.001, 0.02), "notional": rng.uniform(0, 1e7)},
+        "spread": lambda: {"short": rate(), "long": rate()},
+    }
+    cases = []
+    for fn, gen in gens.items():
+        for i in range(n):
+            cases.append({"id": f"rand-{fn}-{i}", "fn": fn, "args": gen()})
+    return cases
+
+
+def golden_cases() -> list[dict]:
+    cases = []
+    for path in sorted(GOLDEN_DIR.glob("*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        for c in doc["cases"]:
+            if doc["function"] == "to_interval":
+                cases.append(c)
+            else:
+                cases.append({**c, "id": f"{doc['function']}/{c['id']}", "fn": doc["function"]})
+    return cases
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runtimes", default="rust,python,node,wasm")
@@ -155,13 +283,16 @@ def main() -> int:
     args = ap.parse_args()
     runtimes = args.runtimes.split(",")
 
-    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
-    sets = [("golden", golden["cases"], True), ("random", random_cases(args.random, args.seed), False)]
+    sets = [
+        ("golden", golden_cases(), True),
+        ("random", random_cases(args.random, args.seed), False),
+        ("random-core-math", random_core_math(max(args.random // 5, 1), args.seed + 1), False),
+    ]
     failed = False
     with tempfile.TemporaryDirectory() as tmp:
         for name, cases, is_golden in sets:
             path = Path(tmp) / f"{name}.json"
-            path.write_text(json.dumps({"cases": cases}), encoding="utf-8")
+            path.write_text(json.dumps({"cases": [adapter_case(c) for c in cases]}), encoding="utf-8")
             results = {rt: run(rt, path) for rt in runtimes}
             errors = check(cases, results, is_golden)
             print(f"{name}: {len(cases)} cases x {len(runtimes)} runtimes ({', '.join(runtimes)}): "

@@ -62,3 +62,151 @@ pub fn to_interval(rate: &Rate, interval_: &JsValue) -> Result<Rate, JsError> {
         .map(Rate)
         .map_err(|e| err(&e))
 }
+
+fn core<T>(r: Result<T, fundingkit::Error>) -> Result<T, JsError> {
+    r.map_err(|e| err(&e))
+}
+
+fn invalid(detail: &str) -> JsError {
+    err(&fundingkit::Error::new(
+        fundingkit::ErrorCode::InvalidArgument,
+        detail,
+    ))
+}
+
+fn get(obj: &JsValue, key: &str) -> JsValue {
+    js_sys::Reflect::get(obj, &JsValue::from_str(key)).unwrap_or(JsValue::UNDEFINED)
+}
+
+fn num(v: &JsValue, what: &str) -> Result<f64, JsError> {
+    v.as_f64()
+        .ok_or_else(|| invalid(&format!("{what} must be a number")))
+}
+
+fn array(v: &JsValue, what: &str) -> Result<js_sys::Array, JsError> {
+    if js_sys::Array::is_array(v) {
+        Ok(js_sys::Array::from(v))
+    } else {
+        Err(invalid(&format!("{what} must be an array")))
+    }
+}
+
+fn object(fields: &[(&str, f64)]) -> JsValue {
+    let o = js_sys::Object::new();
+    for (k, v) in fields {
+        let _ = js_sys::Reflect::set(&o, &JsValue::from_str(k), &JsValue::from_f64(*v));
+    }
+    o.into()
+}
+
+/// Turn a quoted number into a Rate: `normalize(0.01, "percent", "1h")` is `Rate(0.0001, "1h")`.
+#[wasm_bindgen]
+pub fn normalize(value: f64, unit: &str, interval_: &JsValue) -> Result<Rate, JsError> {
+    let unit = core(fundingkit::RateUnit::parse(unit))?;
+    core(fundingkit::normalize(value, unit, interval(interval_)?)).map(Rate)
+}
+
+/// Annual rate of `rate` as a decimal: "simple" (APR) or "compound" (APY), 365-day year.
+#[wasm_bindgen]
+pub fn annualize(rate: &Rate, method: &str) -> Result<f64, JsError> {
+    core(fundingkit::annualize(
+        rate.0,
+        core(fundingkit::Method::parse(method))?,
+    ))
+}
+
+/// The per-`interval` Rate whose annual rate is `annual`.
+#[wasm_bindgen]
+pub fn deannualize(annual: f64, method: &str, interval_: &JsValue) -> Result<Rate, JsError> {
+    let m = core(fundingkit::Method::parse(method))?;
+    core(fundingkit::deannualize(annual, m, interval(interval_)?)).map(Rate)
+}
+
+/// Realized annual rate of consecutive rates (`Rate` or `{ value, interval }`).
+#[wasm_bindgen(js_name = annualizeHistory)]
+pub fn annualize_history(rates: &JsValue, method: &str) -> Result<f64, JsError> {
+    let mut v = Vec::new();
+    for r in array(rates, "rates")?.iter() {
+        let i = interval(&get(&r, "interval"))?;
+        v.push(core(fundingkit::Rate::new(
+            num(&get(&r, "value"), "value")?,
+            i,
+        ))?);
+    }
+    core(fundingkit::annualize_history(
+        &v,
+        core(fundingkit::Method::parse(method))?,
+    ))
+}
+
+/// Cost of opening and closing every leg (`{ maker, taker }` in bps) once, as a
+/// decimal of one leg's notional.
+#[wasm_bindgen(js_name = roundTripCost)]
+pub fn round_trip_cost(legs: &JsValue, maker_fraction: f64) -> Result<f64, JsError> {
+    let mut v = Vec::new();
+    for l in array(legs, "legs")?.iter() {
+        let maker = core(fundingkit::Bps::new(num(&get(&l, "maker"), "maker")?))?;
+        let taker = core(fundingkit::Bps::new(num(&get(&l, "taker"), "taker")?))?;
+        v.push(fundingkit::Fees::new(maker, taker));
+    }
+    core(fundingkit::round_trip_cost(&v, maker_fraction))
+}
+
+/// Fill `qty` against one side of a book: `levels` is `[[price, size], ...]`, best first.
+/// Returns `{ avgPrice, worstPrice, slippage }`.
+#[wasm_bindgen(js_name = walkBook)]
+pub fn walk_book(levels: &JsValue, side: &str, qty: f64) -> Result<JsValue, JsError> {
+    let side = core(fundingkit::Side::parse(side))?;
+    let mut book = Vec::new();
+    for l in array(levels, "levels")?.iter() {
+        let l = array(&l, "each level")?;
+        if l.length() != 2 {
+            return Err(invalid("each level must be [price, size]"));
+        }
+        book.push(fundingkit::BookLevel {
+            price: num(&l.get(0), "price")?,
+            size: num(&l.get(1), "size")?,
+        });
+    }
+    let f = core(fundingkit::walk_book(&book, side, qty))?;
+    Ok(object(&[
+        ("avgPrice", f.avg_price),
+        ("worstPrice", f.worst_price),
+        ("slippage", f.slippage),
+    ]))
+}
+
+/// Hours until funding at `rate` pays back `cost` (decimal of notional); null if never.
+#[wasm_bindgen(js_name = breakevenHours)]
+pub fn breakeven_hours(rate: &Rate, cost: f64) -> Result<JsValue, JsError> {
+    Ok(core(fundingkit::breakeven_hours(rate.0, cost))?.map_or(JsValue::NULL, JsValue::from_f64))
+}
+
+/// Carry of holding `notional` for `hold` at `rate`, paying `cost` once.
+/// Returns `{ gross, fees, net, apr }`.
+#[wasm_bindgen(js_name = netCarry)]
+pub fn net_carry(
+    rate: &Rate,
+    hold: &JsValue,
+    cost: f64,
+    notional: f64,
+) -> Result<JsValue, JsError> {
+    let c = core(fundingkit::net_carry(
+        rate.0,
+        interval(hold)?,
+        cost,
+        notional,
+    ))?;
+    Ok(object(&[
+        ("gross", c.gross),
+        ("fees", c.fees),
+        ("net", c.net),
+        ("apr", c.apr),
+    ]))
+}
+
+/// Funding earned short `shortLeg` and long `longLeg`, per the shorter interval.
+#[wasm_bindgen]
+pub fn spread(short_leg: &Rate, long_leg: &Rate) -> Result<Rate, JsError> {
+    core(fundingkit::spread(short_leg.0, long_leg.0)).map(Rate)
+}

@@ -11,6 +11,11 @@ pub enum ErrorCode {
     NonFiniteRate,
     /// The result is too large to represent as a finite `f64`.
     Overflow,
+    /// An argument is outside its documented domain (non-finite amount,
+    /// fraction outside 0..=1, unknown method name, unsorted book, …).
+    InvalidArgument,
+    /// The order book does not hold enough size to fill the quantity.
+    InsufficientLiquidity,
 }
 
 impl ErrorCode {
@@ -20,6 +25,8 @@ impl ErrorCode {
             ErrorCode::InvalidInterval => "invalid_interval",
             ErrorCode::NonFiniteRate => "non_finite_rate",
             ErrorCode::Overflow => "overflow",
+            ErrorCode::InvalidArgument => "invalid_argument",
+            ErrorCode::InsufficientLiquidity => "insufficient_liquidity",
         }
     }
 }

@@ -1,4 +1,5 @@
-from typing import final
+from collections.abc import Sequence
+from typing import Literal, final
 
 class FundingkitError(ValueError):
     code: str
@@ -18,3 +19,65 @@ class Rate:
 
 def to_interval(rate: Rate, interval: str | float, /) -> Rate:
     """Express ``rate`` per a different interval by linear scaling: 0.0001 per 1h -> 0.0008 per 8h."""
+
+def normalize(value: float, unit: Literal["decimal", "percent", "bps"], interval: str | float, /) -> Rate:
+    """Turn a quoted number into a Rate: ``normalize(0.01, "percent", "1h")`` is ``Rate(0.0001, "1h")``."""
+
+def annualize(rate: Rate, method: Literal["simple", "compound"], /) -> float:
+    """Annual rate of ``rate`` as a decimal: "simple" (APR) or "compound" (APY), 365-day year."""
+
+def deannualize(annual: float, method: Literal["simple", "compound"], interval: str | float, /) -> Rate:
+    """The per-``interval`` Rate whose annual rate is ``annual``."""
+
+def annualize_history(rates: Sequence[Rate], method: Literal["simple", "compound"], /) -> float:
+    """Realized annual rate of consecutive rates, each paid once over its own interval."""
+
+@final
+class Fees:
+    """One market's fees per side traded, in basis points (negative = rebate)."""
+
+    def __init__(self, maker_bps: float, taker_bps: float, /) -> None: ...
+    @property
+    def maker_bps(self) -> float: ...
+    @property
+    def taker_bps(self) -> float: ...
+    def __eq__(self, other: object) -> bool: ...
+
+def round_trip_cost(legs: Sequence[Fees], maker_fraction: float, /) -> float:
+    """Cost of opening and closing every leg once, as a decimal of one leg's notional."""
+
+@final
+class Fill:
+    """Result of walking an order book."""
+
+    @property
+    def avg_price(self) -> float: ...
+    @property
+    def worst_price(self) -> float: ...
+    @property
+    def slippage(self) -> float: ...
+
+def walk_book(levels: Sequence[tuple[float, float]], side: Literal["buy", "sell"], qty: float, /) -> Fill:
+    """Fill ``qty`` against one side of a book: ``levels`` is [(price, size), ...], best first."""
+
+def breakeven_hours(rate: Rate, cost: float, /) -> float | None:
+    """Hours until funding at ``rate`` pays back ``cost`` (decimal of notional); None if never."""
+
+@final
+class Carry:
+    """Carry of a position, in the units of ``notional``."""
+
+    @property
+    def gross(self) -> float: ...
+    @property
+    def fees(self) -> float: ...
+    @property
+    def net(self) -> float: ...
+    @property
+    def apr(self) -> float: ...
+
+def net_carry(rate: Rate, hold: str | float, cost: float, notional: float, /) -> Carry:
+    """Carry of holding ``notional`` for ``hold`` at ``rate``, paying ``cost`` (decimal of notional) once."""
+
+def spread(short_leg: Rate, long_leg: Rate, /) -> Rate:
+    """Funding earned short ``short_leg`` and long ``long_leg``, per the shorter interval."""

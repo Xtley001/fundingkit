@@ -1,0 +1,161 @@
+{
+ "function": "annualize_history",
+ "description": "Realized annual rate of consecutive rates, each paid once over its interval.",
+ "derivation": "simple = Σ rᵢ × 365d / Σ intervalᵢ; compound = Π(1 + rᵢ)^(365d / Σ intervalᵢ) − 1.",
+ "tolerance": {
+  "relative": 1e-12
+ },
+ "cases": [
+  {
+   "id": "simple-mixed-intervals",
+   "args": {
+    "rates": [
+     {
+      "value": 0.0001,
+      "interval": "1h"
+     },
+     {
+      "value": 0.0001,
+      "interval": "1h"
+     },
+     {
+      "value": 0.0001,
+      "interval": "1h"
+     },
+     {
+      "value": 0.0008,
+      "interval": "8h"
+     }
+    ],
+    "method": "simple"
+   },
+   "expect": {
+    "value": "0.876"
+   }
+  },
+  {
+   "id": "simple-single",
+   "args": {
+    "rates": [
+     {
+      "value": 0.0001,
+      "interval": "8h"
+     }
+    ],
+    "method": "simple"
+   },
+   "expect": {
+    "value": "0.1095"
+   }
+  },
+  {
+   "id": "simple-mixed-signs",
+   "args": {
+    "rates": [
+     {
+      "value": 0.0002,
+      "interval": "1h"
+     },
+     {
+      "value": -0.0001,
+      "interval": "1h"
+     }
+    ],
+    "method": "simple"
+   },
+   "expect": {
+    "value": "0.438"
+   }
+  },
+  {
+   "id": "compound-single-equals-annualize",
+   "args": {
+    "rates": [
+     {
+      "value": 0.0001,
+      "interval": "1h"
+     }
+    ],
+    "method": "compound"
+   },
+   "expect": {
+    "value": "1.4011702025516668965186570311523561484355"
+   }
+  },
+  {
+   "id": "compound-mixed-intervals",
+   "args": {
+    "rates": [
+     {
+      "value": 0.0001,
+      "interval": "1h"
+     },
+     {
+      "value": 0.0001,
+      "interval": "1h"
+     },
+     {
+      "value": 0.0001,
+      "interval": "1h"
+     },
+     {
+      "value": 0.0008,
+      "interval": "8h"
+     }
+    ],
+    "method": "compound"
+   },
+   "expect": {
+    "value": "1.40063516592737891206736012771419149293"
+   }
+  },
+  {
+   "id": "compound-two-years",
+   "args": {
+    "rates": [
+     {
+      "value": 0.21,
+      "interval": "365d"
+     },
+     {
+      "value": 0,
+      "interval": "365d"
+     }
+    ],
+    "method": "compound"
+   },
+   "expect": {
+    "value": "0.1"
+   }
+  },
+  {
+   "id": "err-empty",
+   "args": {
+    "rates": [],
+    "method": "simple"
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  },
+  {
+   "id": "err-compound-minus-100pct",
+   "args": {
+    "rates": [
+     {
+      "value": 0.0001,
+      "interval": "1h"
+     },
+     {
+      "value": -1,
+      "interval": "1h"
+     }
+    ],
+    "method": "compound"
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  }
+ ]
+}

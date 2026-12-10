@@ -1,0 +1,235 @@
+{
+ "function": "walk_book",
+ "description": "Fill a quantity against one side of an order book.",
+ "derivation": "avg = Σ priceᵢ × takenᵢ / qty; slippage = (avg − best) / best buying, (best − avg) / best selling.",
+ "tolerance": {
+  "relative": 1e-12
+ },
+ "cases": [
+  {
+   "id": "buy-two-levels",
+   "args": {
+    "levels": [
+     [
+      100,
+      1
+     ],
+     [
+      101,
+      2
+     ],
+     [
+      103,
+      5
+     ]
+    ],
+    "side": "buy",
+    "qty": 2
+   },
+   "expect": {
+    "avgPrice": "100.5",
+    "worstPrice": "101",
+    "slippage": "0.005"
+   }
+  },
+  {
+   "id": "buy-inside-top",
+   "args": {
+    "levels": [
+     [
+      100,
+      1
+     ],
+     [
+      101,
+      2
+     ],
+     [
+      103,
+      5
+     ]
+    ],
+    "side": "buy",
+    "qty": 0.5
+   },
+   "expect": {
+    "avgPrice": "100",
+    "worstPrice": "100",
+    "slippage": "0"
+   }
+  },
+  {
+   "id": "buy-whole-book",
+   "args": {
+    "levels": [
+     [
+      100,
+      1
+     ],
+     [
+      101,
+      2
+     ],
+     [
+      103,
+      5
+     ]
+    ],
+    "side": "buy",
+    "qty": 8
+   },
+   "expect": {
+    "avgPrice": "102.125",
+    "worstPrice": "103",
+    "slippage": "0.02125"
+   }
+  },
+  {
+   "id": "sell-two-levels",
+   "args": {
+    "levels": [
+     [
+      100,
+      1
+     ],
+     [
+      99,
+      1
+     ]
+    ],
+    "side": "sell",
+    "qty": 2
+   },
+   "expect": {
+    "avgPrice": "99.5",
+    "worstPrice": "99",
+    "slippage": "0.005"
+   }
+  },
+  {
+   "id": "sell-eth-like",
+   "args": {
+    "levels": [
+     [
+      2000,
+      0.5
+     ],
+     [
+      1999.5,
+      0.5
+     ],
+     [
+      1999,
+      10
+     ]
+    ],
+    "side": "sell",
+    "qty": 1.5
+   },
+   "expect": {
+    "avgPrice": "1999.5",
+    "worstPrice": "1999",
+    "slippage": "0.00025"
+   }
+  },
+  {
+   "id": "err-too-shallow",
+   "args": {
+    "levels": [
+     [
+      100,
+      1
+     ],
+     [
+      101,
+      2
+     ]
+    ],
+    "side": "buy",
+    "qty": 3.5
+   },
+   "expect": {
+    "error": "insufficient_liquidity"
+   }
+  },
+  {
+   "id": "err-unsorted-for-side",
+   "args": {
+    "levels": [
+     [
+      100,
+      1
+     ],
+     [
+      101,
+      2
+     ]
+    ],
+    "side": "sell",
+    "qty": 1
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  },
+  {
+   "id": "err-zero-qty",
+   "args": {
+    "levels": [
+     [
+      100,
+      1
+     ],
+     [
+      101,
+      2
+     ],
+     [
+      103,
+      5
+     ]
+    ],
+    "side": "buy",
+    "qty": 0
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  },
+  {
+   "id": "err-empty-book",
+   "args": {
+    "levels": [],
+    "side": "buy",
+    "qty": 1
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  },
+  {
+   "id": "err-side",
+   "args": {
+    "levels": [
+     [
+      100,
+      1
+     ],
+     [
+      101,
+      2
+     ],
+     [
+      103,
+      5
+     ]
+    ],
+    "side": "long",
+    "qty": 1
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  }
+ ]
+}

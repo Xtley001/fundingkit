@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo install --locked cargo-mutants
-      - run: cargo mutants -p fundingkit
+      - run: cargo mutants -p fundingkit --minimum-test-timeout 60
   fuzz:
     runs-on: ubuntu-latest
     steps:
@@ -20,6 +20,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@nightly
       - run: cargo install --locked cargo-fuzz
       - run: cargo fuzz run interval_parse -- -max_total_time=3600
+      - run: cargo fuzz run core_math -- -max_total_time=3600
   coverage:
     runs-on: ubuntu-latest
     steps:
