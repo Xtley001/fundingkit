@@ -22,5 +22,66 @@ export declare class Rate {
   toString(): string
 }
 
+/** Annual rate of `rate` as a decimal: "simple" (APR) or "compound" (APY), 365-day year. */
+export declare function annualize(rate: Rate, method: 'simple' | 'compound'): number
+
+/** Realized annual rate of consecutive rates, each paid once over its own interval. */
+export declare function annualizeHistory(rates: Array<RateLike>, method: 'simple' | 'compound'): number
+
+/** Hours until funding at `rate` pays back `cost` (decimal of notional); null if never. */
+export declare function breakevenHours(rate: Rate, cost: number): number | null
+
+/** Carry of a position, in the units of `notional`. */
+export interface Carry {
+  /** Funding earned over the hold. */
+  gross: number
+  /** Trading costs. */
+  fees: number
+  /** gross - fees. */
+  net: number
+  /** Net return as a simple annual rate (APR), decimal. */
+  apr: number
+}
+
+/** The per-`interval` Rate whose annual rate is `annual`. */
+export declare function deannualize(annual: number, method: 'simple' | 'compound', interval: string | number): Rate
+
+/** One market's fees per side traded, in basis points (negative = rebate). */
+export interface FeeLeg {
+  maker: number
+  taker: number
+}
+
+/** Result of walking an order book. */
+export interface Fill {
+  /** Volume-weighted average fill price. */
+  avgPrice: number
+  /** Price of the last level touched. */
+  worstPrice: number
+  /** How much worse than the best price the average is, as a decimal (>= 0). */
+  slippage: number
+}
+
+/** Carry of holding `notional` for `hold` at `rate`, paying `cost` (decimal of notional) once. */
+export declare function netCarry(rate: Rate, hold: string | number, cost: number, notional: number): Carry
+
+/** Turn a quoted number into a Rate: `normalize(0.01, "percent", "1h")` is `Rate(0.0001, "1h")`. */
+export declare function normalize(value: number, unit: 'decimal' | 'percent' | 'bps', interval: string | number): Rate
+
+/** A rate as data: a `Rate` instance or a plain `{ value, interval }` object. */
+export interface RateLike {
+  value: number
+  interval: string | number
+}
+
+/** Cost of opening and closing every leg once, as a decimal of one leg's notional. */
+export declare function roundTripCost(legs: Array<FeeLeg>, makerFraction: number): number
+
+/** Funding earned short `shortLeg` and long `longLeg`, per the shorter interval. */
+export declare function spread(shortLeg: Rate, longLeg: Rate): Rate
+
 /** Express `rate` per a different interval by linear scaling: 0.0001 per 1h → 0.0008 per 8h. */
 export declare function toInterval(rate: Rate, interval: string | number): Rate
+
+/** Fill `qty` against one side of a book: `levels` is `[[price, size], ...]`, best first. */
+export declare function walkBook(levels: Array<[number, number]>, side: 'buy' | 'sell', qty: number): Fill

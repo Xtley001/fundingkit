@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 8848eeca5a7c8a6d606dee2b6076b9f10add8c644f9182c37310bd8f8d34bd94 # shrinks to r = Rate { value: -0.04684184823527016, interval: Interval(73020000) }

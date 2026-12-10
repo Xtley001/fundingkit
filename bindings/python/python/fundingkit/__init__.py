@@ -9,6 +9,39 @@ mistaken for an 8h one::
 """
 
 from . import schema
-from ._native import FundingkitError, Rate, to_interval
+from ._native import (
+    Carry,
+    Fees,
+    Fill,
+    FundingkitError,
+    Rate,
+    annualize,
+    annualize_history,
+    breakeven_hours,
+    deannualize,
+    net_carry,
+    normalize,
+    round_trip_cost,
+    spread,
+    to_interval,
+    walk_book,
+)
 
-__all__ = ["FundingkitError", "Rate", "schema", "to_interval"]
+__all__ = [
+    "Carry",
+    "Fees",
+    "Fill",
+    "FundingkitError",
+    "Rate",
+    "annualize",
+    "annualize_history",
+    "breakeven_hours",
+    "deannualize",
+    "net_carry",
+    "normalize",
+    "round_trip_cost",
+    "schema",
+    "spread",
+    "to_interval",
+    "walk_book",
+]

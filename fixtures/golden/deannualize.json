@@ -1,0 +1,92 @@
+{
+ "function": "deannualize",
+ "description": "The per-interval Rate whose annual rate is `annual`.",
+ "derivation": "simple = a × interval / 365d; compound = (1 + a)^(interval / 365d) − 1.",
+ "tolerance": {
+  "relative": 1e-12
+ },
+ "cases": [
+  {
+   "id": "simple-to-1h",
+   "args": {
+    "annual": 0.876,
+    "method": "simple",
+    "interval": "1h"
+   },
+   "expect": {
+    "value": "0.0001",
+    "intervalMs": 3600000
+   }
+  },
+  {
+   "id": "simple-to-8h",
+   "args": {
+    "annual": 0.1095,
+    "method": "simple",
+    "interval": "8h"
+   },
+   "expect": {
+    "value": "0.0001",
+    "intervalMs": 28800000
+   }
+  },
+  {
+   "id": "compound-to-1h",
+   "args": {
+    "annual": 1.4011702025516668,
+    "method": "compound",
+    "interval": "1h"
+   },
+   "expect": {
+    "value": "0.0001",
+    "intervalMs": 3600000
+   }
+  },
+  {
+   "id": "compound-one-year",
+   "args": {
+    "annual": 0.1,
+    "method": "compound",
+    "interval": "365d"
+   },
+   "expect": {
+    "value": "0.1",
+    "intervalMs": 31536000000
+   }
+  },
+  {
+   "id": "compound-half-year",
+   "args": {
+    "annual": 0.21,
+    "method": "compound",
+    "interval": 15768000000
+   },
+   "expect": {
+    "value": "0.1",
+    "intervalMs": 15768000000
+   }
+  },
+  {
+   "id": "err-compound-minus-150pct",
+   "args": {
+    "annual": -1.5,
+    "method": "compound",
+    "interval": "1h"
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  },
+  {
+   "id": "err-nan",
+   "args": {
+    "annual": "NaN",
+    "method": "simple",
+    "interval": "1h"
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  }
+ ]
+}

@@ -4,21 +4,14 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
+const dispatch = require("./js_dispatch.cjs");
 const [runtime, path] = process.argv.slice(2);
 const lib =
   runtime === "node" ? require("../../bindings/node/index.js")
   : runtime === "wasm" ? require("../../bindings/wasm/pkg/fundingkit_wasm.js")
   : (() => { throw new Error(`unknown runtime ${runtime}`); })();
 
-const number = (v) => (typeof v === "string" ? Number(v) : v);
+const run = dispatch(lib);
 const out = {};
-for (const c of JSON.parse(readFileSync(path, "utf8")).cases) {
-  try {
-    const r = lib.toInterval(new lib.Rate(number(c.rate.value), c.rate.interval), c.target);
-    out[c.id] = { value: Object.is(r.value, -0) ? "-0.0" : String(r.value), intervalMs: r.intervalMs };
-  } catch (e) {
-    const m = /^([a-z_]+): /.exec(String(e?.message ?? e));
-    out[c.id] = { error: m ? m[1] : `unrecognized: ${e}` };
-  }
-}
+for (const c of JSON.parse(readFileSync(path, "utf8")).cases) out[c.id] = run(c.fn, c.args);
 process.stdout.write(JSON.stringify(out));

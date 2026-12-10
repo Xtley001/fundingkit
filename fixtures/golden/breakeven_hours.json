@@ -1,0 +1,101 @@
+{
+ "function": "breakeven_hours",
+ "description": "Hours until funding earned pays back a cost; null if it never does.",
+ "derivation": "hours = cost / (rate per 1h); 0 if cost ≤ 0; null if rate per 1h ≤ 0.",
+ "tolerance": {
+  "relative": 1e-12
+ },
+ "cases": [
+  {
+   "id": "hl-1bp-23bp-cost",
+   "args": {
+    "rate": {
+     "value": 0.0001,
+     "interval": "1h"
+    },
+    "cost": 0.0023
+   },
+   "expect": {
+    "value": "23"
+   }
+  },
+  {
+   "id": "same-rate-per-8h",
+   "args": {
+    "rate": {
+     "value": 0.0008,
+     "interval": "8h"
+    },
+    "cost": 0.0023
+   },
+   "expect": {
+    "value": "23"
+   }
+  },
+  {
+   "id": "binance-1bp-per-8h",
+   "args": {
+    "rate": {
+     "value": 0.0001,
+     "interval": "8h"
+    },
+    "cost": 0.0023
+   },
+   "expect": {
+    "value": "184"
+   }
+  },
+  {
+   "id": "no-cost",
+   "args": {
+    "rate": {
+     "value": 0.0001,
+     "interval": "1h"
+    },
+    "cost": 0
+   },
+   "expect": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "zero-rate-never",
+   "args": {
+    "rate": {
+     "value": 0,
+     "interval": "1h"
+    },
+    "cost": 0.0023
+   },
+   "expect": {
+    "value": null
+   }
+  },
+  {
+   "id": "negative-rate-never",
+   "args": {
+    "rate": {
+     "value": -0.0001,
+     "interval": "1h"
+    },
+    "cost": 0.0023
+   },
+   "expect": {
+    "value": null
+   }
+  },
+  {
+   "id": "err-nan-cost",
+   "args": {
+    "rate": {
+     "value": 0.0001,
+     "interval": "1h"
+    },
+    "cost": "NaN"
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  }
+ ]
+}

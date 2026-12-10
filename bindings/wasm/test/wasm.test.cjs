@@ -1,1 +1,2 @@
 require("../../node/test/suite.cjs")(require("../pkg"));
+require("../../node/test/core_math.cjs")(require("../pkg"));

@@ -1,0 +1,115 @@
+{
+ "function": "normalize",
+ "description": "Turn a quoted number (decimal, percent or bps) into a Rate.",
+ "derivation": "decimal = value; percent = value / 100; bps = value / 10,000. The interval is passed through.",
+ "tolerance": {
+  "relative": 1e-12
+ },
+ "cases": [
+  {
+   "id": "percent-1h",
+   "args": {
+    "value": 0.01,
+    "unit": "percent",
+    "interval": "1h"
+   },
+   "expect": {
+    "value": "0.0001",
+    "intervalMs": 3600000
+   }
+  },
+  {
+   "id": "binance-display-percent-8h",
+   "args": {
+    "value": 0.01,
+    "unit": "percent",
+    "interval": "8h"
+   },
+   "expect": {
+    "value": "0.0001",
+    "intervalMs": 28800000
+   }
+  },
+  {
+   "id": "bps-8h",
+   "args": {
+    "value": 1,
+    "unit": "bps",
+    "interval": "8h"
+   },
+   "expect": {
+    "value": "0.0001",
+    "intervalMs": 28800000
+   }
+  },
+  {
+   "id": "bps-negative",
+   "args": {
+    "value": -2.5,
+    "unit": "bps",
+    "interval": "1h"
+   },
+   "expect": {
+    "value": "-0.00025",
+    "intervalMs": 3600000
+   }
+  },
+  {
+   "id": "decimal-passthrough",
+   "args": {
+    "value": -0.000125,
+    "unit": "decimal",
+    "interval": "1h"
+   },
+   "expect": {
+    "value": "-0.000125",
+    "intervalMs": 3600000
+   }
+  },
+  {
+   "id": "interval-as-ms",
+   "args": {
+    "value": 1,
+    "unit": "bps",
+    "interval": 3600000
+   },
+   "expect": {
+    "value": "0.0001",
+    "intervalMs": 3600000
+   }
+  },
+  {
+   "id": "err-unit",
+   "args": {
+    "value": 1,
+    "unit": "pct",
+    "interval": "1h"
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  },
+  {
+   "id": "err-interval",
+   "args": {
+    "value": 1,
+    "unit": "bps",
+    "interval": "0h"
+   },
+   "expect": {
+    "error": "invalid_interval"
+   }
+  },
+  {
+   "id": "err-nan",
+   "args": {
+    "value": "NaN",
+    "unit": "percent",
+    "interval": "1h"
+   },
+   "expect": {
+    "error": "non_finite_rate"
+   }
+  }
+ ]
+}

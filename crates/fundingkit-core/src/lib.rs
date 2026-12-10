@@ -16,10 +16,18 @@
 
 #![forbid(unsafe_code)]
 
+mod annualize;
+mod carry;
 mod error;
+mod fees;
 mod interval;
 mod rate;
+mod units;
 
+pub use annualize::{annualize, annualize_history, deannualize, Method};
+pub use carry::{breakeven_hours, net_carry, spread, Carry};
 pub use error::{Error, ErrorCode};
+pub use fees::{round_trip_cost, walk_book, BookLevel, Fees, Fill, Side};
 pub use interval::Interval;
 pub use rate::{to_interval, Rate};
+pub use units::{normalize, Bps, RateUnit};

@@ -12,6 +12,10 @@ repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
 
+[dependencies]
+# Pure-Rust libm: identical log1p/expm1 bits on every platform, WASM included.
+libm = "0.2"
+
 [dev-dependencies]
 proptest.workspace = true
 serde.workspace = true

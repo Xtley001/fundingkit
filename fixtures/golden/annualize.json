@@ -1,0 +1,166 @@
+{
+ "function": "annualize",
+ "description": "Annual rate of a Rate, simple (APR) or compound (APY), 365-day year.",
+ "derivation": "simple = r × (365d / interval); compound = (1 + r)^(365d / interval) − 1, powers evaluated with 60-digit Decimal.",
+ "tolerance": {
+  "relative": 1e-12
+ },
+ "cases": [
+  {
+   "id": "simple-hl-1bp",
+   "args": {
+    "rate": {
+     "value": 0.0001,
+     "interval": "1h"
+    },
+    "method": "simple"
+   },
+   "expect": {
+    "value": "0.876"
+   }
+  },
+  {
+   "id": "simple-8h-1bp",
+   "args": {
+    "rate": {
+     "value": 0.0001,
+     "interval": "8h"
+    },
+    "method": "simple"
+   },
+   "expect": {
+    "value": "0.1095"
+   }
+  },
+  {
+   "id": "simple-negative",
+   "args": {
+    "rate": {
+     "value": -5e-05,
+     "interval": "1h"
+    },
+    "method": "simple"
+   },
+   "expect": {
+    "value": "-0.438"
+   }
+  },
+  {
+   "id": "simple-4h",
+   "args": {
+    "rate": {
+     "value": 0.0003,
+     "interval": "4h"
+    },
+    "method": "simple"
+   },
+   "expect": {
+    "value": "0.657"
+   }
+  },
+  {
+   "id": "compound-hl-1bp",
+   "args": {
+    "rate": {
+     "value": 0.0001,
+     "interval": "1h"
+    },
+    "method": "compound"
+   },
+   "expect": {
+    "value": "1.4011702025516668965186570311523561484355"
+   }
+  },
+  {
+   "id": "compound-8h-1bp",
+   "args": {
+    "rate": {
+     "value": 0.0001,
+     "interval": "8h"
+    },
+    "method": "compound"
+   },
+   "expect": {
+    "value": "0.1157139627916866356545482790508672273334"
+   }
+  },
+  {
+   "id": "compound-negative",
+   "args": {
+    "rate": {
+     "value": -0.0001,
+     "interval": "1h"
+    },
+    "method": "compound"
+   },
+   "expect": {
+    "value": "-0.583572875103253116122174269384913220792"
+   }
+  },
+  {
+   "id": "compound-zero",
+   "args": {
+    "rate": {
+     "value": 0,
+     "interval": "1h"
+    },
+    "method": "compound"
+   },
+   "expect": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "compound-one-year",
+   "args": {
+    "rate": {
+     "value": 0.01,
+     "interval": "365d"
+    },
+    "method": "compound"
+   },
+   "expect": {
+    "value": "0.01"
+   }
+  },
+  {
+   "id": "err-compound-minus-100pct",
+   "args": {
+    "rate": {
+     "value": -1,
+     "interval": "1h"
+    },
+    "method": "compound"
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  },
+  {
+   "id": "err-compound-overflow",
+   "args": {
+    "rate": {
+     "value": 1,
+     "interval": "1h"
+    },
+    "method": "compound"
+   },
+   "expect": {
+    "error": "overflow"
+   }
+  },
+  {
+   "id": "err-method",
+   "args": {
+    "rate": {
+     "value": 0.0001,
+     "interval": "1h"
+    },
+    "method": "apr"
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  }
+ ]
+}

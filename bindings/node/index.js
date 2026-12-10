@@ -843,4 +843,13 @@ function __napiStampBindingTarget(exportsObject, target) {
 module.exports.__napiBindingTarget = __napiStampBindingTarget(nativeBinding, __napiLoadedBindingTarget)
 module.exports = nativeBinding
 module.exports.Rate = nativeBinding.Rate
+module.exports.annualize = nativeBinding.annualize
+module.exports.annualizeHistory = nativeBinding.annualizeHistory
+module.exports.breakevenHours = nativeBinding.breakevenHours
+module.exports.deannualize = nativeBinding.deannualize
+module.exports.netCarry = nativeBinding.netCarry
+module.exports.normalize = nativeBinding.normalize
+module.exports.roundTripCost = nativeBinding.roundTripCost
+module.exports.spread = nativeBinding.spread
 module.exports.toInterval = nativeBinding.toInterval
+module.exports.walkBook = nativeBinding.walkBook
