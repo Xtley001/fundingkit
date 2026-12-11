@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=POWRUSDT",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:23:20.328058+00:00"
+}

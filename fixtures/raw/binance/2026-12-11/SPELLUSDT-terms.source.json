@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=SPELLUSDT",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:20:01.222908+00:00"
+}

@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndexKlines?symbol=MEMEUSDT&interval=1m&limit=1000&startTime=1796965200000&endTime=1796968799999",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:29:12.982459+00:00"
+}

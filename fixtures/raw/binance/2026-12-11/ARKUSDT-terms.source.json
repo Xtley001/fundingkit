@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=ARKUSDT",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:28:51.076215+00:00"
+}

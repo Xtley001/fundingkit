@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=ZETAUSDT",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:29:15.917210+00:00"
+}

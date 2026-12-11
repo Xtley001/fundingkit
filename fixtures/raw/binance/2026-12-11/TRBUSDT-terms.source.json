@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=TRBUSDT",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:28:47.467253+00:00"
+}

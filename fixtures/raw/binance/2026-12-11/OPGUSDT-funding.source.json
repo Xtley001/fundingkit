@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=OPGUSDT&limit=2",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:22:35.574477+00:00"
+}

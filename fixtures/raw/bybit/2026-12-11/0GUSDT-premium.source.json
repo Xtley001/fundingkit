@@ -1,0 +1,5 @@
+{
+  "url": "https://api.bytick.com/v5/market/premium-index-price-kline?category=linear&symbol=0GUSDT&interval=1&limit=1000&start=1796947200000&end=1796961599999",
+  "headers": {},
+  "fetchedAt": "2026-12-11T05:50:48.133838+00:00"
+}

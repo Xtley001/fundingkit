@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=PLUMEUSDT",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:23:07.195800+00:00"
+}

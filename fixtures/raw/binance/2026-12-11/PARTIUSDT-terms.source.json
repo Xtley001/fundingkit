@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=PARTIUSDT",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:22:49.529188+00:00"
+}

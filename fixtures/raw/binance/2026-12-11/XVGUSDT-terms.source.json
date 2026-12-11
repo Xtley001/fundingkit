@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=XVGUSDT",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:20:09.815531+00:00"
+}

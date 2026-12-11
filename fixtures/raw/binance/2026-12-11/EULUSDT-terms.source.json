@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=EULUSDT",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:29:23.979977+00:00"
+}

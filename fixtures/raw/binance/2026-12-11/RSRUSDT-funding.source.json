@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=RSRUSDT&limit=2",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:19:54.405777+00:00"
+}

@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=PLUMEUSDT&limit=2",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:23:06.265620+00:00"
+}

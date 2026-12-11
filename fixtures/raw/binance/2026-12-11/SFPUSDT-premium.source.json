@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndexKlines?symbol=SFPUSDT&interval=1m&limit=1000&startTime=1796918400000&endTime=1796947199999",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:19:59.439661+00:00"
+}

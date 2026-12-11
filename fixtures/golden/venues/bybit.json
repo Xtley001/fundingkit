@@ -988,5 +988,197 @@
     "predict": true,
     "expected": "0.0001",
     "tolerance": "1e-18"
+  },
+  {
+    "venue": "bybit",
+    "settlement": 1796961600000,
+    "samples": [
+      "-0.000149965498271092669432918395573997233748271092669432918395574"
+    ],
+    "interval": 14400000,
+    "now": 14400000,
+    "interest": ".0001",
+    "floor": "-0.005",
+    "cap": "0.005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.00005",
+    "tolerance": "1e-18"
+  },
+  {
+    "venue": "bybit",
+    "settlement": 1796961600000,
+    "samples": [
+      "-0.0000328647838865836791147994467496542185338865836791147994467497"
+    ],
+    "interval": 14400000,
+    "now": 14400000,
+    "interest": ".0001",
+    "floor": "-0.005",
+    "cap": "0.005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.00005",
+    "tolerance": "1e-18"
+  },
+  {
+    "venue": "bybit",
+    "settlement": 1796961600000,
+    "samples": [
+      "-0.000372514559820193637621023513139695712309820193637621023513140"
+    ],
+    "interval": 14400000,
+    "now": 14400000,
+    "interest": ".0001",
+    "floor": "-0.02",
+    "cap": "0.02",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.00005",
+    "tolerance": "1e-18"
+  },
+  {
+    "venue": "bybit",
+    "settlement": 1796961600000,
+    "samples": [
+      "-0.000201894180843706777316735822959889349930843706777316735822960"
+    ],
+    "interval": 14400000,
+    "now": 14400000,
+    "interest": ".0001",
+    "floor": "-0.02",
+    "cap": "0.02",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.00005",
+    "tolerance": "1e-18"
+  },
+  {
+    "venue": "bybit",
+    "settlement": 1796961600000,
+    "samples": [
+      "0E-8"
+    ],
+    "interval": 14400000,
+    "now": 14400000,
+    "interest": ".0001",
+    "floor": "-0.005",
+    "cap": "0.005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.00005",
+    "tolerance": "1e-18"
+  },
+  {
+    "venue": "bybit",
+    "settlement": 1796961600000,
+    "samples": [
+      "0E-8"
+    ],
+    "interval": 14400000,
+    "now": 14400000,
+    "interest": ".0001",
+    "floor": "-0.005",
+    "cap": "0.005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.00005",
+    "tolerance": "1e-18"
+  },
+  {
+    "venue": "bybit",
+    "settlement": 1796961600000,
+    "samples": [
+      "-0.000106494881051175656984785615491009681881051175656984785615491"
+    ],
+    "interval": 14400000,
+    "now": 14400000,
+    "interest": ".0001",
+    "floor": "-0.04",
+    "cap": "0.04",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.00005",
+    "tolerance": "1e-18"
+  },
+  {
+    "venue": "bybit",
+    "settlement": 1796961600000,
+    "samples": [
+      "-0.0000126939000691562932226832641770401106500691562932226832641770"
+    ],
+    "interval": 14400000,
+    "now": 14400000,
+    "interest": ".0001",
+    "floor": "-0.04",
+    "cap": "0.04",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.00005",
+    "tolerance": "1e-18"
+  },
+  {
+    "venue": "bybit",
+    "settlement": 1796961600000,
+    "samples": [
+      "0E-8"
+    ],
+    "interval": 14400000,
+    "now": 14400000,
+    "interest": ".0001",
+    "floor": "-0.005",
+    "cap": "0.005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.00005",
+    "tolerance": "1e-18"
+  },
+  {
+    "venue": "bybit",
+    "settlement": 1796961600000,
+    "samples": [
+      "0E-8"
+    ],
+    "interval": 14400000,
+    "now": 14400000,
+    "interest": ".0001",
+    "floor": "-0.005",
+    "cap": "0.005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.00005",
+    "tolerance": "1e-18"
+  },
+  {
+    "venue": "bybit",
+    "settlement": 1796968800000,
+    "samples": [
+      "-0.000280794420765027322404371584699453551912568306010928961748634"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-0.02",
+    "cap": "0.02",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-18"
+  },
+  {
+    "venue": "bybit",
+    "settlement": 1796968800000,
+    "samples": [
+      "0.0000590073224043715846994535519125683060109289617486338797814208"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-0.02",
+    "cap": "0.02",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-18"
   }
 ]

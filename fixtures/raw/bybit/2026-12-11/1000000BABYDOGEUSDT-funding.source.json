@@ -1,0 +1,5 @@
+{
+  "url": "https://api.bytick.com/v5/market/funding/history?category=linear&symbol=1000000BABYDOGEUSDT&limit=2",
+  "headers": {},
+  "fetchedAt": "2026-12-11T05:51:10.893722+00:00"
+}

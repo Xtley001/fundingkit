@@ -1,0 +1,11 @@
+{
+  "url": "https://api.hyperliquid.xyz/info",
+  "body": {
+    "type": "fundingHistory",
+    "coin": "xyz:SP500",
+    "startTime": 1796860800000,
+    "endTime": 1796947201000
+  },
+  "method": "POST",
+  "fetchedAt": "2026-12-11T05:27:44.199642+00:00"
+}

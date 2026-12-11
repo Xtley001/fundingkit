@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=ETHUSDT",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:28:34.906202+00:00"
+}

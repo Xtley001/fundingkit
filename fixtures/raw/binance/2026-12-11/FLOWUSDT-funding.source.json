@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=FLOWUSDT&limit=2",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:29:03.221796+00:00"
+}
