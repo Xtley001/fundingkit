@@ -1,0 +1,11 @@
+{
+  "url": "https://api.hyperliquid.xyz/info",
+  "method": "POST",
+  "body": {
+    "type": "fundingHistory",
+    "coin": "BTC",
+    "startTime": 1796716800000,
+    "endTime": 1796803200999
+  },
+  "fetchedAt": "2026-12-11T05:04:59.805644+00:00"
+}
