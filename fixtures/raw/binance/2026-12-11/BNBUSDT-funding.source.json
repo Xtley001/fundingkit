@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=BNBUSDT&limit=2",
+  "headers": {},
+  "fetchedAt": "2026-12-11T05:12:46.760073+00:00"
+}

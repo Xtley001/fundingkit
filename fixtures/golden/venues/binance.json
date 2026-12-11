@@ -1,0 +1,34 @@
+[
+  {
+    "venue": "binance",
+    "settlement": 1796947200000,
+    "samples": [
+      "0.0000173621484117340739454955736851241103975004339524388127061274"
+    ],
+    "interval": 28800000,
+    "now": 28800000,
+    "interest": "0.00000000",
+    "floor": "-1",
+    "cap": "1",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.00000000",
+    "tolerance": "0"
+  },
+  {
+    "venue": "binance",
+    "settlement": 1796947200000,
+    "samples": [
+      "0.000462771738355609558525718914540299716484406642365330093155124"
+    ],
+    "interval": 28800000,
+    "now": 28800000,
+    "interest": "0.00000000",
+    "floor": "-1",
+    "cap": "1",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.00000000",
+    "tolerance": "0"
+  }
+]
