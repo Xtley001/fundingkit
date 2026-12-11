@@ -1,0 +1,7 @@
+{
+  "url": "https://dydx-ops-rest.kingnodes.com/dydxprotocol/perpetuals/params",
+  "headers": {
+    "x-cosmos-block-height": "117466053"
+  },
+  "fetchedAt": "2026-12-11T05:20:15.650836+00:00"
+}

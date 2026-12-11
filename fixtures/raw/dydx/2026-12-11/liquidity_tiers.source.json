@@ -1,0 +1,7 @@
+{
+  "url": "https://dydx-ops-rest.kingnodes.com/dydxprotocol/perpetuals/liquidity_tiers",
+  "headers": {
+    "x-cosmos-block-height": "117466053"
+  },
+  "fetchedAt": "2026-12-11T05:20:16.374896+00:00"
+}
