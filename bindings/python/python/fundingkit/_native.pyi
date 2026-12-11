@@ -81,3 +81,40 @@ def net_carry(rate: Rate, hold: str | float, cost: float, notional: float, /) ->
 
 def spread(short_leg: Rate, long_leg: Rate, /) -> Rate:
     """Funding earned short ``short_leg`` and long ``long_leg``, per the shorter interval."""
+
+@final
+class FundingTerms:
+    """Settlement terms for one symbol: explicit interval, eight-hour interest, and limits.
+
+    ``floor``/``cap`` are fractions per settlement interval. ``multiplier`` and
+    ``damper`` are Hyperliquid HIP-3 deployer settings and must be given together.
+    """
+
+    def __init__(
+        self,
+        interval: str | float,
+        interest: float,
+        floor: float,
+        cap: float,
+        multiplier: float | None = None,
+        damper: float | None = None,
+    ) -> None: ...
+
+@final
+class FundingVenue:
+    """One venue's settlement rule. Sources and verification dates: docs/venues/."""
+
+    def funding_rate(self, premium: float, terms: FundingTerms, /) -> Rate:
+        """Settlement rate from the interval's aggregate (averaged) premium."""
+    def predict_next(self, samples: Sequence[float], start_ms: int, now_ms: int, terms: FundingTerms, /) -> Rate:
+        """Estimate settlement from the premium samples observed since ``start_ms``."""
+
+@final
+class _Venues:
+    hyperliquid: FundingVenue
+    binance: FundingVenue
+    bybit: FundingVenue
+    okx: FundingVenue
+    dydx: FundingVenue
+
+venues: _Venues

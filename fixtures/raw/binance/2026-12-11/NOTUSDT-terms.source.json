@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=NOTUSDT",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:22:27.027836+00:00"
+}

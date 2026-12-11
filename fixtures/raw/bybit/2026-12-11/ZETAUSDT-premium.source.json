@@ -1,0 +1,5 @@
+{
+  "url": "https://api.bytick.com/v5/market/premium-index-price-kline?category=linear&symbol=ZETAUSDT&interval=1&limit=1000&start=1796965200000&end=1796968799999",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:22:22.354930+00:00"
+}

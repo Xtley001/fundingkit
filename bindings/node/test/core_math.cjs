@@ -9,7 +9,7 @@ const dir = path.join(__dirname, "../../../fixtures/golden");
 
 module.exports = function coreMath(lib) {
   const run = dispatch(lib);
-  for (const file of fs.readdirSync(dir).sort()) {
+  for (const file of fs.readdirSync(dir).filter(f => f.endsWith(".json")).sort()) {
     const doc = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
     if (doc.function === "to_interval") continue;
     for (const c of doc.cases) {

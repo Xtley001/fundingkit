@@ -1,4 +1,5 @@
 [package]
+default-run = "fundingkit-parity"
 name = "fundingkit-parity"
 description = "Runs parity cases through the Rust core and prints the results as JSON."
 publish = false

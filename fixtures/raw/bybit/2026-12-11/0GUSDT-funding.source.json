@@ -1,0 +1,5 @@
+{
+  "url": "https://api.bytick.com/v5/market/funding/history?category=linear&symbol=0GUSDT&limit=2",
+  "headers": {},
+  "fetchedAt": "2026-12-11T05:50:47.262728+00:00"
+}

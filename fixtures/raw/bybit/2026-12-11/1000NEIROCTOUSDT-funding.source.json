@@ -1,0 +1,5 @@
+{
+  "url": "https://api.bytick.com/v5/market/funding/history?category=linear&symbol=1000NEIROCTOUSDT&limit=2",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:03:31.407747+00:00"
+}

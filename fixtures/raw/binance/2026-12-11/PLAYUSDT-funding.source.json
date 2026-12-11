@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=PLAYUSDT&limit=2",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:23:03.395242+00:00"
+}

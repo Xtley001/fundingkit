@@ -28,6 +28,10 @@ fn golden_fixtures() {
     let mut failures = Vec::new();
     for entry in std::fs::read_dir(&dir).unwrap() {
         let path = entry.unwrap().path();
+        // Venue goldens live in `venues/` and have their own replay test.
+        if path.extension().is_none_or(|e| e != "json") {
+            continue;
+        }
         let doc: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         let function = doc["function"].as_str().unwrap();
         let rel = doc["tolerance"]["relative"].as_f64().unwrap();

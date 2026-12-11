@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndexKlines?symbol=OGNUSDT&interval=1m&limit=1000&startTime=1796947200000&endTime=1796961599999",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:29:01.892440+00:00"
+}

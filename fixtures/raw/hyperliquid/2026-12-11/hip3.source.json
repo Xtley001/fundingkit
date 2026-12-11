@@ -1,0 +1,11 @@
+{
+  "url": "https://api.hyperliquid.xyz/info",
+  "body": {
+    "type": "fundingHistory",
+    "coin": "para:HYPE2",
+    "startTime": 1796860800000,
+    "endTime": 1796947201000
+  },
+  "method": "POST",
+  "fetchedAt": "2026-12-11T05:27:07.215895+00:00"
+}

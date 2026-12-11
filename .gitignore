@@ -13,3 +13,6 @@ __pycache__/
 .ruff_cache/
 dist/
 build/
+/dataset/
+dataset-recorder.log
+/mutants.out/

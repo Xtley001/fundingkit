@@ -1,0 +1,5 @@
+{
+  "url": "https://api.bybit.com/v5/market/instruments-info?category=linear&symbol=BTCUSDT",
+  "headers": {},
+  "fetchedAt": "2026-12-11T05:16:49.668608+00:00"
+}

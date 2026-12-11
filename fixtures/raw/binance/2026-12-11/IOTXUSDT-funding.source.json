@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=IOTXUSDT&limit=2",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:29:06.578421+00:00"
+}

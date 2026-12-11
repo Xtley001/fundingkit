@@ -6,6 +6,15 @@ on:
 permissions:
   contents: read
 jobs:
+  venue-contracts:
+    # Live read-only response-shape check for every venue; fails loudly on API changes.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/recorder/contract.py
   mutation:
     runs-on: ubuntu-latest
     steps:
@@ -21,6 +30,7 @@ jobs:
       - run: cargo install --locked cargo-fuzz
       - run: cargo fuzz run interval_parse -- -max_total_time=3600
       - run: cargo fuzz run core_math -- -max_total_time=3600
+      - run: cargo fuzz run venues -- -max_total_time=3600
   coverage:
     runs-on: ubuntu-latest
     steps:

@@ -1,0 +1,8 @@
+{
+  "url": "https://api.hyperliquid.xyz/info",
+  "body": {
+    "type": "perpDexs"
+  },
+  "method": "POST",
+  "fetchedAt": "2026-12-11T05:27:06.484875+00:00"
+}

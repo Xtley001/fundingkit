@@ -235,3 +235,5 @@ pub fn spread(short_leg: &Rate, long_leg: &Rate) -> Result<Rate> {
         .map(Rate)
         .map_err(|e| err(&e))
 }
+
+mod venue_api;

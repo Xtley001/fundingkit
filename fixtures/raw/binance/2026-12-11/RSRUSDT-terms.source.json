@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=RSRUSDT",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:19:55.344517+00:00"
+}

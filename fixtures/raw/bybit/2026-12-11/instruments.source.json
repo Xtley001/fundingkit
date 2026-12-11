@@ -1,0 +1,5 @@
+{
+  "url": "https://api.bytick.com/v5/market/instruments-info?category=linear&limit=1000",
+  "headers": {},
+  "fetchedAt": "2026-12-11T05:49:39.510217+00:00"
+}

@@ -1,0 +1,5 @@
+{
+  "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT",
+  "headers": {},
+  "fetchedAt": "2026-12-11T06:28:31.522372+00:00"
+}
