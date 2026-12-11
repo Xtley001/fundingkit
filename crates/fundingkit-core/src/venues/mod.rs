@@ -27,6 +27,7 @@ fn settle(
     terms: Terms,
     hourly_interest: bool,
     multiplier: f64,
+    damper: f64,
 ) -> Result<Rate, Error> {
     if ![premium, terms.interest, terms.cap, terms.floor, multiplier]
         .iter()
@@ -41,7 +42,7 @@ fn settle(
         premium
     } else {
         // Return interest exactly throughout the flat part of the clamp.
-        terms.interest.clamp(premium - 0.0005, premium + 0.0005)
+        terms.interest.clamp(premium - damper, premium + damper)
     };
     let scaled = to_interval(Rate::new(base, Interval::EIGHT_HOURS)?, terms.interval)?.value();
     let value = if hourly_interest {
@@ -98,3 +99,6 @@ fn mean(
     }
     Ok(total / weights)
 }
+
+mod venue;
+pub use venue::{Adjustment, Venue};

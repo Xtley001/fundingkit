@@ -51,7 +51,7 @@ fuzz_target!(|data: &[u8]| {
         bits
     };
     let results = [
-        venues::hyperliquid::predict_next(&samples, 0, now, terms, 1.0),
+        venues::hyperliquid::predict_next(&samples, 0, now, terms, 1.0, 0.0005),
         venues::binance::predict_next(&samples, 0, now, terms),
         venues::okx::predict_next(&samples, 0, now, terms),
         venues::bybit::predict_next(&samples, 0, now, terms),

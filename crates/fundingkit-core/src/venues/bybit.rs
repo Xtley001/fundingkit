@@ -1,12 +1,13 @@
 use super::{mean, settle, Terms};
 use crate::{Error, Rate};
 
-pub const SOURCE_URL: &str = "https://announcements.bybit.com/en/article/update-to-funding-rate-calculation-formula-for-perpetual-contracts--art9f3b40f8766e/";
-pub const VERIFIED_AT: Option<&str> = None;
+pub const SOURCE_URL: &str =
+    "https://www.bybit.com/en/help-center/article/Introduction-to-Funding-Rate";
+pub const VERIFIED_AT: Option<&str> = Some("2026-12-11");
 
 /// Compute the settlement rate from the interval's aggregate premium.
 pub fn funding_rate(premium: f64, terms: Terms) -> Result<Rate, Error> {
-    settle(premium, terms, false, 1.0)
+    settle(premium, terms, false, 1.0, 0.0005)
 }
 
 /// Estimate settlement from consecutive premium samples in the current interval.

@@ -3,14 +3,14 @@ use crate::{Error, Interval, Rate};
 
 pub const SOURCE_URL: &str =
     "https://help.dydx.trade/en/articles/166992-default-funding-rates-on-dydx";
-pub const VERIFIED_AT: Option<&str> = None;
+pub const VERIFIED_AT: Option<&str> = Some("2026-12-11");
 
 /// Compute the settlement rate from the interval's aggregate premium.
 pub fn funding_rate(premium: f64, terms: Terms) -> Result<Rate, Error> {
     if terms.interval != Interval::HOUR {
         return Err(super::invalid("expected hourly settlement"));
     }
-    settle(premium, terms, true, 1.0)
+    settle(premium, terms, true, 1.0, 0.0)
 }
 
 /// Estimate settlement from consecutive premium samples in the current interval.

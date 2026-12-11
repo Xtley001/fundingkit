@@ -7,13 +7,13 @@ def average(samples, weighted):
     return sum(F(str(value)) * weight for value, weight in zip(samples, weights)) / sum(weights)
 
 
-def settle(venue, premium, interest, interval_ms, floor, cap, multiplier=1):
+def settle(venue, premium, interest, interval_ms, floor, cap, multiplier=1, damper="0.0005"):
     p, i, lo, hi, m = (F(str(x)) for x in (premium, interest, floor, cap, multiplier))
     ratio = F(interval_ms, 28_800_000)
     if venue == "dydx":
         result = p * ratio + i
     else:
-        delta = F(1, 2000)
+        delta = F(str(damper))
         # Equivalent to moving premium toward interest by at most delta.
         adjusted = sorted((p - delta, i, p + delta))[1]
         result = adjusted * ratio * m
@@ -29,4 +29,4 @@ def recorded(case):
         premium = F(int(sum(v*10**6 for v in samples)/len(samples)), 10**6)
     else:
         premium = average(samples, venue in ("bybit", "okx") or (venue == "binance" and case["interval"] != 3600000))
-    return settle(venue, premium, case["interest"], case["interval"], case["floor"], case["cap"],case["multiplier"])
+    return settle(venue, premium, case["interest"], case["interval"], case["floor"], case["cap"],case["multiplier"], case.get("damper","0.0005"))
