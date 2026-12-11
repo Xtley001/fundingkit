@@ -42,9 +42,9 @@ jobs:
       - run: uv venv --python python .venv
       - run: uv pip install --group bindings/python/pyproject.toml:dev -e oracle
       - run: uv run --no-project maturin develop --release --uv --manifest-path bindings/python/Cargo.toml
-      - run: uv run --no-project pytest bindings/python/tests oracle/tests tools/parity/test_runner.py
+      - run: uv run --no-project pytest bindings/python/tests oracle/tests tools/parity/test_runner.py tools/recorder/test_recorder.py
       - run: uv run --no-project pyright -p bindings/python
-      - run: uv run --no-project ruff check bindings/python oracle
+      - run: uv run --no-project ruff check bindings/python oracle tools/recorder
   node:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -104,3 +104,4 @@ jobs:
       - run: rustup target add wasm32-unknown-unknown
       - run: npm run build:wasm --prefix bindings/node
       - run: uv run --no-project python tools/parity/run.py
+      - run: uv run --no-project python tools/parity/venues.py
