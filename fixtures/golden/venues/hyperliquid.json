@@ -1,0 +1,402 @@
+[
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796716800049,
+    "samples": [
+      "-0.0004354298"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000080713",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796720400001,
+    "samples": [
+      "-0.0004057458"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000117818",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796724000028,
+    "samples": [
+      "-0.0002136117"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796727600029,
+    "samples": [
+      "-0.0002363557"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796731200015,
+    "samples": [
+      "-0.0002727302"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796734800001,
+    "samples": [
+      "-0.0003475545"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796738400046,
+    "samples": [
+      "-0.0003175312"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796742000026,
+    "samples": [
+      "-0.0004244893"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000094388",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796745600011,
+    "samples": [
+      "-0.0003130312"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796749200030,
+    "samples": [
+      "-0.0002192563"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796752800037,
+    "samples": [
+      "-0.0002268592"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796756400006,
+    "samples": [
+      "-0.000379869"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796760000010,
+    "samples": [
+      "-0.0004678739"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000040158",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796763600069,
+    "samples": [
+      "-0.0004721036"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.000003487",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796767200047,
+    "samples": [
+      "-0.0003918686"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796770800081,
+    "samples": [
+      "-0.0004281316"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000089835",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796774400060,
+    "samples": [
+      "-0.0003844436"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796778000056,
+    "samples": [
+      "-0.0004596656"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000050418",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796781600056,
+    "samples": [
+      "-0.0004316185"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000085477",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796785200033,
+    "samples": [
+      "-0.0003434165"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796788800007,
+    "samples": [
+      "-0.0004073701"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000115787",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796792400049,
+    "samples": [
+      "-0.0004645605"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000044299",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796796000127,
+    "samples": [
+      "-0.000430959"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000086301",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796799600023,
+    "samples": [
+      "-0.0004777981"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000027752",
+    "tolerance": "1e-10"
+  },
+  {
+    "venue": "hyperliquid",
+    "settlement": 1796803200007,
+    "samples": [
+      "-0.0003899847"
+    ],
+    "interval": 3600000,
+    "now": 3600000,
+    "interest": ".0001",
+    "floor": "-.005",
+    "cap": ".005",
+    "multiplier": "1",
+    "predict": false,
+    "expected": "0.0000125",
+    "tolerance": "1e-10"
+  }
+]

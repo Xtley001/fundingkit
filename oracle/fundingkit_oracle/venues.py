@@ -18,3 +18,15 @@ def settle(venue, premium, interest, interval_ms, floor, cap, multiplier=1):
         adjusted = sorted((p - delta, i, p + delta))[1]
         result = adjusted * ratio * m
     return min(hi, max(lo, result))
+
+
+def recorded(case):
+    samples = list(map(F, case["samples"]))
+    venue = case["venue"]
+    if not case["predict"]:
+        premium = samples[0]
+    elif venue == "dydx":
+        premium = F(int(sum(v*10**6 for v in samples)/len(samples)), 10**6)
+    else:
+        premium = average(samples, venue in ("bybit", "okx") or (venue == "binance" and case["interval"] != 3600000))
+    return settle(venue, premium, case["interest"], case["interval"], case["floor"], case["cap"],case["multiplier"])

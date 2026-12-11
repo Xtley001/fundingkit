@@ -1,14 +1,25 @@
 import json
+from decimal import localcontext
 from fractions import Fraction
 from pathlib import Path
+from importlib.util import module_from_spec, spec_from_file_location
 
-from fundingkit_oracle.venues import settle
+import pytest
+
+from fundingkit_oracle.venues import recorded
+
+ROOT = Path(__file__).resolve().parents[2]
+spec = spec_from_file_location("venue_goldens", ROOT / "oracle/venue_goldens.py")
+assert spec and spec.loader
+fixtures = module_from_spec(spec)
+spec.loader.exec_module(fixtures)
 
 
-def test_hyperliquid_hourly_settlements():
-    path = Path(__file__).resolve().parents[2] / "fixtures/raw/hyperliquid/2026-12-11/funding.json"
-    history = json.loads(path.read_text())
-    assert len(history) == 25
-    for row in history:
-        actual = settle("hyperliquid", row["premium"], ".0001", 3600000, "-.005", ".005")
-        assert abs(actual - Fraction(row["fundingRate"])) <= Fraction(1, 10**10)
+@pytest.mark.parametrize("venue", ["hyperliquid", "binance", "bybit", "okx", "dydx"])
+def test_recorded_settlements(venue):
+    data = json.loads((ROOT / f"fixtures/golden/venues/{venue}.json").read_bytes())
+    with localcontext() as ctx:
+        ctx.prec = 60
+        assert data == getattr(fixtures, venue)()
+    for case in data:
+        assert abs(recorded(case) - Fraction(case["expected"])) <= Fraction(case["tolerance"])
