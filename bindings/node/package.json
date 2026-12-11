@@ -16,7 +16,8 @@
     }
   },
   "napi": {
-    "binaryName": "fundingkit"
+    "binaryName": "fundingkit",
+    "dtsHeaderFile": "dts-header.d.ts"
   },
   "scripts": {
     "build": "napi build --platform --release",

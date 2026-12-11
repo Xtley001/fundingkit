@@ -14,6 +14,8 @@ from ._native import (
     Fees,
     Fill,
     FundingkitError,
+    FundingTerms,
+    FundingVenue,
     Rate,
     annualize,
     annualize_history,
@@ -24,6 +26,7 @@ from ._native import (
     round_trip_cost,
     spread,
     to_interval,
+    venues,
     walk_book,
 )
 
@@ -31,6 +34,8 @@ __all__ = [
     "Carry",
     "Fees",
     "Fill",
+    "FundingTerms",
+    "FundingVenue",
     "FundingkitError",
     "Rate",
     "annualize",
@@ -43,5 +48,6 @@ __all__ = [
     "schema",
     "spread",
     "to_interval",
+    "venues",
     "walk_book",
 ]

@@ -210,3 +210,5 @@ pub fn net_carry(
 pub fn spread(short_leg: &Rate, long_leg: &Rate) -> Result<Rate, JsError> {
     core(fundingkit::spread(short_leg.0, long_leg.0)).map(Rate)
 }
+
+mod venue_api;

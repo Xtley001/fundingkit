@@ -274,6 +274,7 @@ fn spread(short_leg: &Rate, long_leg: &Rate) -> PyResult<Rate> {
 
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    venue_api::register(m)?;
     m.add_class::<Rate>()?;
     m.add_class::<Fees>()?;
     m.add_class::<Fill>()?;
@@ -295,3 +296,5 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("FundingkitError", m.py().get_type::<FundingkitError>())?;
     Ok(())
 }
+
+mod venue_api;
