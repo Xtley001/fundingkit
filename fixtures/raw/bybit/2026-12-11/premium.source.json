@@ -1,0 +1,5 @@
+{
+  "url": "https://api.bybit.com/v5/market/premium-index-price-kline?category=linear&symbol=BTCUSDT&interval=1&limit=480&end=1796947199999",
+  "headers": {},
+  "fetchedAt": "2026-12-11T05:17:03.796430+00:00"
+}

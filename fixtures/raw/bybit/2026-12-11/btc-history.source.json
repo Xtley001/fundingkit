@@ -1,0 +1,5 @@
+{
+  "url": "https://api.bybit.com/v5/market/funding/history?category=linear&symbol=BTCUSDT&limit=100",
+  "headers": {},
+  "fetchedAt": "2026-12-11T05:20:29.097953+00:00"
+}
