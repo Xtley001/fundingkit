@@ -1,3 +1,4 @@
 require("../../node/test/suite.cjs")(require("../pkg"));
 require("../../node/test/core_math.cjs")(require("../pkg"));
 require("../../node/test/venues.cjs")(require("../pkg"), { typedSamples: true });
+require("../../node/test/margin.cjs")(require("../pkg"));

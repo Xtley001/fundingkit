@@ -77,6 +77,7 @@ fn timestamp(v: f64) -> Result<u64> {
     }
     Ok(v as u64)
 }
+#[cfg(not(test))]
 #[napi(module_exports)]
 pub fn register_venues(mut exports: Object, env: Env) -> Result<()> {
     let mut venues = Object::new(&env)?;

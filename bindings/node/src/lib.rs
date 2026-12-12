@@ -237,3 +237,5 @@ pub fn spread(short_leg: &Rate, long_leg: &Rate) -> Result<Rate> {
 }
 
 mod venue_api;
+
+mod margin_api;

@@ -1,0 +1,26 @@
+[
+  {
+    "source": "fixtures/raw/hyperliquid/2026-12-12/cross.json",
+    "mark": "47457",
+    "qty": "-3.61355",
+    "maxLeverage": 40,
+    "equity": "410341.653455375",
+    "maintenance": "2143.603029375",
+    "liquidation": "159025.5595388482",
+    "distance": "2.350939999132861327096108056",
+    "required": "19507.7875673125",
+    "transfer": "-390833.8658880625"
+  },
+  {
+    "source": "fixtures/raw/hyperliquid/2026-12-12/isolated.json",
+    "mark": "0.054157",
+    "qty": "-168.0",
+    "maxLeverage": 3,
+    "equity": "7.83085",
+    "maintenance": "1.516396",
+    "liquidation": "0.086373602",
+    "distance": "0.594874199087837214025887697",
+    "required": "3.5778732",
+    "transfer": "-4.2529768"
+  }
+]

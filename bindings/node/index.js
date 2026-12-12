@@ -844,6 +844,7 @@ module.exports.__napiBindingTarget = __napiStampBindingTarget(nativeBinding, __n
 module.exports = nativeBinding
 module.exports.FundingTerms = nativeBinding.FundingTerms
 module.exports.FundingVenue = nativeBinding.FundingVenue
+module.exports.HyperliquidMargin = nativeBinding.HyperliquidMargin
 module.exports.Rate = nativeBinding.Rate
 module.exports.annualize = nativeBinding.annualize
 module.exports.annualizeHistory = nativeBinding.annualizeHistory

@@ -8,7 +8,7 @@ mistaken for an 8h one::
     Rate(0.0008, "8h")
 """
 
-from . import schema
+from . import margin, schema
 from ._native import (
     Carry,
     Fees,
@@ -42,6 +42,7 @@ __all__ = [
     "annualize_history",
     "breakeven_hours",
     "deannualize",
+    "margin",
     "net_carry",
     "normalize",
     "round_trip_cost",

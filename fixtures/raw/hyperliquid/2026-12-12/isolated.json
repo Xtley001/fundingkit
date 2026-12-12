@@ -1,0 +1,37 @@
+{
+  "time": 1797055713646,
+  "crossMarginSummary": {
+    "accountValue": "33069266.5804650001",
+    "totalNtlPos": "97094970.6689489931",
+    "totalRawUsd": "118517873.388605997",
+    "totalMarginUsed": "9709444.3581739999"
+  },
+  "crossMaintenanceMarginUsed": "3128009.4108850001",
+  "position": {
+    "coin": "CASHCAT",
+    "szi": "-168.0",
+    "leverage": {
+      "type": "isolated",
+      "value": 1,
+      "rawUsd": "16.929226"
+    },
+    "entryPx": "0.050284",
+    "positionValue": "9.098376",
+    "unrealizedPnl": "-0.650559",
+    "returnOnEquity": "-0.0770091256",
+    "liquidationPx": "0.086373602",
+    "marginUsed": "7.83085",
+    "maxLeverage": 3,
+    "cumFunding": {
+      "allTime": "-131399.905332",
+      "sinceOpen": "-0.037225",
+      "sinceChange": "-0.037225"
+    }
+  },
+  "asset": {
+    "szDecimals": 0,
+    "name": "CASHCAT",
+    "maxLeverage": 3,
+    "marginTableId": 3
+  }
+}
