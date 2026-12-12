@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "partitions": {
+    "binance/2026-12.parquet": {
+      "asset": "binance/2026-12.parquet",
+      "sha256": "28becdeea915b0602bf66cd7a3be2b1b1cb683ea80b2e322891abdc9ad0a54dc"
+    }
+  }
+}

@@ -67,3 +67,31 @@ WantedBy=multi-user.target
 ## Hosts and limits
 
 Requests to one venue are serial with a fixed minimum gap (see `transport.py`); throttling (HTTP 429/5xx, venue rate-limit codes) is retried on the same host with backoff, network failures move to the next listed host (Bybit: `api.bybit.com`, then `api.bytick.com`). A full pass takes tens of minutes on Binance because history is read per symbol; the loop starts the next pass immediately if a pass runs past the cadence.
+
+### Load monthly Parquet partitions
+
+Run `python tools/recorder/manifest.py <parquet-dir>` after conversion. It writes
+`manifest.json` and prints its SHA-256. For GitHub Releases, add
+`--release-dir <staging-dir>` and upload the staged flat assets together.
+Pin the printed digest in the consumer configuration.
+
+Set `FUNDINGKIT_DATASET_SOURCE` to the local directory or release download base URL,
+and `FUNDINGKIT_MANIFEST_SHA256` to the digest. `FUNDINGKIT_DATASET_CACHE` overrides
+the default cache under `~/.cache/fundingkit`. Python requires `fundingkit[datasets]`.
+
+```python
+import fundingkit as fk
+
+rows = fk.datasets.load("binance", "BTCUSDT", start=1796889600001, end=1796947200000)
+```
+
+```ts
+import { datasets } from "fundingkit";
+
+const rows = await datasets.load("binance", "BTCUSDT", { start: 1796889600001, end: 1796947200000 });
+```
+
+Windows include the start and exclude the end in UTC milliseconds. A base such as
+`BTC` selects all matching contracts. Both loaders return schema records, including
+predictions when present. Pass `source`, `cache`, and `manifest_sha256` (TypeScript
+`manifestSha256`) to override the environment for one call.

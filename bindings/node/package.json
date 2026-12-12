@@ -3,17 +3,39 @@
   "version": "0.0.1",
   "description": "Unit-safe funding-rate math",
   "license": "MIT OR Apache-2.0",
-  "main": "index.js",
-  "types": "index.d.ts",
-  "files": ["index.js", "index.d.ts", "schema.d.ts", "margin.cjs", "margin.d.ts", "stats.cjs", "stats.d.ts", "backtest.cjs", "backtest.d.ts", "*.node", "LICENSE-MIT", "LICENSE-APACHE"],
+  "main": "public.cjs",
+  "types": "public.d.ts",
+  "files": ["public.cjs", "public.d.ts", "datasets.cjs", "datasets.d.cts",
+    "index.js",
+    "index.d.ts",
+    "schema.d.ts",
+    "margin.cjs",
+    "margin.d.ts",
+    "stats.cjs",
+    "stats.d.ts",
+    "backtest.cjs",
+    "backtest.d.ts",
+    "*.node",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
   "exports": {
     ".": {
-      "types": "./index.d.ts",
-      "default": "./index.js"
+      "types": "./public.d.ts",
+      "default": "./public.cjs"
     },
-    "./margin": { "types": "./margin.d.ts", "default": "./margin.cjs" },
-    "./stats": { "types": "./stats.d.ts", "default": "./stats.cjs" },
-    "./backtest": { "types": "./backtest.d.ts", "default": "./backtest.cjs" },
+    "./margin": {
+      "types": "./margin.d.ts",
+      "default": "./margin.cjs"
+    },
+    "./stats": {
+      "types": "./stats.d.ts",
+      "default": "./stats.cjs"
+    },
+    "./backtest": {
+      "types": "./backtest.d.ts",
+      "default": "./backtest.cjs"
+    },
     "./schema": {
       "types": "./schema.d.ts"
     }
@@ -36,5 +58,8 @@
     "fast-check": "^4.11.0",
     "typescript": "^7.0.2",
     "wasm-pack": "^0.15.1"
+  },
+  "dependencies": {
+    "hyparquet": "^1.35.1"
   }
 }
