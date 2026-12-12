@@ -2,21 +2,21 @@
 
 import asyncio
 import gzip
-from contextlib import asynccontextmanager, aclosing
-from unittest.mock import AsyncMock, patch
 import json
+from contextlib import aclosing, asynccontextmanager
 from pathlib import Path
+from unittest.mock import AsyncMock, patch
 
 from fundingkit import data
 
 FIX = Path(__file__).resolve().parents[2] / "fixtures/data"
-SYMBOLS = dict(
-    hyperliquid="BTC",
-    binance="BTCUSDT",
-    bybit="BTCUSDT",
-    okx="BTC-USDT-SWAP",
-    dydx="BTC-USD",
-)
+SYMBOLS = {
+    "hyperliquid": "BTC",
+    "binance": "BTCUSDT",
+    "bybit": "BTCUSDT",
+    "okx": "BTC-USDT-SWAP",
+    "dydx": "BTC-USD",
+}
 
 
 def replay(venue):
@@ -38,34 +38,59 @@ def replay(venue):
     rates = adapter.current_rates(symbol)
     settled = adapter.history(symbol, history["start"], history["end"])
     clock = stream["time"]
-    class RecordedSocket:
-        async def send(self, payload):
-            assert json.loads(payload) == stream["subscription"]
+    keepalive = data.KEEPALIVE.get(venue, (None,))[0]
 
-        async def __aiter__(self):
-            for frame in stream["frames"]:
-                yield json.dumps(frame)
+    async def every_update():
+        drained = asyncio.Event()
 
-    attempts = []
-    @asynccontextmanager
-    async def connect(url, **kwargs):
-        attempts.append(url)
-        if len(attempts) == 1:
-            raise ConnectionResetError("exercise reconnect before replay")
-        assert url == stream["url"]
-        yield RecordedSocket()
+        class RecordedSocket:
+            async def send(self, payload):
+                assert (
+                    payload == keepalive
+                    or json.loads(payload) == stream["subscription"]
+                )
 
-    async def first_update():
-        with patch("websockets.asyncio.client.connect", connect), patch("asyncio.sleep", new_callable=AsyncMock) as pause:
+            async def __aiter__(self):
+                for frame in stream["frames"]:
+                    # Bare-text frames (OKX "pong") reach the adapter as recorded, not JSON-encoded.
+                    yield frame if isinstance(frame, str) else json.dumps(frame)
+                drained.set()
+                await asyncio.Event().wait()
+
+        attempts = []
+
+        @asynccontextmanager
+        async def connect(url, **kwargs):
+            attempts.append(url)
+            if len(attempts) == 1:
+                raise ConnectionResetError("exercise reconnect before replay")
+            assert url == stream["url"]
+            yield RecordedSocket()
+
+        records = []
+        with (
+            patch("websockets.asyncio.client.connect", connect),
+            patch("asyncio.sleep", new_callable=AsyncMock) as pause,
+        ):
             async with aclosing(adapter.stream(symbol)) as it:
-                record = await anext(it)
+                done = asyncio.ensure_future(drained.wait())
+                while True:
+                    step = asyncio.ensure_future(anext(it))
+                    await asyncio.wait(
+                        [step, done], return_when=asyncio.FIRST_COMPLETED
+                    )
+                    if not step.done():
+                        step.cancel()
+                        await asyncio.gather(step, return_exceptions=True)
+                        break
+                    records.append(step.result())
             pause.assert_awaited_once_with(1)
-            return record
+        return records
 
-    frames = [asyncio.run(first_update())]
+    frames = asyncio.run(every_update())
     return {
         k: [x.to_dict() for x in rows if x is not None]
-        for k, rows in dict(current=rates, history=settled, stream=frames).items()
+        for k, rows in {"current": rates, "history": settled, "stream": frames}.items()
     }
 
 
