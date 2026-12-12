@@ -1,0 +1,425 @@
+{
+  "start": 1796882400000,
+  "end": 1796968800000,
+  "host": "https://api.hyperliquid.xyz",
+  "path": "/info",
+  "body": {
+    "type": "fundingHistory",
+    "coin": "BTC",
+    "startTime": 1796882400000,
+    "endTime": 1796968799999
+  },
+  "params": {},
+  "history": [
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000086497",
+      "premium": "-0.0004308022",
+      "time": 1796882400031
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000125",
+      "premium": "-0.000330955",
+      "time": 1796886000023
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000072439",
+      "premium": "-0.0004420487",
+      "time": 1796889600038
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "-0.0000000818",
+      "premium": "-0.0005006547",
+      "time": 1796893200030
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "-0.0000119516",
+      "premium": "-0.0005956127",
+      "time": 1796896800000
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "-0.0000121701",
+      "premium": "-0.0005973609",
+      "time": 1796900400056
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "-0.0000072069",
+      "premium": "-0.000557655",
+      "time": 1796904000009
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000069258",
+      "premium": "-0.0004445932",
+      "time": 1796907600070
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000125",
+      "premium": "-0.0003116817",
+      "time": 1796911200048
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000125",
+      "premium": "-0.0002756339",
+      "time": 1796914800029
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.000001439",
+      "premium": "-0.0004884883",
+      "time": 1796918400052
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000125",
+      "premium": "-0.0003832513",
+      "time": 1796922000057
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000125",
+      "premium": "-0.0003488467",
+      "time": 1796925600025
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000125",
+      "premium": "-0.0003370896",
+      "time": 1796929200024
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000125",
+      "premium": "-0.0003232851",
+      "time": 1796932800017
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000125",
+      "premium": "-0.0003353018",
+      "time": 1796936400064
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000125",
+      "premium": "-0.0003852612",
+      "time": 1796940000066
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000042176",
+      "premium": "-0.0004662594",
+      "time": 1796943600040
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000083968",
+      "premium": "-0.0004328256",
+      "time": 1796947200021
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000125",
+      "premium": "-0.0003753109",
+      "time": 1796950800059
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000125",
+      "premium": "-0.0003495201",
+      "time": 1796954400019
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000125",
+      "premium": "-0.0003517017",
+      "time": 1796958000028
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000125",
+      "premium": "-0.0003816472",
+      "time": 1796961600002
+    },
+    {
+      "coin": "BTC",
+      "fundingRate": "0.0000018956",
+      "premium": "-0.0004848348",
+      "time": 1796965200016
+    }
+  ],
+  "recorder": [
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 8.6497e-06,
+      "intervalMs": 3600000,
+      "timestamp": 1796882400031,
+      "predicted": false,
+      "premium": -0.0004308022
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796886000023,
+      "predicted": false,
+      "premium": -0.000330955
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 7.2439e-06,
+      "intervalMs": 3600000,
+      "timestamp": 1796889600038,
+      "predicted": false,
+      "premium": -0.0004420487
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": -8.18e-08,
+      "intervalMs": 3600000,
+      "timestamp": 1796893200030,
+      "predicted": false,
+      "premium": -0.0005006547
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": -1.19516e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796896800000,
+      "predicted": false,
+      "premium": -0.0005956127
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": -1.21701e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796900400056,
+      "predicted": false,
+      "premium": -0.0005973609
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": -7.2069e-06,
+      "intervalMs": 3600000,
+      "timestamp": 1796904000009,
+      "predicted": false,
+      "premium": -0.000557655
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 6.9258e-06,
+      "intervalMs": 3600000,
+      "timestamp": 1796907600070,
+      "predicted": false,
+      "premium": -0.0004445932
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796911200048,
+      "predicted": false,
+      "premium": -0.0003116817
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796914800029,
+      "predicted": false,
+      "premium": -0.0002756339
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.439e-06,
+      "intervalMs": 3600000,
+      "timestamp": 1796918400052,
+      "predicted": false,
+      "premium": -0.0004884883
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796922000057,
+      "predicted": false,
+      "premium": -0.0003832513
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796925600025,
+      "predicted": false,
+      "premium": -0.0003488467
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796929200024,
+      "predicted": false,
+      "premium": -0.0003370896
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796932800017,
+      "predicted": false,
+      "premium": -0.0003232851
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796936400064,
+      "predicted": false,
+      "premium": -0.0003353018
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796940000066,
+      "predicted": false,
+      "premium": -0.0003852612
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 4.2176e-06,
+      "intervalMs": 3600000,
+      "timestamp": 1796943600040,
+      "predicted": false,
+      "premium": -0.0004662594
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 8.3968e-06,
+      "intervalMs": 3600000,
+      "timestamp": 1796947200021,
+      "predicted": false,
+      "premium": -0.0004328256
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796950800059,
+      "predicted": false,
+      "premium": -0.0003753109
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796954400019,
+      "predicted": false,
+      "premium": -0.0003495201
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796958000028,
+      "predicted": false,
+      "premium": -0.0003517017
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796961600002,
+      "predicted": false,
+      "premium": -0.0003816472
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.8956e-06,
+      "intervalMs": 3600000,
+      "timestamp": 1796965200016,
+      "predicted": false,
+      "premium": -0.0004848348
+    }
+  ]
+}

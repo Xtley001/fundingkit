@@ -19,6 +19,9 @@ classifiers = [
 ]
 dynamic = ["version"]
 
+[project.optional-dependencies]
+data = ["websockets>=14"]
+
 [project.urls]
 Repository = "https://github.com/fundingkit/fundingkit"
 
