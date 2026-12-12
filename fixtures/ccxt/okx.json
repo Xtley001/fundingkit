@@ -165,5 +165,45 @@
       "timestamp": 1797091200000,
       "datetime": "2026-12-12T16:00:00.000Z"
     }
-  ]
+  ],
+  "bulk": {
+    "BTC/USDT:USDT": {
+      "info": {
+        "formulaType": "withRate",
+        "fundingRate": "-0.0000024382700559",
+        "fundingTime": "1797120000000",
+        "impactValue": "20000.0000000000000000",
+        "instId": "BTC-USDT-SWAP",
+        "instType": "SWAP",
+        "interestRate": "0.0001000000000000",
+        "maxFundingRate": "0.00375",
+        "method": "current_period",
+        "minFundingRate": "-0.00375",
+        "nextFundingRate": "",
+        "nextFundingTime": "1797148800000",
+        "premium": "-0.0005775188788212",
+        "prevFundingTime": "1797091200000",
+        "settFundingRate": "0.0000065569682958",
+        "settState": "settled",
+        "ts": "1797096667603"
+      },
+      "symbol": "BTC/USDT:USDT",
+      "markPrice": null,
+      "indexPrice": null,
+      "interestRate": 0.0,
+      "estimatedSettlePrice": null,
+      "timestamp": null,
+      "datetime": null,
+      "fundingRate": -2.4382700559e-06,
+      "fundingTimestamp": 1797120000000,
+      "fundingDatetime": "2026-12-13T00:00:00.000Z",
+      "nextFundingRate": null,
+      "nextFundingTimestamp": 1797148800000,
+      "nextFundingDatetime": "2026-12-13T08:00:00.000Z",
+      "previousFundingRate": null,
+      "previousFundingTimestamp": null,
+      "previousFundingDatetime": null,
+      "interval": "8h"
+    }
+  }
 }

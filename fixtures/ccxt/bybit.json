@@ -148,5 +148,60 @@
       "timestamp": 1797091200000,
       "datetime": "2026-12-12T16:00:00.000Z"
     }
-  ]
+  ],
+  "bulk": {
+    "BTC/USDT:USDT": {
+      "info": {
+        "symbol": "BTCUSDT",
+        "lastPrice": "47898.60",
+        "indexPrice": "47920.24",
+        "markPrice": "47901.75",
+        "prevPrice24h": "46485.80",
+        "price24hPcnt": "0.030392",
+        "highPrice24h": "48286.50",
+        "lowPrice24h": "45617.40",
+        "prevPrice1h": "47748.70",
+        "openInterest": "73531.138",
+        "openInterestValue": "3522270189.69",
+        "singleOpenInterest": "36765.569",
+        "singleOpenInterestValue": "1761135094.85",
+        "turnover24h": "3966007657.0593",
+        "volume24h": "84253.5060",
+        "fundingRate": "0.0001",
+        "nextFundingTime": "1797120000000",
+        "predictedDeliveryPrice": "",
+        "basisRate": "",
+        "deliveryFeeRate": "",
+        "deliveryTime": "0",
+        "ask1Size": "3.499",
+        "bid1Price": "47898.60",
+        "ask1Price": "47898.70",
+        "bid1Size": "0.936",
+        "basis": "",
+        "preOpenPrice": "",
+        "preQty": "",
+        "curPreListingPhase": "",
+        "fundingIntervalHour": "8",
+        "basisRateYear": "",
+        "fundingCap": "0.00333"
+      },
+      "symbol": "BTC/USDT:USDT",
+      "markPrice": 47901.75,
+      "indexPrice": 47920.24,
+      "interestRate": null,
+      "estimatedSettlePrice": null,
+      "timestamp": 1797096735321,
+      "datetime": "2026-12-12T17:32:15.321Z",
+      "fundingRate": 0.0001,
+      "fundingTimestamp": 1797120000000,
+      "fundingDatetime": "2026-12-13T00:00:00.000Z",
+      "nextFundingRate": null,
+      "nextFundingTimestamp": null,
+      "nextFundingDatetime": null,
+      "previousFundingRate": null,
+      "previousFundingTimestamp": null,
+      "previousFundingDatetime": null,
+      "interval": "8h"
+    }
+  }
 }
