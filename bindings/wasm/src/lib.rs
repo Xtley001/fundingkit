@@ -220,3 +220,8 @@ fn read_rates(rates: &JsValue) -> Result<Vec<fundingkit::Rate>, JsError> {
     }
     Ok(v)
 }
+
+#[wasm_bindgen(js_name=backtestJson)]
+pub fn backtest_json(input: &str) -> Result<String, JsError> {
+    fundingkit::backtest::backtest_json(input).map_err(|e| err(&e))
+}

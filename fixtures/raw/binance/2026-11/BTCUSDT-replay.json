@@ -1,0 +1,1284 @@
+{
+  "rows": [
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793491200000,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 77528.51118333
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793520000003,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 77930.1
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793548800000,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 77950.92810145
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793577600005,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 78314.33068216
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793606400001,
+      "intervalMs": 28800000,
+      "rate": 8.758e-05,
+      "markPrice": 78083.0
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793635200000,
+      "intervalMs": 28800000,
+      "rate": 9.118e-05,
+      "markPrice": 77490.4695952
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793664000002,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 76791.3
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793692800001,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 76801.16061594
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793721600001,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 77664.3
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793750400000,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 77441.7
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793779200000,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 78119.79463768
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793808000001,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 80274.3
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793836800000,
+      "intervalMs": 28800000,
+      "rate": 2.405e-05,
+      "markPrice": 80469.4569058
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793865600000,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 80356.91065217
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793894400000,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 76004.1
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793923200002,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 76054.08451449
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793952000000,
+      "intervalMs": 28800000,
+      "rate": 5.491e-05,
+      "markPrice": 75582.81737681
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1793980800000,
+      "intervalMs": 28800000,
+      "rate": 9.043e-05,
+      "markPrice": 75832.7
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794009600001,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 75811.00519565
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794038400000,
+      "intervalMs": 28800000,
+      "rate": 1.332e-05,
+      "markPrice": 76062.72913043
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794067200000,
+      "intervalMs": 28800000,
+      "rate": 1.302e-05,
+      "markPrice": 75728.0
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794096000000,
+      "intervalMs": 28800000,
+      "rate": 5.257e-05,
+      "markPrice": 75836.61964493
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794124800001,
+      "intervalMs": 28800000,
+      "rate": 7.157e-05,
+      "markPrice": 75939.0
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794153600000,
+      "intervalMs": 28800000,
+      "rate": 3.42e-05,
+      "markPrice": 76038.8
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794182400000,
+      "intervalMs": 28800000,
+      "rate": 5.93e-05,
+      "markPrice": 74794.75
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794211200001,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 73839.23921014
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794240000001,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 75501.16860145
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794268800000,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 75331.44223188
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794297600000,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 74812.7
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794326400002,
+      "intervalMs": 28800000,
+      "rate": 5.925e-05,
+      "markPrice": 73188.95524638
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794355200002,
+      "intervalMs": 28800000,
+      "rate": 7.999e-05,
+      "markPrice": 73768.26732384
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794384000000,
+      "intervalMs": 28800000,
+      "rate": 8.011e-05,
+      "markPrice": 74064.8
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794412800000,
+      "intervalMs": 28800000,
+      "rate": 6.639e-05,
+      "markPrice": 73952.24305072
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794441600000,
+      "intervalMs": 28800000,
+      "rate": 3.453e-05,
+      "markPrice": 73979.9
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794470400001,
+      "intervalMs": 28800000,
+      "rate": 6.22e-05,
+      "markPrice": 73622.83335832
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794499200003,
+      "intervalMs": 28800000,
+      "rate": 8.904e-05,
+      "markPrice": 71697.2
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794528000000,
+      "intervalMs": 28800000,
+      "rate": 0.0001,
+      "markPrice": 71433.26234058
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794556800000,
+      "intervalMs": 28800000,
+      "rate": 1.27e-05,
+      "markPrice": 68559.98988006
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794585600000,
+      "intervalMs": 28800000,
+      "rate": 4.045e-05,
+      "markPrice": 68881.47344928
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794614400004,
+      "intervalMs": 28800000,
+      "rate": 5.972e-05,
+      "markPrice": 68279.9
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794643200001,
+      "intervalMs": 28800000,
+      "rate": 4.461e-05,
+      "markPrice": 67142.30355072
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794672000000,
+      "intervalMs": 28800000,
+      "rate": 3.872e-05,
+      "markPrice": 65713.9
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794700800002,
+      "intervalMs": 28800000,
+      "rate": 4.667e-05,
+      "markPrice": 64124.1
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794729600000,
+      "intervalMs": 28800000,
+      "rate": 2.303e-05,
+      "markPrice": 63991.20882309
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794758400000,
+      "intervalMs": 28800000,
+      "rate": -2.47e-06,
+      "markPrice": 64719.9
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794787200000,
+      "intervalMs": 28800000,
+      "rate": -1.265e-05,
+      "markPrice": 65315.6704058
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794816000001,
+      "intervalMs": 28800000,
+      "rate": 7.17e-06,
+      "markPrice": 64962.5665942
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794844800004,
+      "intervalMs": 28800000,
+      "rate": 6.177e-05,
+      "markPrice": 64443.43963768
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794873600000,
+      "intervalMs": 28800000,
+      "rate": -5.69e-06,
+      "markPrice": 64856.0
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794902400000,
+      "intervalMs": 28800000,
+      "rate": -1.24e-06,
+      "markPrice": 64714.69492504
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794931200000,
+      "intervalMs": 28800000,
+      "rate": 3.565e-05,
+      "markPrice": 64094.03652924
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794960000000,
+      "intervalMs": 28800000,
+      "rate": 6.014e-05,
+      "markPrice": 64921.0
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1794988800001,
+      "intervalMs": 28800000,
+      "rate": 3.132e-05,
+      "markPrice": 64855.21534058
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795017600000,
+      "intervalMs": 28800000,
+      "rate": 5.963e-05,
+      "markPrice": 63113.48945277
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795046400000,
+      "intervalMs": 28800000,
+      "rate": 9.412e-05,
+      "markPrice": 63036.8
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795075200002,
+      "intervalMs": 28800000,
+      "rate": 6.781e-05,
+      "markPrice": 63709.3
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795104000002,
+      "intervalMs": 28800000,
+      "rate": 1.785e-05,
+      "markPrice": 63082.84041979
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795132800001,
+      "intervalMs": 28800000,
+      "rate": 2.034e-05,
+      "markPrice": 61959.3
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795161600000,
+      "intervalMs": 28800000,
+      "rate": 7.06e-06,
+      "markPrice": 61832.93576462
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795190400000,
+      "intervalMs": 28800000,
+      "rate": 2.551e-05,
+      "markPrice": 59449.9
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795219200002,
+      "intervalMs": 28800000,
+      "rate": -6.069e-05,
+      "markPrice": 58917.66394928
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795248000003,
+      "intervalMs": 28800000,
+      "rate": 1.925e-05,
+      "markPrice": 57968.66645652
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795276800000,
+      "intervalMs": 28800000,
+      "rate": 9.22e-06,
+      "markPrice": 59910.48133333
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795305600001,
+      "intervalMs": 28800000,
+      "rate": -2.696e-05,
+      "markPrice": 60192.15828986
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795334400003,
+      "intervalMs": 28800000,
+      "rate": 5.476e-05,
+      "markPrice": 59148.72238381
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795363200000,
+      "intervalMs": 28800000,
+      "rate": -9.88e-06,
+      "markPrice": 60865.03786957
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795392000000,
+      "intervalMs": 28800000,
+      "rate": 2.072e-05,
+      "markPrice": 61242.14364493
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795420800004,
+      "intervalMs": 28800000,
+      "rate": 3.57e-05,
+      "markPrice": 61431.59513043
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795449600000,
+      "intervalMs": 28800000,
+      "rate": 4.159e-05,
+      "markPrice": 62867.2
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795478400001,
+      "intervalMs": 28800000,
+      "rate": 2.845e-05,
+      "markPrice": 61252.32019565
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795507200000,
+      "intervalMs": 28800000,
+      "rate": 6.007e-05,
+      "markPrice": 60407.10419565
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795536000000,
+      "intervalMs": 28800000,
+      "rate": 2.227e-05,
+      "markPrice": 59698.81257871
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795564800003,
+      "intervalMs": 28800000,
+      "rate": 7.286e-05,
+      "markPrice": 59804.43455072
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795593600001,
+      "intervalMs": 28800000,
+      "rate": 7.217e-05,
+      "markPrice": 58720.58551724
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795622400000,
+      "intervalMs": 28800000,
+      "rate": 6.085e-05,
+      "markPrice": 58327.5982971
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795651200003,
+      "intervalMs": 28800000,
+      "rate": 7.969e-05,
+      "markPrice": 60429.9
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795680000001,
+      "intervalMs": 28800000,
+      "rate": 8.489e-05,
+      "markPrice": 60497.9282029
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795708800000,
+      "intervalMs": 28800000,
+      "rate": 4.502e-05,
+      "markPrice": 60600.0
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795737600000,
+      "intervalMs": 28800000,
+      "rate": 9.858e-05,
+      "markPrice": 60546.353
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795766400001,
+      "intervalMs": 28800000,
+      "rate": 5.026e-05,
+      "markPrice": 61636.78492029
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795795200003,
+      "intervalMs": 28800000,
+      "rate": 1.156e-05,
+      "markPrice": 60083.2
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795824000000,
+      "intervalMs": 28800000,
+      "rate": 8.319e-05,
+      "markPrice": 59894.36243478
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795852800000,
+      "intervalMs": 28800000,
+      "rate": 7.071e-05,
+      "markPrice": 59825.13823088
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795881600000,
+      "intervalMs": 28800000,
+      "rate": 3.174e-05,
+      "markPrice": 59473.42213768
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795910400000,
+      "intervalMs": 28800000,
+      "rate": 6.056e-05,
+      "markPrice": 59340.90469565
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795939200002,
+      "intervalMs": 28800000,
+      "rate": 4.076e-05,
+      "markPrice": 59349.50784783
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795968000002,
+      "intervalMs": 28800000,
+      "rate": 6.961e-05,
+      "markPrice": 59957.2
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1795996800000,
+      "intervalMs": 28800000,
+      "rate": 6.536e-05,
+      "markPrice": 59986.49350725
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1796025600001,
+      "intervalMs": 28800000,
+      "rate": 4.908e-05,
+      "markPrice": 59670.46073188
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "timestamp": 1796054400000,
+      "intervalMs": 28800000,
+      "rate": 3.966e-05,
+      "markPrice": 58880.04483333
+    }
+  ],
+  "prices": [
+    {
+      "timestamp": 1793491200000,
+      "spotPrice": 77582.02
+    },
+    {
+      "timestamp": 1793520000003,
+      "spotPrice": 77991.28
+    },
+    {
+      "timestamp": 1793548800000,
+      "spotPrice": 77988.03
+    },
+    {
+      "timestamp": 1793577600005,
+      "spotPrice": 78354.01
+    },
+    {
+      "timestamp": 1793606400001,
+      "spotPrice": 78113.85
+    },
+    {
+      "timestamp": 1793635200000,
+      "spotPrice": 77519.25
+    },
+    {
+      "timestamp": 1793664000002,
+      "spotPrice": 76816.01
+    },
+    {
+      "timestamp": 1793692800001,
+      "spotPrice": 76829.56
+    },
+    {
+      "timestamp": 1793721600001,
+      "spotPrice": 77688.47
+    },
+    {
+      "timestamp": 1793750400000,
+      "spotPrice": 77453.85
+    },
+    {
+      "timestamp": 1793779200000,
+      "spotPrice": 78140.01
+    },
+    {
+      "timestamp": 1793808000001,
+      "spotPrice": 80296.01
+    },
+    {
+      "timestamp": 1793836800000,
+      "spotPrice": 80504.01
+    },
+    {
+      "timestamp": 1793865600000,
+      "spotPrice": 80358.96
+    },
+    {
+      "timestamp": 1793894400000,
+      "spotPrice": 76029.78
+    },
+    {
+      "timestamp": 1793923200002,
+      "spotPrice": 76088.01
+    },
+    {
+      "timestamp": 1793952000000,
+      "spotPrice": 75615.55
+    },
+    {
+      "timestamp": 1793980800000,
+      "spotPrice": 75866.01
+    },
+    {
+      "timestamp": 1794009600001,
+      "spotPrice": 75844.0
+    },
+    {
+      "timestamp": 1794038400000,
+      "spotPrice": 76094.95
+    },
+    {
+      "timestamp": 1794067200000,
+      "spotPrice": 75758.01
+    },
+    {
+      "timestamp": 1794096000000,
+      "spotPrice": 75867.58
+    },
+    {
+      "timestamp": 1794124800001,
+      "spotPrice": 75975.64
+    },
+    {
+      "timestamp": 1794153600000,
+      "spotPrice": 76073.75
+    },
+    {
+      "timestamp": 1794182400000,
+      "spotPrice": 74851.44
+    },
+    {
+      "timestamp": 1794211200001,
+      "spotPrice": 73870.02
+    },
+    {
+      "timestamp": 1794240000001,
+      "spotPrice": 75533.54
+    },
+    {
+      "timestamp": 1794268800000,
+      "spotPrice": 75368.41
+    },
+    {
+      "timestamp": 1794297600000,
+      "spotPrice": 74848.6
+    },
+    {
+      "timestamp": 1794326400002,
+      "spotPrice": 73216.01
+    },
+    {
+      "timestamp": 1794355200002,
+      "spotPrice": 73796.06
+    },
+    {
+      "timestamp": 1794384000000,
+      "spotPrice": 74089.27
+    },
+    {
+      "timestamp": 1794412800000,
+      "spotPrice": 73991.97
+    },
+    {
+      "timestamp": 1794441600000,
+      "spotPrice": 74015.2
+    },
+    {
+      "timestamp": 1794470400001,
+      "spotPrice": 73660.6
+    },
+    {
+      "timestamp": 1794499200003,
+      "spotPrice": 71710.05
+    },
+    {
+      "timestamp": 1794528000000,
+      "spotPrice": 71460.0
+    },
+    {
+      "timestamp": 1794556800000,
+      "spotPrice": 68594.01
+    },
+    {
+      "timestamp": 1794585600000,
+      "spotPrice": 68899.65
+    },
+    {
+      "timestamp": 1794614400004,
+      "spotPrice": 68314.01
+    },
+    {
+      "timestamp": 1794643200001,
+      "spotPrice": 67165.42
+    },
+    {
+      "timestamp": 1794672000000,
+      "spotPrice": 65742.0
+    },
+    {
+      "timestamp": 1794700800002,
+      "spotPrice": 64150.01
+    },
+    {
+      "timestamp": 1794729600000,
+      "spotPrice": 64012.59
+    },
+    {
+      "timestamp": 1794758400000,
+      "spotPrice": 64748.3
+    },
+    {
+      "timestamp": 1794787200000,
+      "spotPrice": 65351.05
+    },
+    {
+      "timestamp": 1794816000001,
+      "spotPrice": 64995.13
+    },
+    {
+      "timestamp": 1794844800004,
+      "spotPrice": 64467.0
+    },
+    {
+      "timestamp": 1794873600000,
+      "spotPrice": 64882.88
+    },
+    {
+      "timestamp": 1794902400000,
+      "spotPrice": 64740.13
+    },
+    {
+      "timestamp": 1794931200000,
+      "spotPrice": 64115.08
+    },
+    {
+      "timestamp": 1794960000000,
+      "spotPrice": 64947.36
+    },
+    {
+      "timestamp": 1794988800001,
+      "spotPrice": 64884.0
+    },
+    {
+      "timestamp": 1795017600000,
+      "spotPrice": 63122.53
+    },
+    {
+      "timestamp": 1795046400000,
+      "spotPrice": 63068.21
+    },
+    {
+      "timestamp": 1795075200002,
+      "spotPrice": 63737.62
+    },
+    {
+      "timestamp": 1795104000002,
+      "spotPrice": 63103.3
+    },
+    {
+      "timestamp": 1795132800001,
+      "spotPrice": 61986.73
+    },
+    {
+      "timestamp": 1795161600000,
+      "spotPrice": 61858.95
+    },
+    {
+      "timestamp": 1795190400000,
+      "spotPrice": 59475.47
+    },
+    {
+      "timestamp": 1795219200002,
+      "spotPrice": 58951.51
+    },
+    {
+      "timestamp": 1795248000003,
+      "spotPrice": 57997.0
+    },
+    {
+      "timestamp": 1795276800000,
+      "spotPrice": 59940.17
+    },
+    {
+      "timestamp": 1795305600001,
+      "spotPrice": 60215.78
+    },
+    {
+      "timestamp": 1795334400003,
+      "spotPrice": 59170.03
+    },
+    {
+      "timestamp": 1795363200000,
+      "spotPrice": 60894.9
+    },
+    {
+      "timestamp": 1795392000000,
+      "spotPrice": 61271.09
+    },
+    {
+      "timestamp": 1795420800004,
+      "spotPrice": 61460.01
+    },
+    {
+      "timestamp": 1795449600000,
+      "spotPrice": 62897.79
+    },
+    {
+      "timestamp": 1795478400001,
+      "spotPrice": 61270.92
+    },
+    {
+      "timestamp": 1795507200000,
+      "spotPrice": 60436.01
+    },
+    {
+      "timestamp": 1795536000000,
+      "spotPrice": 59721.61
+    },
+    {
+      "timestamp": 1795564800003,
+      "spotPrice": 59832.0
+    },
+    {
+      "timestamp": 1795593600001,
+      "spotPrice": 58738.33
+    },
+    {
+      "timestamp": 1795622400000,
+      "spotPrice": 58344.01
+    },
+    {
+      "timestamp": 1795651200003,
+      "spotPrice": 60458.0
+    },
+    {
+      "timestamp": 1795680000001,
+      "spotPrice": 60521.78
+    },
+    {
+      "timestamp": 1795708800000,
+      "spotPrice": 60618.8
+    },
+    {
+      "timestamp": 1795737600000,
+      "spotPrice": 60577.18
+    },
+    {
+      "timestamp": 1795766400001,
+      "spotPrice": 61672.09
+    },
+    {
+      "timestamp": 1795795200003,
+      "spotPrice": 60116.97
+    },
+    {
+      "timestamp": 1795824000000,
+      "spotPrice": 59923.1
+    },
+    {
+      "timestamp": 1795852800000,
+      "spotPrice": 59832.0
+    },
+    {
+      "timestamp": 1795881600000,
+      "spotPrice": 59496.71
+    },
+    {
+      "timestamp": 1795910400000,
+      "spotPrice": 59373.34
+    },
+    {
+      "timestamp": 1795939200002,
+      "spotPrice": 59381.11
+    },
+    {
+      "timestamp": 1795968000002,
+      "spotPrice": 59984.3
+    },
+    {
+      "timestamp": 1795996800000,
+      "spotPrice": 60013.02
+    },
+    {
+      "timestamp": 1796025600001,
+      "spotPrice": 59702.44
+    },
+    {
+      "timestamp": 1796054400000,
+      "spotPrice": 58894.66
+    }
+  ],
+  "strategy": {
+    "venue": "binance",
+    "symbol": "BTCUSDT",
+    "entryPerHour": 1.25e-05,
+    "exitPerHour": -0.001,
+    "maxHoldMs": 72000000,
+    "cooldownMs": 2678400000,
+    "initialEquity": 200000,
+    "quantity": 1,
+    "fees": {
+      "makerPerp": 0.0002,
+      "takerPerp": 0.0005,
+      "makerSpot": 0.001,
+      "takerSpot": 0.001,
+      "source": "fallback"
+    },
+    "makerFraction": 0
+  }
+}

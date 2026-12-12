@@ -1,0 +1,20 @@
+{
+  "archives": [
+    {
+      "series": "funding",
+      "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-11.zip",
+      "sha256": "984610400ab023b5f275c6cb8fcc748270d56738524f70809111349d462fe6d2"
+    },
+    {
+      "series": "mark",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11.zip",
+      "sha256": "d70aa5a282b213d105f073af96a99369a88b53c756c5acd790872acd139876d9"
+    },
+    {
+      "series": "spot",
+      "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11.zip",
+      "sha256": "685950d060b6a819c8831d4f3064c7517237901d1e9190940031319c1228f9cc"
+    }
+  ],
+  "join": "Funding calc_time in UTC milliseconds, matched to the opening mark and spot price of its UTC hour. Spot open_time converted from microseconds."
+}

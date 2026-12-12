@@ -34,3 +34,5 @@ pub use units::{normalize, Bps, RateUnit};
 pub mod margin;
 pub mod stats;
 pub mod venues;
+
+pub mod backtest;

@@ -3,3 +3,4 @@ require("../../node/test/core_math.cjs")(require("../pkg"));
 require("../../node/test/venues.cjs")(require("../pkg"), { typedSamples: true });
 require("../../node/test/margin.cjs")(require("../pkg"));
 require("../../node/test/stats.cjs")(require("../pkg"));
+require("../../node/test/backtest.cjs")(require("../pkg"));
