@@ -31,4 +31,5 @@ pub use fees::{round_trip_cost, walk_book, BookLevel, Fees, Fill, Side};
 pub use interval::Interval;
 pub use rate::{to_interval, Rate};
 pub use units::{normalize, Bps, RateUnit};
+pub mod margin;
 pub mod venues;

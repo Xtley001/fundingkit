@@ -26,6 +26,15 @@ export declare class FundingVenue {
   predictNext(samples: Array<number>, startMs: number, nowMs: number, terms: FundingTerms): Rate
 }
 
+export declare class HyperliquidMargin {
+  constructor(lowerBounds: Array<number>, maxLeverages: Array<number>)
+  maintenance(notional: number): number
+  liquidationPrice(mark: number, qty: number, equity: number): number | null
+  liquidationDistance(mark: number, qty: number, equity: number): number | null
+  requiredPerpEquity(mark: number, qty: number, shock: number, buffer: number): number
+  transfer(required: number, equity: number, spotCash: number, withdrawable: number): number
+}
+
 /** A funding rate: decimal fraction per interval (`new Rate(0.0001, "1h")` = 0.01% per hour). */
 export declare class Rate {
   /** `interval` is a string like `"8h"` or a whole number of milliseconds. */

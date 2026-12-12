@@ -5,12 +5,13 @@
   "license": "MIT OR Apache-2.0",
   "main": "index.js",
   "types": "index.d.ts",
-  "files": ["index.js", "index.d.ts", "schema.d.ts", "*.node", "LICENSE-MIT", "LICENSE-APACHE"],
+  "files": ["index.js", "index.d.ts", "schema.d.ts", "margin.cjs", "margin.d.ts", "*.node", "LICENSE-MIT", "LICENSE-APACHE"],
   "exports": {
     ".": {
       "types": "./index.d.ts",
       "default": "./index.js"
     },
+    "./margin": { "types": "./margin.d.ts", "default": "./margin.cjs" },
     "./schema": {
       "types": "./schema.d.ts"
     }
