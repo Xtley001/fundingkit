@@ -1,0 +1,227 @@
+import { normalize } from 'fundingkit'
+import type { FundingRate } from 'fundingkit/schema'
+import WebSocket, { createWebSocketStream } from 'ws'
+import { setTimeout as delay } from 'node:timers/promises'
+
+const COIN = "https://dapi.binance.com/dapi/v1/"
+const LINEAR = "/fapi/v1/"
+const HOUR = 3600000
+const hosts = {
+  hyperliquid: ['api.hyperliquid.xyz'], binance: ['fapi.binance.com'],
+  bybit: ['api.bybit.com', 'api.bytick.com'], okx: ['www.okx.com'], dydx: ['indexer.dydx.trade']
+}
+export type Venue = keyof typeof hosts
+type Wire = Record<string, any>
+type Request = (path: string, body?: Wire, params?: Wire) => Promise<any>
+type Frames = (url: string, subscription?: Wire) => AsyncIterable<Wire>
+interface Options {request?: Request; clock?: () => number; frames?: Frames}
+
+function transport(venue: Venue): Request {
+  let preferred = 0
+  return async (path, body, params) => {
+    for (let attempt = 0; ; attempt++) {
+      const url = new URL(path, 'https://' + hosts[venue][preferred])
+      url.search = new URLSearchParams(params).toString()
+      try {
+        const r = await fetch(url, {method: body ? 'POST' : 'GET', body: JSON.stringify(body),
+          headers: {'Content-Type':'application/json'}, signal: AbortSignal.timeout(20000)})
+        if (!r.ok) throw Error(venue + ' HTTP ' + r.status)
+        const x = await r.json() as Wire
+        if (String(x.retCode ?? x.code ?? 0) !== '0') throw Error(venue + ': ' + JSON.stringify(x))
+        return x
+      } catch (error) {
+        if (attempt >= 3) throw error
+        preferred = (preferred + 1) % hosts[venue].length
+        await delay(1000 * 2 ** attempt)
+      }
+    }
+  }
+}
+
+async function* websocket(url: string, subscription?: Wire) {
+  const ws = new WebSocket(url, {handshakeTimeout: 20000})
+  try {
+    const stream = createWebSocketStream(ws, {objectMode: true})
+    // Consumers start reading before the server can send its first frame.
+    if (subscription) ws.once('open', () => ws.send(JSON.stringify(subscription)))
+    for await (const raw of stream) yield JSON.parse(raw.toString())
+  } finally { ws.terminate() }
+}
+
+function assets(v: Venue, s: string): [string,string] {
+  if (v === 'hyperliquid') return [s.split(':').at(-1)!, 'USD']
+  if (v === 'okx' || v === 'dydx') {
+    const id = s.replace(/-SWAP$/, ''), i = id.lastIndexOf('-')
+    return [id.slice(0,i), id.slice(i+1)]
+  }
+  if (v==='bybit' && s.endsWith('PERP')) return [s.slice(0,-4),'USDC']
+  s=s.replace(/_PERP$/,'')
+  const quote = ['USDT','USDC','USD1','USD','BTC','U'].find(q => s.endsWith(q))
+  if (!quote) throw Error('Unknown contract quote: ' + s)
+  return [s.slice(0,-quote.length), quote]
+}
+
+function number(x: unknown): number {
+  if (x == null || x === '' || !Number.isFinite(Number(x))) throw Error('Invalid numeric funding field: '+x)
+  return Number(x)
+}
+
+function row(venue: Venue, symbol: string, raw: unknown, interval: number, stamp: unknown,
+             predicted: boolean, extras: Wire = {}): FundingRate {
+  const [base,quote] = assets(venue,symbol)
+  const rate = normalize(number(raw),'decimal',interval)
+  const fields = Object.fromEntries(Object.entries(extras).filter(([,x]) => x != null && x !== '').map(([k,x])=>[k,number(x)]))
+  return {venue,symbol,base,quote,rate:rate.value,intervalMs:rate.intervalMs,timestamp:number(stamp),predicted,...fields}
+}
+
+function category(s: string) {return s.endsWith('USD') ? 'inverse' : 'linear'}
+
+export function adapter(v: Venue, options: Options = {}) {
+  const get = options.request ?? transport(v), clock = options.clock ?? Date.now
+  function current(s: string,x: Wire,interval?: number) {
+    if (v === 'hyperliquid') return row(v,s,x.funding,HOUR,clock(),true,{markPrice:x.markPx,indexPrice:x.oraclePx,premium:x.premium})
+    if (v === 'dydx') return row(v,s,x.nextFundingRate,HOUR,clock(),true,{indexPrice:x.oraclePrice})
+    if (v === 'okx') return row(v,s,x.fundingRate,number(x.fundingTime)-number(x.prevFundingTime),x.ts,true,
+      {nextFundingTime:x.fundingTime,premium:x.premium})
+    if (v === 'bybit') return row(v,s,x.fundingRate,number(x.fundingIntervalHour)*HOUR,x.ts ?? clock(),true,
+      {nextFundingTime:x.nextFundingTime,markPrice:x.markPrice,indexPrice:x.indexPrice})
+    return row(v,s,x.lastFundingRate,interval!,x.time,true,{nextFundingTime:x.nextFundingTime,markPrice:x.markPrice,indexPrice:x.indexPrice})
+  }
+
+  async function currentRates(symbol?: string): Promise<FundingRate[]> {
+    const params = symbol ? {symbol} : {}
+    if (v === 'hyperliquid') {
+      const names: string[] = symbol ? [symbol.includes(':')?symbol.split(':')[0]:''] :
+        (await get('/info',{type:'perpDexs'})).map((d:Wire|null)=>d?.name ?? '')
+      const rows: FundingRate[] = []
+      for (const name of names) {
+        const [meta,ctx]=await get('/info',{type:'metaAndAssetCtxs',...(name?{dex:name}:{})})
+        if (meta.universe.length!==ctx.length) throw Error('Hyperliquid context count mismatch')
+        for (const [i,m] of meta.universe.entries()) if(!m.isDelisted && (!symbol || symbol===m.name)) rows.push(current(m.name,ctx[i]))
+      }
+      return rows
+    }
+    if (v === 'dydx') {
+      const {markets} = await get('/v4/perpetualMarkets',undefined,symbol ? {ticker:symbol}:{})
+      return Object.values(markets as Record<string,Wire>).filter(x=>x.status==='ACTIVE').map(x=>current(x.ticker,x))
+    }
+    const result: FundingRate[] = []
+    if (v === 'okx') {
+      const symbols = symbol ? [symbol] : (await get('/api/v5/public/instruments',undefined,{instType:'SWAP'})).data.filter((m:Wire)=>m.state==='live').map((m:Wire)=>m.instId)
+      for (const s of symbols) for (const x of (await get('/api/v5/public/funding-rate',undefined,{instId:s})).data) result.push(current(s,x))
+      return result
+    }
+    if (v === 'bybit') {
+      for (const cat of symbol ? [category(symbol)] : ['linear','inverse']) {
+        const {result: tickers} = await get('/v5/market/tickers',undefined,{category:cat,...params})
+        for (const x of tickers.list) if (x.fundingRate) result.push(current(x.symbol,x))
+      }
+      return result
+    }
+    for (const prefix of symbol ? [symbol.endsWith('_PERP')?COIN:LINEAR]:[LINEAR,COIN]) {
+      const active=symbol?null:new Set((await get(prefix+'exchangeInfo')).symbols.filter((m:Wire)=>
+        m.contractType==='PERPETUAL' && (m.contractStatus ?? m.status)==='TRADING').map((m:Wire)=>m.symbol))
+      const prices=await get(prefix+'premiumIndex',undefined,params)
+      const limits=new Map<string,number>((await get(prefix+'fundingInfo')).map((x:Wire)=>[x.symbol,number(x.fundingIntervalHours)*HOUR]))
+      for(const x of Array.isArray(prices)?prices:[prices]) if(number(x.nextFundingTime)>0 && (!active || active.has(x.symbol)))
+        result.push(current(x.symbol,x,limits.get(x.symbol) ?? 8*HOUR))
+    }
+    return result
+  }
+
+  async function history(symbol: string,start: number,end: number): Promise<FundingRate[]> {
+    const rows = new Map<number,FundingRate>()
+    if (start >= end) return []
+    if (v === 'hyperliquid') {
+      for (let cursor=start; cursor<end; cursor+=48*HOUR) {
+        const page = await get('/info',{type:'fundingHistory',coin:symbol,startTime:cursor,endTime:Math.min(end,cursor+48*HOUR)-1})
+        for (const x of page) if (start<=x.time && x.time<end) rows.set(x.time,row(v,symbol,x.fundingRate,HOUR,x.time,false,{premium:x.premium}))
+      }
+    } else {
+      const items = new Map<number,Wire>()
+      let cursor=end-1
+      for (;;) {
+        let page: Wire[]
+        if (v==='binance') page=await get((symbol.endsWith('_PERP')?COIN:LINEAR)+'fundingRate',undefined,{symbol,endTime:cursor,limit:100})
+        else if (v==='bybit') page=(await get('/v5/market/funding/history',undefined,{category:category(symbol),symbol,endTime:cursor,limit:200})).result.list
+        else if (v==='okx') page=(await get('/api/v5/public/funding-rate-history',undefined,{instId:symbol,after:cursor+1,limit:100})).data
+        else page=(await get('/v4/historicalFunding/'+encodeURIComponent(symbol),undefined,{effectiveBeforeOrAt:new Date(cursor).toISOString(),limit:100})).historicalFunding
+        if (!page.length) break
+        let oldest=Infinity
+        for (const x of page) {
+          const t=number(v==='dydx'?Date.parse(x.effectiveAt):v==='bybit'?x.fundingRateTimestamp:x.fundingTime)
+          items.set(t,x)
+          oldest=Math.min(t,oldest)
+        }
+        if (oldest<start) break
+        if (oldest>cursor) throw Error('Funding history cursor stalled')
+        cursor=oldest-1
+      }
+      let previous: number | undefined
+      for (const [t,x] of [...items].sort(([a],[b])=>a-b)) {
+        if (start<=t && t<end) {
+          if (v==='dydx') rows.set(t,row(v,symbol,x.rate,HOUR,t,false,{indexPrice:x.price}))
+          else {
+            if (previous===undefined) throw Error('Missing prior settlement for '+t)
+            rows.set(t,row(v,symbol,v==='okx'?x.realizedRate:x.fundingRate,Math.round((t-previous)/60000)*60000,t,false,{markPrice:x.markPrice}))
+          }
+        }
+        previous=t
+      }
+    }
+    return [...rows.values()].sort((a,b)=>a.timestamp-b.timestamp)
+  }
+
+  async function* stream(s: string): AsyncGenerator<FundingRate> {
+    const [urls,sub] = subscription(v,s)
+    let attempt=0
+    for (;;) {
+      const state: Wire = {}
+      let interval=HOUR
+      if(v==='binance') {
+        try {interval=(await currentRates(s))[0].intervalMs}
+        catch(error) {
+          if (!(error instanceof TypeError || error instanceof DOMException)) throw error
+          await delay(Math.min(30000,1000*2**Math.min(5,attempt++)))
+          continue
+        }
+      }
+      const frames=(options.frames ?? websocket)(urls[attempt%urls.length],sub)[Symbol.asyncIterator]()
+      try {
+        for (;;) {
+          let next
+          try {next=await frames.next()} catch {break}
+          if (next.done) break
+          const m=next.value
+          if (m.success===false || m.event==='error' || m.type==='error') throw Error(JSON.stringify(m))
+          let result
+          if (v==='binance' && m.e==='markPriceUpdate') result=row(v,s,m.r,interval,m.E,true,{nextFundingTime:m.T,markPrice:m.p,indexPrice:m.i})
+          if (v==='hyperliquid' && m.channel==='activeAssetCtx') result=current(s,m.data.ctx)
+          if (v==='okx' && m.data) result=current(s,m.data[0])
+          if (v==='bybit' && m.data) result=current(s,{...Object.assign(state,m.data),ts:m.ts})
+          if (v==='dydx' && m.contents) {
+            const update=(m.contents.markets ?? m.contents.trading)?.[s], price=m.contents.oraclePrices?.[s]
+            if (update || price) {
+              Object.assign(state,update,price)
+              if (state.nextFundingRate!=null && state.oraclePrice!=null) result=current(s,state)
+            }
+          }
+          if (result) {attempt=0;yield result}
+        }
+      } finally {await frames.return?.()}
+      await delay(Math.min(30000,1000*2**Math.min(5,attempt++)))
+    }
+  }
+  return {currentRates,history,stream}
+}
+
+function subscription(v:Venue,s:string): [string[],Wire?] {
+  switch (v) {
+    case 'hyperliquid': return [['wss://api.hyperliquid.xyz/ws'],{method:'subscribe',subscription:{type:'activeAssetCtx',coin:s}}]
+    case 'binance': return [[(s.endsWith('_PERP')?'wss://dstream.binance.com/ws/':'wss://fstream.binance.com/market/ws/')+s.toLowerCase()+'@markPrice@1s']]
+    case 'okx': return [['wss://ws.okx.com:8443/ws/v5/public'],{op:'subscribe',args:[{channel:'funding-rate',instId:s}]}]
+    case 'bybit': return [['bybit.com','bytick.com'].map(host=>'wss://stream.'+host+'/v5/public/'+category(s)),{op:'subscribe',args:['tickers.'+s]}]
+    case 'dydx': return [['wss://indexer.dydx.trade/v4/ws'],{type:'subscribe',channel:'v4_markets'}]
+  }
+}
+export const hyperliquid=adapter('hyperliquid'), binance=adapter('binance'), bybit=adapter('bybit'), okx=adapter('okx'), dydx=adapter('dydx')
