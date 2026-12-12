@@ -29,6 +29,23 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: pip install './bindings/python[data]'
       - run: python tools/recorder/adapter_contract.py ${{ matrix.venue }}
+  adapter-contracts-ts:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        venue: [hyperliquid, binance, bybit, okx, dydx]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci --prefix bindings/node
+      - run: npm run build --prefix bindings/node
+      - run: npm ci --prefix bindings/data
+      - run: npm run build --prefix bindings/data
+      - run: node bindings/data/scripts/live-contract.mjs ${{ matrix.venue }}
   mutation:
     runs-on: ubuntu-latest
     steps:

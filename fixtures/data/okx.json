@@ -914,5 +914,37 @@
       }
     ],
     "msg": ""
-  }
+  },
+  "recorder": [
+    {
+      "venue": "okx",
+      "symbol": "BTC-USDT-SWAP",
+      "base": "BTC",
+      "quote": "USDT",
+      "rate": 6.2766479486e-06,
+      "intervalMs": 28800000,
+      "timestamp": 1796889600000,
+      "predicted": false
+    },
+    {
+      "venue": "okx",
+      "symbol": "BTC-USDT-SWAP",
+      "base": "BTC",
+      "quote": "USDT",
+      "rate": 5.3415548762e-06,
+      "intervalMs": 28800000,
+      "timestamp": 1796918400000,
+      "predicted": false
+    },
+    {
+      "venue": "okx",
+      "symbol": "BTC-USDT-SWAP",
+      "base": "BTC",
+      "quote": "USDT",
+      "rate": 2.24174601566e-05,
+      "intervalMs": 28800000,
+      "timestamp": 1796947200000,
+      "predicted": false
+    }
+  ]
 }
