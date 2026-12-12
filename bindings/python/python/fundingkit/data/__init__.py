@@ -123,67 +123,84 @@ class Adapter:
                 cursor = stop
         else:
             items: dict[int, dict[str, Any]] = {}
-            cursor = end - 1
-            while True:
-                if v == "binance":
-                    page = get(
-                        (COIN if symbol.endswith("_PERP") else LINEAR) + "fundingRate",
-                        symbol=symbol,
-                        endTime=cursor,
-                        limit=100,
-                    )
-                elif v == "bybit":
-                    page = get(
-                        "/v5/market/funding/history",
-                        category=_category(symbol),
-                        symbol=symbol,
-                        endTime=cursor,
-                        limit=200,
-                    )["result"]["list"]
-                elif v == "okx":
-                    page = get("/api/v5/public/funding-rate-history", instId=symbol, after=cursor + 1, limit=100)[
-                        "data"
-                    ]
-                else:
-                    iso = datetime.fromtimestamp(cursor / 1000, timezone.utc).isoformat(timespec="milliseconds")
-                    page = get("/v4/historicalFunding/" + quote(symbol, safe=""), effectiveBeforeOrAt=iso, limit=100)[
-                        "historicalFunding"
-                    ]
-                if not page:
-                    break
-                oldest = cursor + 1
-                for x in page:
-                    t = (
-                        _ms(x["effectiveAt"])
-                        if v == "dydx"
-                        else int(x["fundingRateTimestamp" if v == "bybit" else "fundingTime"])
-                    )
-                    oldest = min(oldest, t)
-                    items[t] = x
-                if oldest < start:
-                    break
-                if oldest > cursor:
-                    raise ValueError("funding history cursor stalled")
-                cursor = oldest - 1
-            previous = None
-            for t, x in sorted(items.items()):
-                if start <= t < end:
-                    if v == "dydx":
-                        rows[t] = _row(v, symbol, x["rate"], HOUR, t, False, indexPrice=x["price"])
-                    else:
-                        if previous is None:
-                            raise ValueError(f"missing settlement before {t} for interval inference")
-                        interval = round((t - previous) / 60000) * 60000
-                        rows[t] = _row(
-                            v,
-                            symbol,
-                            x["realizedRate" if v == "okx" else "fundingRate"],
-                            interval,
-                            t,
-                            False,
-                            markPrice=x.get("markPrice"),
+
+            def back(cursor: int, floor: int) -> bool:
+                """Page backwards from `cursor` (inclusive) until a row older than `floor`;
+                True when the venue ran out of rows, i.e. its first settlement was reached."""
+                while True:
+                    if v == "binance":
+                        page = get(
+                            (COIN if symbol.endswith("_PERP") else LINEAR) + "fundingRate",
+                            symbol=symbol,
+                            endTime=cursor,
+                            limit=100,
                         )
-                previous = t
+                    elif v == "bybit":
+                        page = get(
+                            "/v5/market/funding/history",
+                            category=_category(symbol),
+                            symbol=symbol,
+                            endTime=cursor,
+                            limit=200,
+                        )["result"]["list"]
+                    elif v == "okx":
+                        page = get("/api/v5/public/funding-rate-history", instId=symbol, after=cursor + 1, limit=100)[
+                            "data"
+                        ]
+                    else:
+                        iso = datetime.fromtimestamp(cursor / 1000, timezone.utc).isoformat(timespec="milliseconds")
+                        page = get(
+                            "/v4/historicalFunding/" + quote(symbol, safe=""), effectiveBeforeOrAt=iso, limit=100
+                        )["historicalFunding"]
+                    if not page:
+                        return True
+                    oldest = cursor + 1
+                    for x in page:
+                        t = (
+                            _ms(x["effectiveAt"])
+                            if v == "dydx"
+                            else int(x["fundingRateTimestamp" if v == "bybit" else "fundingTime"])
+                        )
+                        oldest = min(oldest, t)
+                        items[t] = x
+                    if oldest < floor:
+                        return False
+                    if oldest > cursor:
+                        raise ValueError("funding history cursor stalled")
+                    cursor = oldest - 1
+
+            listed = back(end - 1, start)
+            first = min(items, default=None)
+            if listed and first is not None and start <= first and len(items) == 1:
+                # A window ending just after the first-ever settlement holds no spacing to
+                # infer from; fetch the two days after it to find the next settlement.
+                back(first + 2 * 24 * HOUR, first + 1)
+            times = sorted(items)
+            for i, t in enumerate(times):
+                if not start <= t < end:
+                    continue
+                x = items[t]
+                if v == "dydx":
+                    rows[t] = _row(v, symbol, x["rate"], HOUR, t, False, indexPrice=x["price"])
+                    continue
+                # Settlement payloads carry no interval: infer it from the spacing to the prior
+                # settlement. Only the venue's first-ever settlement (paging ran out before
+                # `start`) has none, so it takes the spacing to the next one.
+                if i:
+                    gap = t - times[i - 1]
+                elif len(times) > 1:
+                    gap = times[1] - t
+                else:
+                    raise ValueError(f"one settlement at {t}: cannot infer its interval")
+                rows[t] = _row(
+                    v,
+                    symbol,
+                    x["realizedRate" if v == "okx" else "fundingRate"],
+                    round(gap / 60000) * 60000,
+                    t,
+                    False,
+                    markPrice=x.get("markPrice"),
+                )
         return [rows[t] for t in sorted(rows)]
 
     def current_rates(self, symbol: str | None = None) -> list[FundingRate]:
@@ -302,26 +319,39 @@ class Adapter:
         )
 
     async def stream(self, symbol: str) -> AsyncIterator[FundingRate]:
+        """Yield live records forever, reconnecting with capped exponential backoff."""
         from websockets.asyncio.client import connect
         from websockets.exceptions import ConnectionClosed, InvalidHandshake
 
         urls, sub = _subscription(self.venue, symbol)
+        keepalive = KEEPALIVE.get(self.venue)
         attempt = 0
         while True:
             try:
                 async with connect(urls[attempt % len(urls)], max_size=8_000_000) as ws:
                     if sub:
                         await ws.send(json.dumps(sub))
-                    interval = HOUR
-                    if self.venue == "binance":
-                        (snapshot,) = await asyncio.to_thread(self.current_rates, symbol)
-                        interval = snapshot.interval_ms
-                    state: dict[str, Any] = {}
-                    async for message in ws:
-                        record = self._frame(symbol, json.loads(message), interval, state)
-                        if record is not None:
-                            attempt = 0
-                            yield record
+                    pinger = asyncio.create_task(_keepalive(ws, keepalive)) if keepalive else None
+                    try:
+                        interval = HOUR
+                        if self.venue == "binance":
+                            (snapshot,) = await asyncio.to_thread(self.current_rates, symbol)
+                            interval = snapshot.interval_ms
+                        state: dict[str, Any] = {}
+                        async for message in ws:
+                            try:
+                                frame = json.loads(message)
+                            except ValueError:
+                                continue  # OKX answers its text keepalive with a bare "pong"
+                            if not isinstance(frame, dict):
+                                continue
+                            record = self._frame(symbol, cast(dict[str, Any], frame), interval, state)
+                            if record is not None:
+                                attempt = 0
+                                yield record
+                    finally:
+                        if pinger:
+                            pinger.cancel()
             except (OSError, ConnectionClosed, InvalidHandshake):
                 pass
             await asyncio.sleep(min(30, 2 ** min(attempt, 5)))
@@ -364,11 +394,29 @@ class Adapter:
             content = msg["contents"]
             update = content.get("markets", content.get("trading", {})).get(s)
             oracle = content.get("oraclePrices", {}).get(s)
-            if update or oracle:
-                state.update(update or {})
-                state.update(oracle or {})
-                if "nextFundingRate" in state and "oraclePrice" in state:
-                    return self._current(s, state)
+            state.update(update or {})
+            state.update(oracle or {})
+            # `trading` updates mostly carry 24h stats; emit only when a mapped field arrives.
+            changed = "nextFundingRate" in (update or {}) or "oraclePrice" in (update or {}) or oracle
+            if changed and "nextFundingRate" in state and "oraclePrice" in state:
+                return self._current(s, state)
+
+
+# Application-level keepalives each venue documents; idle sockets are closed otherwise
+# (OKX closes after 30 s with code 4004, recorded 2026-12-12). Binance and dYdX use protocol pings.
+_pause = asyncio.sleep  # bound once so a patched reconnect backoff cannot spin this loop
+KEEPALIVE: dict[str, tuple[str, float]] = {
+    "okx": ("ping", 25),
+    "bybit": (json.dumps({"op": "ping"}), 20),
+    "hyperliquid": (json.dumps({"method": "ping"}), 50),
+}
+
+
+async def _keepalive(ws: Any, keepalive: tuple[str, float]) -> None:
+    payload, seconds = keepalive
+    while True:
+        await _pause(seconds)
+        await ws.send(payload)
 
 
 def _category(symbol: str) -> str:
@@ -385,7 +433,7 @@ def _subscription(v: str, symbol: str) -> tuple[list[str], dict[str, Any] | None
         base = "wss://dstream.binance.com/ws/" if symbol.endswith("_PERP") else "wss://fstream.binance.com/market/ws/"
         return [base + symbol.lower() + "@markPrice@1s"], None
     if v == "okx":
-        return ["wss://ws.okx.com:8443/ws/v5/public"], {
+        return ["wss://ws.okx.com/ws/v5/public"], {
             "op": "subscribe",
             "args": [{"channel": "funding-rate", "instId": symbol}],
         }

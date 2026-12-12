@@ -1020,5 +1020,37 @@
     },
     "retExtInfo": {},
     "time": 1797095087559
-  }
+  },
+  "recorder": [
+    {
+      "venue": "bybit",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "rate": -2.822e-05,
+      "intervalMs": 28800000,
+      "timestamp": 1796889600000,
+      "predicted": false
+    },
+    {
+      "venue": "bybit",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "rate": -2.31e-06,
+      "intervalMs": 28800000,
+      "timestamp": 1796918400000,
+      "predicted": false
+    },
+    {
+      "venue": "bybit",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "rate": 4.24e-05,
+      "intervalMs": 28800000,
+      "timestamp": 1796947200000,
+      "predicted": false
+    }
+  ]
 }

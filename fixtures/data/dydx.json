@@ -711,5 +711,271 @@
         "effectiveAt": "2026-12-07T02:00:00.188Z"
       }
     ]
-  }
+  },
+  "recorder": [
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-07,
+      "intervalMs": 3600000,
+      "timestamp": 1796882400228,
+      "predicted": false,
+      "indexPrice": 48637.14054
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.5e-06,
+      "intervalMs": 3600000,
+      "timestamp": 1796886000109,
+      "predicted": false,
+      "indexPrice": 48792.09
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 5e-07,
+      "intervalMs": 3600000,
+      "timestamp": 1796889600120,
+      "predicted": false,
+      "indexPrice": 48478.83845
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 1.25e-07,
+      "intervalMs": 3600000,
+      "timestamp": 1796893200272,
+      "predicted": false,
+      "indexPrice": 47616.3918
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 2.3125e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796896800417,
+      "predicted": false,
+      "indexPrice": 47759.69583
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 3.65e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796900400460,
+      "predicted": false,
+      "indexPrice": 47891.75412
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 2.325e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796904000080,
+      "predicted": false,
+      "indexPrice": 48228.02559
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 2.8625e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796907600196,
+      "predicted": false,
+      "indexPrice": 48224.05054
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": -6.375e-06,
+      "intervalMs": 3600000,
+      "timestamp": 1796911200454,
+      "predicted": false,
+      "indexPrice": 48136.5361
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": -1.5e-06,
+      "intervalMs": 3600000,
+      "timestamp": 1796914800393,
+      "predicted": false,
+      "indexPrice": 47851.52
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 5.675e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796918400667,
+      "predicted": false,
+      "indexPrice": 47199.88607
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 8.1875e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796922000435,
+      "predicted": false,
+      "indexPrice": 47532.22744
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 8.675e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796925600373,
+      "predicted": false,
+      "indexPrice": 47470.46759
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 9.1875e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796929200454,
+      "predicted": false,
+      "indexPrice": 47399.24917
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 8.5e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796932800452,
+      "predicted": false,
+      "indexPrice": 47431.63
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 8.1625e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796936400049,
+      "predicted": false,
+      "indexPrice": 47324.84458
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 8.025e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796940000201,
+      "predicted": false,
+      "indexPrice": 47326.64814
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 8.0625e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796943600348,
+      "predicted": false,
+      "indexPrice": 46943.48377
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 0.00010475,
+      "intervalMs": 3600000,
+      "timestamp": 1796947200561,
+      "predicted": false,
+      "indexPrice": 46870.87147
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 9.975e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796950800417,
+      "predicted": false,
+      "indexPrice": 47305.86
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 9.7625e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796954400417,
+      "predicted": false,
+      "indexPrice": 47228.08034
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 9.175e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796958000485,
+      "predicted": false,
+      "indexPrice": 46736.24572
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 0.000100625,
+      "intervalMs": 3600000,
+      "timestamp": 1796961600357,
+      "predicted": false,
+      "indexPrice": 46618.56844
+    },
+    {
+      "venue": "dydx",
+      "symbol": "BTC-USD",
+      "base": "BTC",
+      "quote": "USD",
+      "rate": 9.0875e-05,
+      "intervalMs": 3600000,
+      "timestamp": 1796965200104,
+      "predicted": false,
+      "indexPrice": 46660.97071
+    }
+  ]
 }
