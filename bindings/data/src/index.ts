@@ -225,3 +225,5 @@ function subscription(v:Venue,s:string): [string[],Wire?] {
   }
 }
 export const hyperliquid=adapter('hyperliquid'), binance=adapter('binance'), bybit=adapter('bybit'), okx=adapter('okx'), dydx=adapter('dydx')
+
+export {fromCcxt} from './ccxt.js'

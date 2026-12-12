@@ -1,0 +1,144 @@
+{
+  "version": "4.5.97",
+  "market": {
+    "id": "BTCUSDT",
+    "base": "BTC",
+    "quote": "USDT",
+    "symbol": "BTC/USDT:USDT"
+  },
+  "current": {
+    "info": {
+      "symbol": "BTCUSDT",
+      "markPrice": "47901.44353073",
+      "indexPrice": "47925.40195652",
+      "estimatedSettlePrice": "48054.40013164",
+      "lastFundingRate": "0.00001059",
+      "interestRate": "0.00010000",
+      "nextFundingTime": 1797120000000,
+      "time": 1797095085002
+    },
+    "symbol": "BTC/USDT:USDT",
+    "markPrice": 47901.44353073,
+    "indexPrice": 47925.40195652,
+    "interestRate": 0.0001,
+    "estimatedSettlePrice": 48054.40013164,
+    "timestamp": 1797095085002,
+    "datetime": "2026-12-12T17:04:45.002Z",
+    "fundingRate": 1.059e-05,
+    "fundingTimestamp": 1797120000000,
+    "fundingDatetime": "2026-12-13T00:00:00.000Z",
+    "nextFundingRate": null,
+    "nextFundingTimestamp": null,
+    "nextFundingDatetime": null,
+    "previousFundingRate": null,
+    "previousFundingTimestamp": null,
+    "previousFundingDatetime": null,
+    "interval": null
+  },
+  "history": [
+    {
+      "info": {
+        "symbol": "BTCUSDT",
+        "fundingTime": 1796889600001,
+        "fundingRate": "0.00003093",
+        "markPrice": "48465.48781159",
+        "rateType": "Regular"
+      },
+      "symbol": "BTC/USDT:USDT",
+      "fundingRate": 3.093e-05,
+      "timestamp": 1796889600001,
+      "datetime": "2026-12-10T08:00:00.001Z"
+    },
+    {
+      "info": {
+        "symbol": "BTCUSDT",
+        "fundingTime": 1796918400001,
+        "fundingRate": "-0.00000101",
+        "markPrice": "47229.75274638",
+        "rateType": "Regular"
+      },
+      "symbol": "BTC/USDT:USDT",
+      "fundingRate": -1.01e-06,
+      "timestamp": 1796918400001,
+      "datetime": "2026-12-10T16:00:00.001Z"
+    },
+    {
+      "info": {
+        "symbol": "BTCUSDT",
+        "fundingTime": 1796947200000,
+        "fundingRate": "0.00006635",
+        "markPrice": "46894.00000000",
+        "rateType": "Regular"
+      },
+      "symbol": "BTC/USDT:USDT",
+      "fundingRate": 6.635e-05,
+      "timestamp": 1796947200000,
+      "datetime": "2026-12-11T00:00:00.000Z"
+    },
+    {
+      "info": {
+        "symbol": "BTCUSDT",
+        "fundingTime": 1796976000001,
+        "fundingRate": "0.00002755",
+        "markPrice": "46285.21878261",
+        "rateType": "Regular"
+      },
+      "symbol": "BTC/USDT:USDT",
+      "fundingRate": 2.755e-05,
+      "timestamp": 1796976000001,
+      "datetime": "2026-12-11T08:00:00.001Z"
+    },
+    {
+      "info": {
+        "symbol": "BTCUSDT",
+        "fundingTime": 1797004800001,
+        "fundingRate": "0.00000301",
+        "markPrice": "46693.28572464",
+        "rateType": "Regular"
+      },
+      "symbol": "BTC/USDT:USDT",
+      "fundingRate": 3.01e-06,
+      "timestamp": 1797004800001,
+      "datetime": "2026-12-11T16:00:00.001Z"
+    },
+    {
+      "info": {
+        "symbol": "BTCUSDT",
+        "fundingTime": 1797033600000,
+        "fundingRate": "-0.00000112",
+        "markPrice": "46940.80000000",
+        "rateType": "Regular"
+      },
+      "symbol": "BTC/USDT:USDT",
+      "fundingRate": -1.12e-06,
+      "timestamp": 1797033600000,
+      "datetime": "2026-12-12T00:00:00.000Z"
+    },
+    {
+      "info": {
+        "symbol": "BTCUSDT",
+        "fundingTime": 1797062400002,
+        "fundingRate": "0.00002353",
+        "markPrice": "47470.00000000",
+        "rateType": "Regular"
+      },
+      "symbol": "BTC/USDT:USDT",
+      "fundingRate": 2.353e-05,
+      "timestamp": 1797062400002,
+      "datetime": "2026-12-12T08:00:00.002Z"
+    },
+    {
+      "info": {
+        "symbol": "BTCUSDT",
+        "fundingTime": 1797091200000,
+        "fundingRate": "-0.00001782",
+        "markPrice": "48090.20000000",
+        "rateType": "Regular"
+      },
+      "symbol": "BTC/USDT:USDT",
+      "fundingRate": -1.782e-05,
+      "timestamp": 1797091200000,
+      "datetime": "2026-12-12T16:00:00.000Z"
+    }
+  ]
+}

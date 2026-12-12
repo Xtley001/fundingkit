@@ -30,6 +30,7 @@ from ._native import (
     venues,
     walk_book,
 )
+from .data import from_ccxt
 from .backtest import backtest
 
 __all__ = [
@@ -46,6 +47,7 @@ __all__ = [
     "backtest_json",
     "breakeven_hours",
     "data",
+    "from_ccxt",
     "deannualize",
     "margin",
     "net_carry",
