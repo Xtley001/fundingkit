@@ -3,10 +3,36 @@
   "version": "0.0.1",
   "type": "module",
   "license": "MIT OR Apache-2.0",
-  "exports": {".":{"types":"./dist/index.d.ts","import":"./dist/index.js"}},
-  "files": ["dist"],
-  "scripts": {"build":"tsc","prepack":"npm run build","test":"node --test test/*.test.mjs"},
-  "peerDependencies": {"fundingkit": "0.0.1"},
-  "dependencies": {"ws":"^8.18.0"},
-  "devDependencies": {"fundingkit":"file:../node","typescript":"^7.0.2","@types/ws":"^8.5.0","@types/node":"^26.0.0"}
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepack": "npm run build",
+    "test": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "fundingkit": "0.0.1",
+    "ccxt": "^4"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "fundingkit": "file:../node",
+    "typescript": "^7.0.2",
+    "@types/ws": "^8.5.0",
+    "@types/node": "^26.0.0"
+  },
+  "peerDependenciesMeta": {
+    "ccxt": {
+      "optional": true
+    }
+  }
 }
