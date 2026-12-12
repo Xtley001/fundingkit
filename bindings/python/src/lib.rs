@@ -281,6 +281,11 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Fill>()?;
     m.add_class::<Carry>()?;
     for f in [
+        wrap_pyfunction!(stats_api::ema, m)?,
+        wrap_pyfunction!(stats_api::persistence, m)?,
+        wrap_pyfunction!(stats_api::sharpe, m)?,
+        wrap_pyfunction!(stats_api::regime, m)?,
+        wrap_pyfunction!(stats_api::drawdown, m)?,
         wrap_pyfunction!(to_interval, m)?,
         wrap_pyfunction!(normalize, m)?,
         wrap_pyfunction!(annualize, m)?,
@@ -301,3 +306,4 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
 mod venue_api;
 
 mod margin_api;
+mod stats_api;

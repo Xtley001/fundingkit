@@ -32,4 +32,5 @@ pub use interval::Interval;
 pub use rate::{to_interval, Rate};
 pub use units::{normalize, Bps, RateUnit};
 pub mod margin;
+pub mod stats;
 pub mod venues;
