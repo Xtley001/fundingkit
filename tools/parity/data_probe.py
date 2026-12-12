@@ -1,6 +1,9 @@
 """Replay source payloads through the Python public adapter, reading no network."""
 
+import asyncio
 import gzip
+from contextlib import asynccontextmanager, aclosing
+from unittest.mock import AsyncMock, patch
 import json
 from pathlib import Path
 
@@ -35,11 +38,31 @@ def replay(venue):
     rates = adapter.current_rates(symbol)
     settled = adapter.history(symbol, history["start"], history["end"])
     clock = stream["time"]
-    state = {}
-    frames = [
-        adapter._frame(symbol, msg, rates[0].interval_ms, state)
-        for msg in stream["frames"]
-    ]
+    class RecordedSocket:
+        async def send(self, payload):
+            assert json.loads(payload) == stream["subscription"]
+
+        async def __aiter__(self):
+            for frame in stream["frames"]:
+                yield json.dumps(frame)
+
+    attempts = []
+    @asynccontextmanager
+    async def connect(url, **kwargs):
+        attempts.append(url)
+        if len(attempts) == 1:
+            raise ConnectionResetError("exercise reconnect before replay")
+        assert url == stream["url"]
+        yield RecordedSocket()
+
+    async def first_update():
+        with patch("websockets.asyncio.client.connect", connect), patch("asyncio.sleep", new_callable=AsyncMock) as pause:
+            async with aclosing(adapter.stream(symbol)) as it:
+                record = await anext(it)
+            pause.assert_awaited_once_with(1)
+            return record
+
+    frames = [asyncio.run(first_update())]
     return {
         k: [x.to_dict() for x in rows if x is not None]
         for k, rows in dict(current=rates, history=settled, stream=frames).items()

@@ -302,7 +302,7 @@ class Adapter:
 
     async def stream(self, symbol: str) -> AsyncIterator[FundingRate]:
         from websockets.asyncio.client import connect
-        from websockets.exceptions import ConnectionClosed
+        from websockets.exceptions import ConnectionClosed, InvalidHandshake
 
         urls, sub = _subscription(self.venue, symbol)
         attempt = 0
@@ -312,7 +312,7 @@ class Adapter:
                     if sub:
                         await ws.send(json.dumps(sub))
                     interval = HOUR
-                    if self.venue in ("bybit", "binance"):
+                    if self.venue == "binance":
                         (snapshot,) = await asyncio.to_thread(self.current_rates, symbol)
                         interval = snapshot.interval_ms
                     state: dict[str, Any] = {}
@@ -321,7 +321,7 @@ class Adapter:
                         if record is not None:
                             attempt = 0
                             yield record
-            except (OSError, ConnectionClosed, TimeoutError):
+            except (OSError, ConnectionClosed, InvalidHandshake):
                 pass
             await asyncio.sleep(min(30, 2 ** min(attempt, 5)))
             attempt += 1
@@ -352,7 +352,7 @@ class Adapter:
                 v,
                 s,
                 state["fundingRate"],
-                int(state.get("fundingIntervalHour") or interval // HOUR) * HOUR,
+                int(state["fundingIntervalHour"]) * HOUR,
                 msg["ts"],
                 True,
                 nextFundingTime=state["nextFundingTime"],
