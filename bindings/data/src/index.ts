@@ -13,7 +13,8 @@ const hosts = {
 export type Venue = keyof typeof hosts
 type Wire = Record<string, any>
 type Request = (path: string, body?: Wire, params?: Wire) => Promise<any>
-type Frames = (url: string, subscription?: Wire) => AsyncIterable<Wire>
+type Keepalive = readonly [payload: string, ms: number]
+type Frames = (url: string, subscription?: Wire, keepalive?: Keepalive) => AsyncIterable<Wire>
 interface Options {request?: Request; clock?: () => number; frames?: Frames}
 
 function transport(venue: Venue): Request {
@@ -38,14 +39,30 @@ function transport(venue: Venue): Request {
   }
 }
 
-async function* websocket(url: string, subscription?: Wire) {
+/** Application-level keepalives each venue documents; idle sockets are closed otherwise
+ * (OKX closes after 30 s with code 4004, recorded 2026-12-12). Binance and dYdX ping at the
+ * protocol level, which `ws` answers. */
+export const KEEPALIVE: Partial<Record<Venue, Keepalive>> = {
+  okx: ['ping', 25000], bybit: [JSON.stringify({op: 'ping'}), 20000], hyperliquid: [JSON.stringify({method: 'ping'}), 50000]
+}
+
+/** Parsed JSON frames from one socket; non-JSON frames (OKX's bare "pong") are skipped. */
+export async function* websocket(url: string, subscription?: Wire, keepalive?: Keepalive): AsyncGenerator<Wire> {
   const ws = new WebSocket(url, {handshakeTimeout: 20000})
+  let timer: ReturnType<typeof setInterval> | undefined
   try {
     const stream = createWebSocketStream(ws, {objectMode: true})
     // Consumers start reading before the server can send its first frame.
-    if (subscription) ws.once('open', () => ws.send(JSON.stringify(subscription)))
-    for await (const raw of stream) yield JSON.parse(raw.toString())
-  } finally { ws.terminate() }
+    ws.once('open', () => {
+      if (subscription) ws.send(JSON.stringify(subscription))
+      if (keepalive) timer = setInterval(() => ws.send(keepalive[0]), keepalive[1])
+    })
+    for await (const raw of stream) {
+      let frame: unknown
+      try {frame = JSON.parse(raw.toString())} catch {continue}
+      if (frame && typeof frame === 'object' && !Array.isArray(frame)) yield frame as Wire
+    }
+  } finally { clearInterval(timer); ws.terminate() }
 }
 
 function assets(v: Venue, s: string): [string,string] {
@@ -139,34 +156,44 @@ export function adapter(v: Venue, options: Options = {}) {
       }
     } else {
       const items = new Map<number,Wire>()
-      let cursor=end-1
-      for (;;) {
-        let page: Wire[]
-        if (v==='binance') page=await get((symbol.endsWith('_PERP')?COIN:LINEAR)+'fundingRate',undefined,{symbol,endTime:cursor,limit:100})
-        else if (v==='bybit') page=(await get('/v5/market/funding/history',undefined,{category:category(symbol),symbol,endTime:cursor,limit:200})).result.list
-        else if (v==='okx') page=(await get('/api/v5/public/funding-rate-history',undefined,{instId:symbol,after:cursor+1,limit:100})).data
-        else page=(await get('/v4/historicalFunding/'+encodeURIComponent(symbol),undefined,{effectiveBeforeOrAt:new Date(cursor).toISOString(),limit:100})).historicalFunding
-        if (!page.length) break
-        let oldest=Infinity
-        for (const x of page) {
-          const t=number(v==='dydx'?Date.parse(x.effectiveAt):v==='bybit'?x.fundingRateTimestamp:x.fundingTime)
-          items.set(t,x)
-          oldest=Math.min(t,oldest)
-        }
-        if (oldest<start) break
-        if (oldest>cursor) throw Error('Funding history cursor stalled')
-        cursor=oldest-1
-      }
-      let previous: number | undefined
-      for (const [t,x] of [...items].sort(([a],[b])=>a-b)) {
-        if (start<=t && t<end) {
-          if (v==='dydx') rows.set(t,row(v,symbol,x.rate,HOUR,t,false,{indexPrice:x.price}))
-          else {
-            if (previous===undefined) throw Error('Missing prior settlement for '+t)
-            rows.set(t,row(v,symbol,v==='okx'?x.realizedRate:x.fundingRate,Math.round((t-previous)/60000)*60000,t,false,{markPrice:x.markPrice}))
+      // Page backwards from `cursor` (inclusive) until a row older than `floor`;
+      // true when the venue ran out of rows, i.e. its first settlement was reached.
+      const back = async (cursor: number, floor: number): Promise<boolean> => {
+        for (;;) {
+          let page: Wire[]
+          if (v==='binance') page=await get((symbol.endsWith('_PERP')?COIN:LINEAR)+'fundingRate',undefined,{symbol,endTime:cursor,limit:100})
+          else if (v==='bybit') page=(await get('/v5/market/funding/history',undefined,{category:category(symbol),symbol,endTime:cursor,limit:200})).result.list
+          else if (v==='okx') page=(await get('/api/v5/public/funding-rate-history',undefined,{instId:symbol,after:cursor+1,limit:100})).data
+          else page=(await get('/v4/historicalFunding/'+encodeURIComponent(symbol),undefined,{effectiveBeforeOrAt:new Date(cursor).toISOString(),limit:100})).historicalFunding
+          if (!page.length) return true
+          let oldest=Infinity
+          for (const x of page) {
+            const t=number(v==='dydx'?Date.parse(x.effectiveAt):v==='bybit'?x.fundingRateTimestamp:x.fundingTime)
+            items.set(t,x)
+            oldest=Math.min(t,oldest)
           }
+          if (oldest<floor) return false
+          if (oldest>cursor) throw Error('Funding history cursor stalled')
+          cursor=oldest-1
         }
-        previous=t
+      }
+      const listed=await back(end-1,start)
+      if (listed && items.size===1) {
+        const [first]=items.keys()
+        // A window ending just after the first-ever settlement holds no spacing to infer
+        // from; fetch the two days after it to find the next settlement.
+        if (start<=first) await back(first+48*HOUR,first+1)
+      }
+      const times=[...items.keys()].sort((a,b)=>a-b)
+      for (const [i,t] of times.entries()) {
+        if (!(start<=t && t<end)) continue
+        const x=items.get(t)!
+        if (v==='dydx') {rows.set(t,row(v,symbol,x.rate,HOUR,t,false,{indexPrice:x.price}));continue}
+        // Settlement payloads carry no interval: infer it from the spacing to the prior
+        // settlement. Only the venue's first-ever settlement has none and takes the next one.
+        const gap=i ? t-times[i-1] : times.length>1 ? times[1]-t : undefined
+        if (gap===undefined) throw Error('One settlement at '+t+': cannot infer its interval')
+        rows.set(t,row(v,symbol,v==='okx'?x.realizedRate:x.fundingRate,Math.round(gap/60000)*60000,t,false,{markPrice:x.markPrice}))
       }
     }
     return [...rows.values()].sort((a,b)=>a.timestamp-b.timestamp)
@@ -186,7 +213,7 @@ export function adapter(v: Venue, options: Options = {}) {
           continue
         }
       }
-      const frames=(options.frames ?? websocket)(urls[attempt%urls.length],sub)[Symbol.asyncIterator]()
+      const frames=(options.frames ?? websocket)(urls[attempt%urls.length],sub,KEEPALIVE[v])[Symbol.asyncIterator]()
       try {
         for (;;) {
           let next
@@ -201,10 +228,10 @@ export function adapter(v: Venue, options: Options = {}) {
           if (v==='bybit' && m.data) result=current(s,{...Object.assign(state,m.data),ts:m.ts})
           if (v==='dydx' && m.contents) {
             const update=(m.contents.markets ?? m.contents.trading)?.[s], price=m.contents.oraclePrices?.[s]
-            if (update || price) {
-              Object.assign(state,update,price)
-              if (state.nextFundingRate!=null && state.oraclePrice!=null) result=current(s,state)
-            }
+            Object.assign(state,update,price)
+            // `trading` updates mostly carry 24h stats; emit only when a mapped field arrives.
+            const changed=update?.nextFundingRate!=null || update?.oraclePrice!=null || price
+            if (changed && state.nextFundingRate!=null && state.oraclePrice!=null) result=current(s,state)
           }
           if (result) {attempt=0;yield result}
         }
@@ -219,7 +246,7 @@ function subscription(v:Venue,s:string): [string[],Wire?] {
   switch (v) {
     case 'hyperliquid': return [['wss://api.hyperliquid.xyz/ws'],{method:'subscribe',subscription:{type:'activeAssetCtx',coin:s}}]
     case 'binance': return [[(s.endsWith('_PERP')?'wss://dstream.binance.com/ws/':'wss://fstream.binance.com/market/ws/')+s.toLowerCase()+'@markPrice@1s']]
-    case 'okx': return [['wss://ws.okx.com:8443/ws/v5/public'],{op:'subscribe',args:[{channel:'funding-rate',instId:s}]}]
+    case 'okx': return [['wss://ws.okx.com/ws/v5/public'],{op:'subscribe',args:[{channel:'funding-rate',instId:s}]}]
     case 'bybit': return [['bybit.com','bytick.com'].map(host=>'wss://stream.'+host+'/v5/public/'+category(s)),{op:'subscribe',args:['tickers.'+s]}]
     case 'dydx': return [['wss://indexer.dydx.trade/v4/ws'],{type:'subscribe',channel:'v4_markets'}]
   }
