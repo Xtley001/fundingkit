@@ -20,7 +20,13 @@ export async function replay(venue) {
     assert.deepEqual(params, call.params)
     return call.response ?? call.history
   }
-  const api = adapter(venue, { request, clock: () => now, async *frames() {yield* stream.frames} })
+  let attempts=0
+  const api = adapter(venue, { request, clock: () => now, async *frames(url,sub) {
+    if (++attempts===1) throw Error("exercise reconnect before replay")
+    assert.equal(url,stream.url)
+    assert.deepEqual(sub ?? null,stream.subscription)
+    yield* stream.frames
+  } })
   const rates = await api.currentRates(symbol)
   const settled = await api.history(symbol,history.start,history.end)
   now = stream.time

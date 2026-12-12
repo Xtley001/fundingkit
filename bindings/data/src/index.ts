@@ -177,7 +177,15 @@ export function adapter(v: Venue, options: Options = {}) {
     let attempt=0
     for (;;) {
       const state: Wire = {}
-      const interval = v==='binance' || v==='bybit' ? (await currentRates(s))[0].intervalMs : HOUR
+      let interval=HOUR
+      if(v==='binance') {
+        try {interval=(await currentRates(s))[0].intervalMs}
+        catch(error) {
+          if (!(error instanceof TypeError || error instanceof DOMException)) throw error
+          await delay(Math.min(30000,1000*2**Math.min(5,attempt++)))
+          continue
+        }
+      }
       const frames=(options.frames ?? websocket)(urls[attempt%urls.length],sub)[Symbol.asyncIterator]()
       try {
         for (;;) {
@@ -190,7 +198,7 @@ export function adapter(v: Venue, options: Options = {}) {
           if (v==='binance' && m.e==='markPriceUpdate') result=row(v,s,m.r,interval,m.E,true,{nextFundingTime:m.T,markPrice:m.p,indexPrice:m.i})
           if (v==='hyperliquid' && m.channel==='activeAssetCtx') result=current(s,m.data.ctx)
           if (v==='okx' && m.data) result=current(s,m.data[0])
-          if (v==='bybit' && m.data) result=current(s,{fundingIntervalHour:interval/HOUR,...Object.assign(state,m.data),ts:m.ts})
+          if (v==='bybit' && m.data) result=current(s,{...Object.assign(state,m.data),ts:m.ts})
           if (v==='dydx' && m.contents) {
             const update=(m.contents.markets ?? m.contents.trading)?.[s], price=m.contents.oraclePrices?.[s]
             if (update || price) {
