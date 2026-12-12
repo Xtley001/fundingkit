@@ -125,15 +125,7 @@ pub fn annualize_history(
     rates: Vec<RateLike>,
     #[napi(ts_arg_type = "'simple' | 'compound'")] method_: String,
 ) -> Result<f64> {
-    let mut core = Vec::with_capacity(rates.len());
-    for r in rates {
-        let i = match r.interval {
-            Either::A(s) => fundingkit::Interval::parse(&s),
-            Either::B(ms) => fundingkit::Interval::from_ms_f64(ms),
-        }
-        .map_err(|e| err(&e))?;
-        core.push(fundingkit::Rate::new(r.value, i).map_err(|e| err(&e))?);
-    }
+    let core = read_rates(rates)?;
     fundingkit::annualize_history(&core, method(&method_)?).map_err(|e| err(&e))
 }
 
@@ -239,3 +231,17 @@ pub fn spread(short_leg: &Rate, long_leg: &Rate) -> Result<Rate> {
 mod venue_api;
 
 mod margin_api;
+pub mod stats_api;
+
+fn read_rates(rates: Vec<RateLike>) -> Result<Vec<fundingkit::Rate>> {
+    let mut core = Vec::with_capacity(rates.len());
+    for r in rates {
+        let i = match r.interval {
+            Either::A(s) => fundingkit::Interval::parse(&s),
+            Either::B(ms) => fundingkit::Interval::from_ms_f64(ms),
+        }
+        .map_err(|e| err(&e))?;
+        core.push(fundingkit::Rate::new(r.value, i).map_err(|e| err(&e))?);
+    }
+    Ok(core)
+}

@@ -72,6 +72,10 @@ export interface Carry {
 /** The per-`interval` Rate whose annual rate is `annual`. */
 export declare function deannualize(annual: number, method: 'simple' | 'compound', interval: string | number): Rate
 
+export declare function drawdown(equity: Array<number>): number
+
+export declare function ema(history: Array<RateLike>, span: number): Rate
+
 /** One market's fees per side traded, in basis points (negative = rebate). */
 export interface FeeLeg {
   maker: number
@@ -94,14 +98,20 @@ export declare function netCarry(rate: Rate, hold: string | number, cost: number
 /** Turn a quoted number into a Rate: `normalize(0.01, "percent", "1h")` is `Rate(0.0001, "1h")`. */
 export declare function normalize(value: number, unit: 'decimal' | 'percent' | 'bps', interval: string | number): Rate
 
+export declare function persistence(history: Array<RateLike>, threshold: Rate): number
+
 /** A rate as data: a `Rate` instance or a plain `{ value, interval }` object. */
 export interface RateLike {
   value: number
   interval: string | number
 }
 
+export declare function regime(current: Rate, previous: Rate): Array<string>
+
 /** Cost of opening and closing every leg once, as a decimal of one leg's notional. */
 export declare function roundTripCost(legs: Array<FeeLeg>, makerFraction: number): number
+
+export declare function sharpe(history: Array<RateLike>): number | null
 
 /** Funding earned short `shortLeg` and long `longLeg`, per the shorter interval. */
 export declare function spread(shortLeg: Rate, longLeg: Rate): Rate

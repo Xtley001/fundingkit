@@ -125,14 +125,7 @@ pub fn deannualize(annual: f64, method: &str, interval_: &JsValue) -> Result<Rat
 /// Realized annual rate of consecutive rates (`Rate` or `{ value, interval }`).
 #[wasm_bindgen(js_name = annualizeHistory)]
 pub fn annualize_history(rates: &JsValue, method: &str) -> Result<f64, JsError> {
-    let mut v = Vec::new();
-    for r in array(rates, "rates")?.iter() {
-        let i = interval(&get(&r, "interval"))?;
-        v.push(core(fundingkit::Rate::new(
-            num(&get(&r, "value"), "value")?,
-            i,
-        ))?);
-    }
+    let v = read_rates(rates)?;
     core(fundingkit::annualize_history(
         &v,
         core(fundingkit::Method::parse(method))?,
@@ -214,3 +207,16 @@ pub fn spread(short_leg: &Rate, long_leg: &Rate) -> Result<Rate, JsError> {
 mod venue_api;
 
 mod margin_api;
+mod stats_api;
+
+fn read_rates(rates: &JsValue) -> Result<Vec<fundingkit::Rate>, JsError> {
+    let mut v = Vec::new();
+    for r in array(rates, "rates")?.iter() {
+        let i = interval(&get(&r, "interval"))?;
+        v.push(core(fundingkit::Rate::new(
+            num(&get(&r, "value"), "value")?,
+            i,
+        ))?);
+    }
+    Ok(v)
+}
