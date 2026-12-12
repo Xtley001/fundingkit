@@ -28,11 +28,11 @@ def generate(root, release=None):
         if release:
             asset = key.replace("/", "-")
             shutil.copyfile(path, release / asset)
-        parts[key] = dict(asset=asset, sha256=digest(destination / asset))
+        parts[key] = {"asset": asset, "sha256": digest(destination / asset)}
     if not parts:
         raise ValueError("no monthly Parquet partitions")
     manifest = destination / "manifest.json"
-    manifest.write_bytes((json.dumps(dict(version=1, partitions=parts), indent=2) + "\n").encode())
+    manifest.write_bytes((json.dumps({"version": 1, "partitions": parts}, indent=2) + "\n").encode())
     return digest(manifest)
 
 
