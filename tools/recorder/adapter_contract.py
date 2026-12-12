@@ -1,11 +1,12 @@
 """Live L5 read-only smoke check for each public adapter."""
+
 import asyncio
 import sys
 import time
 
 from fundingkit import data
 
-SYMBOLS = dict(hyperliquid="BTC", binance="BTCUSDT", bybit="BTCUSDT", okx="BTC-USDT-SWAP", dydx="BTC-USD")
+SYMBOLS = {"hyperliquid": "BTC", "binance": "BTCUSDT", "bybit": "BTCUSDT", "okx": "BTC-USDT-SWAP", "dydx": "BTC-USD"}
 
 
 async def main(venue):
