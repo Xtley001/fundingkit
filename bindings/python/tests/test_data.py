@@ -1,8 +1,9 @@
 import gzip
 import json
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import fundingkit as fk
 import pytest
@@ -56,23 +57,29 @@ def test_recorded_snapshots_and_stream(venue: str):
 
 def _settlements(venue: str) -> list[tuple[int, dict[str, Any]]]:
     """Recorded history rows keyed by settlement time, ascending."""
-    h = fixture(venue)["history"]
-    rows = h if isinstance(h, list) else h.get("result", {}).get("list") or h.get("data") or h["historicalFunding"]
-    key = {"hyperliquid": "time", "binance": "fundingTime", "bybit": "fundingRateTimestamp", "okx": "fundingTime"}
-    stamp = (
-        (lambda x: round(datetime.fromisoformat(x["effectiveAt"].replace("Z", "+00:00")).timestamp() * 1000))
-        if venue == "dydx"
-        else (lambda x: int(x[key[venue]]))
+    h: Any = fixture(venue)["history"]
+    rows = cast(
+        list[dict[str, Any]],
+        h if isinstance(h, list) else h.get("result", {}).get("list") or h.get("data") or h["historicalFunding"],
     )
+    key = {"hyperliquid": "time", "binance": "fundingTime", "bybit": "fundingRateTimestamp", "okx": "fundingTime"}
+
+    def stamp(x: dict[str, Any]) -> int:
+        if venue == "dydx":
+            return round(datetime.fromisoformat(str(x["effectiveAt"]).replace("Z", "+00:00")).timestamp() * 1000)
+        return int(x[key[venue]])
+
     return sorted(((stamp(x), x) for x in rows), key=lambda p: p[0])
 
 
-def _server(venue: str, rows: list[tuple[int, dict[str, Any]]], cap: int):
+def _server(
+    venue: str, rows: list[tuple[int, dict[str, Any]]], cap: int
+) -> tuple[Callable[..., Any], list[dict[str, Any] | None]]:
     """Each venue's cursor rule, as checked against live responses on 2026-12-12:
     Binance/Bybit endTime and dYdX effectiveBeforeOrAt are inclusive, OKX `after` is exclusive,
     Hyperliquid start/end are inclusive and pages hold at most 500 rows. Binance and Hyperliquid
     return ascending pages, Bybit/OKX/dYdX newest first."""
-    calls = []
+    calls: list[dict[str, Any] | None] = []
 
     def request(path: str, body: dict[str, Any] | None = None, **q: Any) -> Any:
         calls.append(q or body)
@@ -146,11 +153,12 @@ def test_stream_keepalive_and_bare_text_frames(venue: str, monkeypatch: pytest.M
 
     payload, _ = fk.data.KEEPALIVE[venue]
     monkeypatch.setitem(fk.data.KEEPALIVE, venue, (payload, 0.01))
-    tape = json.loads((FIX / f"{venue}-ws.json").read_bytes())
+    tape: dict[str, Any] = json.loads((FIX / f"{venue}-ws.json").read_bytes())
+    frames: list[Any] = tape["frames"]
     data_frame = next(
         f
-        for f in tape["frames"]
-        if isinstance(f, dict) and "data" in f and f.get("channel") not in ("pong", "subscriptionResponse")
+        for f in frames
+        if not isinstance(f, str) and "data" in f and f.get("channel") not in ("pong", "subscriptionResponse")
     )
     sent: list[str] = []
 

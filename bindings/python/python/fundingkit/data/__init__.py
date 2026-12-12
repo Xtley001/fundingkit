@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncGenerator, Callable
 from datetime import datetime, timezone
 from typing import Any, Protocol, cast
 from urllib.parse import quote, urlencode
@@ -317,7 +317,7 @@ class Adapter:
             indexPrice=x["indexPrice"],
         )
 
-    async def stream(self, symbol: str) -> AsyncIterator[FundingRate]:
+    async def stream(self, symbol: str) -> AsyncGenerator[FundingRate, None]:
         """Yield live records forever, reconnecting with capped exponential backoff."""
         from websockets.asyncio.client import connect
         from websockets.exceptions import ConnectionClosed, InvalidHandshake
