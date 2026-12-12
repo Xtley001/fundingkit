@@ -1,0 +1,1 @@
+{"url": "wss://fstream.binance.com/market/ws/btcusdt@markPrice@1s", "subscription": null, "frames": [{"e": "markPriceUpdate", "E": 1797095100004, "s": "BTCUSDT", "p": "47869.04963268", "ap": "47869.04963268", "P": "48052.11776353", "i": "47892.69413043", "r": "0.00001059", "T": 1797120000000, "st": 1}], "time": 1797095100367}

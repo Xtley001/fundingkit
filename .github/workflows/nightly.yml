@@ -15,6 +15,20 @@ jobs:
         with:
           python-version: '3.12'
       - run: python tools/recorder/contract.py
+  adapter-contracts:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        venue: [hyperliquid, binance, bybit, okx, dydx]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pip install './bindings/python[data]'
+      - run: python tools/recorder/adapter_contract.py ${{ matrix.venue }}
   mutation:
     runs-on: ubuntu-latest
     steps:

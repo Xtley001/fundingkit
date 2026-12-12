@@ -19,11 +19,14 @@ classifiers = [
 ]
 dynamic = ["version"]
 
+[project.optional-dependencies]
+data = ["websockets>=14"]
+
 [project.urls]
 Repository = "https://github.com/fundingkit/fundingkit"
 
 [dependency-groups]
-dev = ["pytest>=8", "hypothesis>=6.100", "pyright>=1.1.400", "ruff>=0.8", "maturin>=1.16,<2"]
+dev = ["websockets>=14", "pytest>=8", "hypothesis>=6.100", "pyright>=1.1.400", "ruff>=0.8", "maturin>=1.16,<2"]
 
 [tool.maturin]
 exclude = ["**/__pycache__/**", "**/*.pyc"]
