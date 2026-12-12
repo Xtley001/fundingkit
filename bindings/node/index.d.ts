@@ -54,6 +54,8 @@ export declare function annualize(rate: Rate, method: 'simple' | 'compound'): nu
 /** Realized annual rate of consecutive rates, each paid once over its own interval. */
 export declare function annualizeHistory(rates: Array<RateLike>, method: 'simple' | 'compound'): number
 
+export declare function backtestJson(input: string): string
+
 /** Hours until funding at `rate` pays back `cost` (decimal of notional); null if never. */
 export declare function breakevenHours(rate: Rate, cost: number): number | null
 

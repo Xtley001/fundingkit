@@ -848,6 +848,7 @@ module.exports.HyperliquidMargin = nativeBinding.HyperliquidMargin
 module.exports.Rate = nativeBinding.Rate
 module.exports.annualize = nativeBinding.annualize
 module.exports.annualizeHistory = nativeBinding.annualizeHistory
+module.exports.backtestJson = nativeBinding.backtestJson
 module.exports.breakevenHours = nativeBinding.breakevenHours
 module.exports.deannualize = nativeBinding.deannualize
 module.exports.drawdown = nativeBinding.drawdown

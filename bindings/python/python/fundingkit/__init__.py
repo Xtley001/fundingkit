@@ -19,6 +19,7 @@ from ._native import (
     Rate,
     annualize,
     annualize_history,
+    backtest_json,
     breakeven_hours,
     deannualize,
     net_carry,
@@ -29,6 +30,7 @@ from ._native import (
     venues,
     walk_book,
 )
+from .backtest import backtest
 
 __all__ = [
     "Carry",
@@ -40,6 +42,8 @@ __all__ = [
     "Rate",
     "annualize",
     "annualize_history",
+    "backtest",
+    "backtest_json",
     "breakeven_hours",
     "deannualize",
     "margin",

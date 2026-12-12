@@ -245,3 +245,8 @@ fn read_rates(rates: Vec<RateLike>) -> Result<Vec<fundingkit::Rate>> {
     }
     Ok(core)
 }
+
+#[napi]
+pub fn backtest_json(input: String) -> Result<String> {
+    fundingkit::backtest::backtest_json(&input).map_err(|e| err(&e))
+}

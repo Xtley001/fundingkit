@@ -13,13 +13,14 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
+fundingkit-schema.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
 # Pure-Rust libm: identical log1p/expm1 bits on every platform, WASM included.
 libm = "0.2"
 
 [dev-dependencies]
 proptest.workspace = true
-serde.workspace = true
-serde_json.workspace = true
 
 [lints]
 workspace = true
