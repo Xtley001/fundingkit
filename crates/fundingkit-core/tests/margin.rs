@@ -5,8 +5,10 @@ use serde_json::Value;
 
 #[test]
 fn recorded_accounts() {
-    let cases: Vec<Value> =
-        serde_json::from_str(include_str!("../../../fixtures/golden/margin/hyperliquid.json")).unwrap();
+    let cases: Vec<Value> = serde_json::from_str(include_str!(
+        "../../../fixtures/golden/margin/hyperliquid.json"
+    ))
+    .unwrap();
     for c in cases {
         let number = |key: &str| c[key].as_str().unwrap().parse::<f64>().unwrap();
         let table =
