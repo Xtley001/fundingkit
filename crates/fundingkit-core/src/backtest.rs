@@ -36,8 +36,8 @@ pub struct Replay {
     pub prices: Vec<PricePoint>,
     pub strategy: Strategy,
 }
-#[derive(Serialize, Debug)]
-#[serde(rename_all = "camelCase")]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Position {
     pub opened_at: i64,
     pub closed_at: i64,
@@ -50,15 +50,28 @@ pub struct Position {
     pub fees: f64,
     pub basis: f64,
     pub net: f64,
-    pub reason: &'static str,
+    #[serde(deserialize_with = "reason")]
+    pub reason: Reason,
 }
-#[derive(Serialize, Debug)]
+/// Why a position closed: `"threshold"`, `"hold"` or `"end"`. (An alias, so
+/// serde does not treat the field as borrowed from the input.)
+pub type Reason = &'static str;
+/// Read a ledger's exit reason back into the static strings `run` writes.
+fn reason<'de, D: serde::Deserializer<'de>>(d: D) -> Result<&'static str, D::Error> {
+    let text = String::deserialize(d)?;
+    ["threshold", "hold", "end"]
+        .into_iter()
+        .find(|r| *r == text)
+        .ok_or_else(|| serde::de::Error::custom(format!("unknown exit reason {text:?}")))
+}
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(deny_unknown_fields)]
 pub struct EquityPoint {
     pub timestamp: i64,
     pub equity: f64,
 }
-#[derive(Serialize, Debug)]
-#[serde(rename_all = "camelCase")]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Ledger {
     pub positions: Vec<Position>,
     pub equity_curve: Vec<EquityPoint>,

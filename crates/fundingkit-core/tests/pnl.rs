@@ -164,7 +164,10 @@ fn metric_conventions() {
     let want = 0.05 / 0.005f64.sqrt() * 365f64.sqrt();
     assert!((s - want).abs() < 1e-12 * want, "{s} vs {want}");
     // Flat equity: no Sharpe.
-    assert_eq!(sharpe(&curve(&[(0, 1.0), (1, 1.0), (2, 1.0)]), 365.0).unwrap(), None);
+    assert_eq!(
+        sharpe(&curve(&[(0, 1.0), (1, 1.0), (2, 1.0)]), 365.0).unwrap(),
+        None
+    );
     // Max drawdown on equity, as a fraction of the running peak.
     let c = curve(&[(0, 100.0), (1, 120.0), (2, 90.0), (3, 130.0), (4, 117.0)]);
     assert_eq!(max_drawdown(&c).unwrap(), 0.25);
@@ -178,11 +181,12 @@ fn json_entry_point_matches_native() {
     let canonical = backtest_json(MONTH).unwrap();
     let out = pnl_json("attribute_ledger", &canonical).unwrap();
     let v: serde_json::Value = serde_json::from_str(&out).unwrap();
-    assert_eq!(v["total"]["total"].as_f64().unwrap(), -224.26741388438383);
+    assert_eq!(v["total"]["total"].as_f64().unwrap(), -224.26741388438802); // canonical.json "net"
     let worked = r#"{"perp":{"quantity":-1.5,"entryPrice":100.75,"exitPrice":110.25,"entryReference":101,"exitReference":110},
         "hedge":{"quantity":2,"entryPrice":100.5,"exitPrice":109.5,"entryReference":100,"exitReference":110},
         "funding":3,"fees":1.25}"#;
-    let v: serde_json::Value = serde_json::from_str(&pnl_json("attribute", worked).unwrap()).unwrap();
+    let v: serde_json::Value =
+        serde_json::from_str(&pnl_json("attribute", worked).unwrap()).unwrap();
     assert_eq!(v["total"].as_f64(), Some(5.5));
     assert_eq!(v["priceHedge"].as_f64(), Some(5.0));
     let metrics = pnl_json(
@@ -198,4 +202,50 @@ fn json_entry_point_matches_native() {
         pnl_json("nope", "{}").unwrap_err().code(),
         ErrorCode::InvalidArgument
     );
+}
+
+mod properties {
+    use super::*;
+    use proptest::prelude::*;
+
+    fn leg_strategy() -> impl Strategy<Value = Leg> {
+        (
+            -1e3..1e3f64,
+            (1e-2..1e5f64, 1e-2..1e5f64),
+            prop::option::of((0.98..1.02f64, 0.98..1.02f64)),
+        )
+            .prop_map(|(q, (f0, f1), refs)| Leg {
+                quantity: q,
+                entry_price: f0,
+                exit_price: f1,
+                entry_reference: refs.map(|r| f0 * r.0),
+                exit_reference: refs.map(|r| f1 * r.1),
+            })
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(5000))]
+        #[test]
+        fn parts_sum_to_total_and_total_is_cash(
+            perp in leg_strategy(), hedge in leg_strategy(),
+            funding in -1e4..1e4f64, fees in -10.0..1e3f64,
+        ) {
+            let p = HedgedPosition { perp, hedge, funding, fees };
+            let a = attribute(&p).unwrap();
+            let parts = a.funding + a.fees + a.basis + a.price_perp + a.price_hedge + a.slippage;
+            prop_assert_eq!(parts.to_bits(), a.total.to_bits());
+            let cash_terms = [
+                funding,
+                -fees,
+                p.perp.quantity * p.perp.exit_price,
+                -p.perp.quantity * p.perp.entry_price,
+                p.hedge.quantity * p.hedge.exit_price,
+                -p.hedge.quantity * p.hedge.entry_price,
+            ];
+            let cash: f64 = cash_terms.iter().sum();
+            let scale: f64 = cash_terms.iter().map(|x| x.abs()).sum::<f64>()
+                + 4.0 * (p.perp.quantity.abs() + p.hedge.quantity.abs()) * 1.1e5;
+            prop_assert!((a.total - cash).abs() <= 1e-12 * scale, "{} vs {}", a.total, cash);
+        }
+    }
 }
