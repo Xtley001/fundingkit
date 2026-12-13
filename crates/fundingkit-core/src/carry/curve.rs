@@ -146,10 +146,10 @@ pub fn funding_point(row: &FundingRate, compounding: Compounding) -> Result<Carr
 /// index, tenor = expiry − observation time. Fails with `invalid_argument` if
 /// the contract has expired at `timestamp`.
 pub fn basis_point(q: &FuturesQuote, compounding: Compounding) -> Result<CarryPoint, Error> {
-    let tenor = u64::try_from(q.expiry - q.timestamp)
-        .ok()
-        .filter(|t| *t > 0)
-        .ok_or_else(|| invalid(format!("{} expired at {}", q.symbol, q.expiry)))?;
+    if q.expiry <= q.timestamp {
+        return Err(invalid(format!("{} expired at {}", q.symbol, q.expiry)));
+    }
+    let tenor = q.expiry.abs_diff(q.timestamp);
     Ok(CarryPoint {
         source: CarrySource::Basis,
         venue: q.venue.clone(),

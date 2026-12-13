@@ -129,6 +129,22 @@ fn quote(expiry_days: u64, price: f64) -> FuturesQuote {
 }
 
 #[test]
+fn futures_tenor_handles_full_timestamp_range() {
+    let mut q = quote(1, 100.0);
+    q.timestamp = i64::MIN;
+    q.expiry = i64::MAX;
+    assert_eq!(
+        basis_point(&q, Compounding::Simple).unwrap().tenor_ms,
+        u64::MAX
+    );
+    std::mem::swap(&mut q.timestamp, &mut q.expiry);
+    assert_eq!(
+        basis_point(&q, Compounding::Simple).unwrap_err().code(),
+        ErrorCode::InvalidArgument
+    );
+}
+
+#[test]
 fn curve_is_sorted_by_tenor_and_carries_its_basis() {
     let input = CurveInput {
         funding: vec![funding(0.0001, 8)],
