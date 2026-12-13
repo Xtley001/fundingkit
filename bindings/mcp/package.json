@@ -1,0 +1,25 @@
+{
+  "name": "fundingkit-mcp",
+  "version": "0.0.1",
+  "description": "Read-only MCP server for funding rates, history, carry curves, net carry/break-even and liquidation distance. Never places orders.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "bin": { "fundingkit-mcp": "dist/cli.js" },
+  "exports": { ".": { "types": "./dist/server.d.ts", "import": "./dist/server.js" } },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "tsc",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "fundingkit": "file:../node",
+    "fundingkit-data": "file:../data",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "typescript": "^5.9.3"
+  }
+}
