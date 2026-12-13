@@ -105,3 +105,7 @@ jobs:
       - run: npm run build:wasm --prefix bindings/node
       - run: uv run --no-project python tools/parity/run.py
       - run: uv run --no-project python tools/parity/venues.py
+      - run: npm ci --prefix bindings/data
+      - run: npm run build --prefix bindings/data
+      - run: npm test --prefix bindings/data
+      - run: uv run --no-project python tools/parity/data.py
