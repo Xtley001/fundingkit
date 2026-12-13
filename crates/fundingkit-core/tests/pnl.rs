@@ -58,6 +58,30 @@ fn same_direction_legs_have_no_basis() {
 }
 
 #[test]
+fn matching_handles_small_and_zero_quantities() {
+    let tiny = 1e-200;
+    for (perp, hedge, basis, price_perp, price_hedge) in [
+        (-tiny, tiny, tiny, 0.0, 0.0),
+        (2.0, -1.0, -1.0, 1.0, 0.0),
+        (-1.0, -1.0, 0.0, -1.0, -2.0),
+        (0.0, -1.0, 0.0, 0.0, -2.0),
+        (1.0, -0.0, 0.0, 1.0, 0.0),
+    ] {
+        let p = HedgedPosition {
+            perp: leg(perp, (1.0, 2.0), (1.0, 2.0)),
+            hedge: leg(hedge, (1.0, 3.0), (1.0, 3.0)),
+            funding: 0.0,
+            fees: 0.0,
+        };
+        let a = attribute(&p).unwrap();
+        assert_eq!(
+            (a.basis, a.price_perp, a.price_hedge),
+            (basis, price_perp, price_hedge)
+        );
+    }
+}
+
+#[test]
 fn reference_defaults_to_fill() {
     let mut p = worked();
     p.perp.entry_reference = None;
@@ -248,4 +272,65 @@ mod properties {
             prop_assert!((a.total - cash).abs() <= 1e-12 * scale, "{} vs {}", a.total, cash);
         }
     }
+}
+
+#[test]
+fn zero_parts_are_positive_zero() {
+    // Flat legs with falling prices: every product is −0 before canonicalization.
+    let flat = |quantity: f64| Leg {
+        quantity,
+        entry_price: 110.0,
+        exit_price: 100.0,
+        entry_reference: None,
+        exit_reference: None,
+    };
+    let p = HedgedPosition {
+        perp: flat(0.0),
+        hedge: flat(0.0),
+        funding: -0.0,
+        fees: 0.0,
+    };
+    let a = attribute(&p).unwrap();
+    for part in [
+        a.funding,
+        a.fees,
+        a.basis,
+        a.price_perp,
+        a.price_hedge,
+        a.slippage,
+        a.total,
+    ] {
+        assert_eq!(part.to_bits(), 0, "{a:?}");
+    }
+    // Opposite legs that match exactly: residual price is (q − q) × move = +0 × negative.
+    let p = HedgedPosition {
+        perp: flat(-2.0),
+        hedge: Leg {
+            quantity: 2.0,
+            ..flat(0.0)
+        },
+        funding: 0.0,
+        fees: -0.0,
+    };
+    let a = attribute(&p).unwrap();
+    assert_eq!((a.price_perp.to_bits(), a.price_hedge.to_bits()), (0, 0));
+    assert_eq!((a.fees.to_bits(), a.basis.to_bits()), (0, 0));
+    // Long perp hedged by a short: basis is −1 × (1 × 0) = −0 before canonicalization.
+    let p = HedgedPosition {
+        perp: flat(1.0),
+        hedge: flat(-1.0),
+        funding: 0.0,
+        fees: 0.0,
+    };
+    assert_eq!(attribute(&p).unwrap().basis.to_bits(), 0);
+    // Two shorts filled at their references: slippage is −0 + −0.
+    let p = HedgedPosition {
+        perp: flat(-1.0),
+        hedge: flat(-1.0),
+        funding: 0.0,
+        fees: 0.0,
+    };
+    assert_eq!(attribute(&p).unwrap().slippage.to_bits(), 0);
+    let curve = equity_curve(-0.0, 0, &[]).unwrap();
+    assert_eq!(curve[0].equity.to_bits(), 0);
 }
