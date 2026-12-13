@@ -110,6 +110,75 @@ fn samples(name: &str) -> (Value, Value) {
             serde_json::to_value([Side::Long, Side::Short]).unwrap(),
             Value::Null,
         ),
+        "CarrySource" => pair(
+            serde_json::to_value([
+                CarrySource::Funding,
+                CarrySource::Basis,
+                CarrySource::Lending,
+                CarrySource::Borrow,
+                CarrySource::Staking,
+            ])
+            .unwrap(),
+            Value::Null,
+        ),
+        "Compounding" => pair(
+            serde_json::to_value([
+                Compounding::Simple,
+                Compounding::Compound,
+                Compounding::Continuous,
+            ])
+            .unwrap(),
+            Value::Null,
+        ),
+        "FuturesQuote" => {
+            let v = serde_json::to_value(FuturesQuote {
+                venue: "binance".into(),
+                symbol: "BTCUSDT_261225".into(),
+                base: "BTC".into(),
+                quote: "USDT".into(),
+                expiry: 1_798_185_600_000,
+                price: 47_890.5,
+                index_price: 47_870.25,
+                timestamp: 1_797_171_813_000,
+                inverse: false,
+            })
+            .unwrap();
+            pair(v.clone(), v)
+        }
+        "RateQuote" => {
+            let v = serde_json::to_value(RateQuote {
+                source: CarrySource::Lending,
+                venue: "aave".into(),
+                asset: "USDC".into(),
+                rate: 0.05,
+                compounding: Compounding::Compound,
+                tenor_ms: 86_400_000,
+                timestamp: 1,
+            })
+            .unwrap();
+            pair(v.clone(), v)
+        }
+        "CarryPoint" => {
+            let min = CarryPoint {
+                source: CarrySource::Funding,
+                venue: "binance".into(),
+                symbol: "BTCUSDT".into(),
+                tenor_ms: 28_800_000,
+                rate: 0.1095,
+                compounding: Compounding::Simple,
+                timestamp: 1,
+                expiry: None,
+            };
+            let full = CarryPoint {
+                source: CarrySource::Basis,
+                expiry: Some(2),
+                ..min.clone()
+            };
+            pair(
+                serde_json::to_value(full).unwrap(),
+                serde_json::to_value(min).unwrap(),
+            )
+        }
         other => panic!("no sample for model type {other}: add one to this test"),
     }
 }
@@ -200,6 +269,15 @@ fn golden_schema_fixtures_round_trip() {
                 "CarryPosition" => serde_json::to_value(
                     serde_json::from_value::<CarryPosition>(item.clone()).unwrap(),
                 ),
+                "FuturesQuote" => serde_json::to_value(
+                    serde_json::from_value::<FuturesQuote>(item.clone()).unwrap(),
+                ),
+                "RateQuote" => serde_json::to_value(
+                    serde_json::from_value::<RateQuote>(item.clone()).unwrap(),
+                ),
+                "CarryPoint" => serde_json::to_value(
+                    serde_json::from_value::<CarryPoint>(item.clone()).unwrap(),
+                ),
                 other => panic!("unknown type {other} in {}", path.display()),
             }
             .unwrap();
@@ -212,6 +290,9 @@ fn golden_schema_fixtures_round_trip() {
                 "FundingPayment" => serde_json::from_value::<FundingPayment>(item.clone()).is_ok(),
                 "Fees" => serde_json::from_value::<Fees>(item.clone()).is_ok(),
                 "CarryPosition" => serde_json::from_value::<CarryPosition>(item.clone()).is_ok(),
+                "FuturesQuote" => serde_json::from_value::<FuturesQuote>(item.clone()).is_ok(),
+                "RateQuote" => serde_json::from_value::<RateQuote>(item.clone()).is_ok(),
+                "CarryPoint" => serde_json::from_value::<CarryPoint>(item.clone()).is_ok(),
                 _ => unreachable!(),
             };
             assert!(!ok, "{} accepted invalid {item}", path.display());
