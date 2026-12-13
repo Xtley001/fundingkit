@@ -181,9 +181,12 @@ fn curve_is_sorted_by_tenor_and_carries_its_basis() {
     // An expired future is an error, not a silently dropped point.
     let mut expired = input.clone();
     expired.futures[0].expiry = 1_000;
+    let error = carry_curve(&expired).unwrap_err();
+    assert_eq!(error.code(), ErrorCode::InvalidArgument);
+    assert_eq!(error.detail(), "BTC-USD-182 expired at 1000");
     assert_eq!(
-        carry_curve(&expired).unwrap_err().code(),
-        ErrorCode::InvalidArgument
+        error.to_string(),
+        format!("invalid_argument: {}", error.detail())
     );
 }
 
