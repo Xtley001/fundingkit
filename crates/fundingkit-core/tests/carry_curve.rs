@@ -65,6 +65,12 @@ fn conversions_round_trip_and_agree_on_growth() {
     );
     // A simple rate whose growth is ≤ 0 has no compound equivalent.
     assert!(convert_rate(-2.0, Compounding::Simple, Compounding::Compound, 365 * DAY).is_err());
+    assert_eq!(
+        convert_rate(-1.0, Compounding::Compound, Compounding::Continuous, DAY)
+            .unwrap_err()
+            .code(),
+        ErrorCode::InvalidArgument
+    );
 }
 
 fn funding(rate: f64, hours: u64) -> FundingRate {
@@ -178,6 +184,47 @@ fn curve_is_sorted_by_tenor_and_carries_its_basis() {
     assert_eq!(
         carry_curve(&expired).unwrap_err().code(),
         ErrorCode::InvalidArgument
+    );
+}
+
+#[test]
+fn equal_tenors_sort_by_source_before_venue_and_symbol() {
+    let rates = [
+        CarrySource::Staking,
+        CarrySource::Borrow,
+        CarrySource::Lending,
+    ]
+    .into_iter()
+    .map(|source| RateQuote {
+        source,
+        venue: "aave".into(),
+        asset: "BTC".into(),
+        rate: 0.01,
+        compounding: Compounding::Simple,
+        tenor_ms: DAY,
+        timestamp: 0,
+    })
+    .collect();
+    let input = CurveInput {
+        funding: vec![funding(0.0, 24)],
+        futures: vec![quote(1, 100.0)],
+        rates,
+        compounding: Compounding::Simple,
+    };
+    let sources: Vec<_> = carry_curve(&input)
+        .unwrap()
+        .into_iter()
+        .map(|p| p.source)
+        .collect();
+    assert_eq!(
+        sources,
+        [
+            CarrySource::Funding,
+            CarrySource::Basis,
+            CarrySource::Lending,
+            CarrySource::Borrow,
+            CarrySource::Staking
+        ]
     );
 }
 
