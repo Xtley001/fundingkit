@@ -110,7 +110,8 @@ def canonical(o: dict):
     if "error" in o:
         return ("error", o["error"])
     return tuple(sorted(
-        (k, v if v is None or isinstance(v, int) else struct.pack(">d", float(v))) for k, v in o.items()
+        (k, v if v is None or isinstance(v, int) or str(v).startswith("str:") else struct.pack(">d", float(v)))
+        for k, v in o.items()
     ))
 
 
@@ -151,7 +152,10 @@ def check_generic(c: dict, outs: dict[str, dict], golden: bool) -> list[str]:
         else:
             for field, (exact, scale) in want.items():
                 g = out.get(field)
-                if exact is None or field == "intervalMs":
+                if isinstance(exact, str):
+                    if g != "str:" + exact:
+                        errors.append(f"ORACLE {fn}/{cid}.{field}: want {exact}, got {g}")
+                elif exact is None or field == "intervalMs":
                     if g != exact:
                         errors.append(f"ORACLE {fn}/{cid}.{field}: want {exact}, got {g}")
                 elif g is None or abs(Fraction(float(g)) - Fraction(exact)) > TOL * Fraction(scale) + Fraction(1, 10**300):
@@ -166,7 +170,7 @@ def check_generic(c: dict, outs: dict[str, dict], golden: bool) -> list[str]:
         else:
             for field, w in expect.items():
                 g = out.get(field)
-                if w is None or isinstance(w, int):
+                if w is None or isinstance(w, int) or str(w).startswith("str:"):
                     ok = g == w
                 else:
                     want_f, got_f = Fraction(Decimal(w)), Fraction(float(g)) if g is not None else None
@@ -339,7 +343,46 @@ def random_l6(n: int, seed: int) -> list[dict]:
             e *= 1 + rng.gauss(0.0005, 0.01)
         return {"curve": pts, "periodsPerYear": rng.choice([8760, 1095, 365])}
 
-    gens = {"pnl_attribute": position, "pnl_attribute_ledger": ledger,
+    def funding_row():
+        return {"venue": rng.choice(["binance", "okx", "bybit"]), "symbol": rng.choice(["BTCUSDT", "ETHUSDT"]),
+                "base": "BTC", "quote": "USDT", "rate": rng.uniform(-0.003, 0.003),
+                "intervalMs": rng.choice([1, 2, 4, 8]) * 3_600_000, "timestamp": rng.randint(0, 10**12)}
+
+    def future():
+        t = rng.randint(0, 10**12)
+        spot = px()
+        return {"venue": rng.choice(["binance", "okx"]), "symbol": f"BTC-{rng.randint(1, 999)}", "base": "BTC",
+                "quote": "USD", "expiry": t + rng.randint(3_600_000, 3 * 365 * 86_400_000),
+                "price": spot * rng.uniform(0.8, 1.3), "indexPrice": spot, "timestamp": t,
+                "inverse": rng.random() < 0.5}
+
+    bases = ["simple", "compound", "continuous"]
+
+    def quote():
+        return {"source": rng.choice(["lending", "borrow", "staking"]), "venue": rng.choice(["aave", "lido"]),
+                "asset": "USDC", "rate": rng.uniform(-0.2, 0.6), "compounding": rng.choice(bases),
+                "tenorMs": rng.choice([86_400_000, 7 * 86_400_000, rng.randint(3_600_000, 2 * 365 * 86_400_000)]),
+                "timestamp": rng.randint(0, 10**12)}
+
+    def curve_input():
+        out = {"funding": [funding_row() for _ in range(rng.randint(0, 5))],
+               "futures": [future() for _ in range(rng.randint(0, 6))],
+               "rates": [quote() for _ in range(rng.randint(0, 4))], "compounding": rng.choice(bases)}
+        if out["futures"] and rng.random() < 0.03:
+            out["futures"][0]["expiry"] = out["futures"][0]["timestamp"]
+        return out
+
+    def implied():
+        s = px()
+        return {"spot": s, "future": s * rng.uniform(0.5, 2.0),
+                "tenorMs": rng.randint(3_600_000, 3 * 365 * 86_400_000), "compounding": rng.choice(bases)}
+
+    gens = {"carry_implied_rate": implied,
+            "carry_convert_rate": lambda: {"rate": rng.uniform(-0.9, 3), "from": rng.choice(bases),
+                                           "to": rng.choice(bases),
+                                           "tenorMs": rng.randint(3_600_000, 10 * 365 * 86_400_000)},
+            "carry_curve": curve_input,
+            "pnl_attribute": position, "pnl_attribute_ledger": ledger,
             "pnl_equity_curve": flows, "pnl_metrics": curve}
     return [{"id": f"rand-{fn}-{i}", "fn": fn, "args": gen()} for fn, gen in gens.items() for i in range(n)]
 

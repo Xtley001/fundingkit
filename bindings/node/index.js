@@ -850,6 +850,7 @@ module.exports.annualize = nativeBinding.annualize
 module.exports.annualizeHistory = nativeBinding.annualizeHistory
 module.exports.backtestJson = nativeBinding.backtestJson
 module.exports.breakevenHours = nativeBinding.breakevenHours
+module.exports.carryJson = nativeBinding.carryJson
 module.exports.deannualize = nativeBinding.deannualize
 module.exports.drawdown = nativeBinding.drawdown
 module.exports.ema = nativeBinding.ema

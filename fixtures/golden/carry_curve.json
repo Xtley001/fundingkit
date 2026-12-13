@@ -1,0 +1,75 @@
+{
+ "function": "carry_curve",
+ "description": "Carry points on one compounding basis, sorted by tenor then source.",
+ "derivation": "Funding 1bp per 8h: simple 0.0001 x 1095 = 0.1095, tenor 8h. Lending 5% simple over 1 day restated simple: 0.05. Future 101 over index 100, 91 days: 0.01 x 365/91.",
+ "tolerance": {
+  "relative": 1e-12
+ },
+ "cases": [
+  {
+   "id": "three-sources",
+   "args": {
+    "compounding": "simple",
+    "funding": [
+     {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "base": "BTC",
+      "quote": "USDT",
+      "rate": 0.0001,
+      "intervalMs": 28800000,
+      "timestamp": 1
+     }
+    ],
+    "futures": [
+     {
+      "venue": "okx",
+      "symbol": "BTC-USD-261225",
+      "base": "BTC",
+      "quote": "USD",
+      "expiry": 7862400001,
+      "price": 101,
+      "indexPrice": 100,
+      "timestamp": 1,
+      "inverse": true
+     }
+    ],
+    "rates": [
+     {
+      "source": "lending",
+      "venue": "aave",
+      "asset": "USDC",
+      "rate": 0.05,
+      "compounding": "simple",
+      "tenorMs": 86400000,
+      "timestamp": 1
+     }
+    ]
+   },
+   "expect": {
+    "0.compounding": "str:simple",
+    "0.rate": "0.1095",
+    "0.source": "str:funding",
+    "0.symbol": "str:BTCUSDT",
+    "0.tenorMs": "28800000",
+    "0.timestamp": "1",
+    "0.venue": "str:binance",
+    "1.compounding": "str:simple",
+    "1.rate": "0.05",
+    "1.source": "str:lending",
+    "1.symbol": "str:USDC",
+    "1.tenorMs": "86400000",
+    "1.timestamp": "1",
+    "1.venue": "str:aave",
+    "2.compounding": "str:simple",
+    "2.expiry": "7862400001",
+    "2.rate": "0.0401098901098901098901098901098901098901098901",
+    "2.source": "str:basis",
+    "2.symbol": "str:BTC-USD-261225",
+    "2.tenorMs": "7862400000",
+    "2.timestamp": "1",
+    "2.venue": "str:okx"
+   }
+  }
+ ]
+}

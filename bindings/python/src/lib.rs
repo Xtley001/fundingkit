@@ -288,6 +288,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
         wrap_pyfunction!(stats_api::drawdown, m)?,
         wrap_pyfunction!(backtest_json, m)?,
         wrap_pyfunction!(pnl_json, m)?,
+        wrap_pyfunction!(carry_json, m)?,
         wrap_pyfunction!(to_interval, m)?,
         wrap_pyfunction!(normalize, m)?,
         wrap_pyfunction!(annualize, m)?,
@@ -313,6 +314,11 @@ mod stats_api;
 #[pyfunction]
 fn backtest_json(input: &str) -> PyResult<String> {
     fundingkit::backtest::backtest_json(input).map_err(|e| err(&e))
+}
+
+#[pyfunction]
+fn carry_json(name: &str, input: &str) -> PyResult<String> {
+    fundingkit::carry::carry_json(name, input).map_err(|e| err(&e))
 }
 
 #[pyfunction]
