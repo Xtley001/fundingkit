@@ -856,6 +856,7 @@ module.exports.ema = nativeBinding.ema
 module.exports.netCarry = nativeBinding.netCarry
 module.exports.normalize = nativeBinding.normalize
 module.exports.persistence = nativeBinding.persistence
+module.exports.pnlJson = nativeBinding.pnlJson
 module.exports.regime = nativeBinding.regime
 module.exports.roundTripCost = nativeBinding.roundTripCost
 module.exports.sharpe = nativeBinding.sharpe

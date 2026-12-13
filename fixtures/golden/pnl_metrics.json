@@ -1,0 +1,75 @@
+{
+ "function": "pnl_metrics",
+ "description": "Sharpe (sample sd, zero risk-free, x sqrt(periods per year)), CAGR (ACT/365) and max drawdown on equity.",
+ "derivation": "Equity 100, 125, 125 a year apart: returns 0.25, 0; mean 0.125; sample variance (0.125^2 + 0.125^2) / 1 = 0.03125; Sharpe = 0.125 / sqrt(0.03125) x sqrt(1) = 1/sqrt(2). CAGR over 730 days (2 years ACT/365) = sqrt(1.25) - 1. Never below its peak: drawdown 0. Second case: 100 -> 120 -> 90 is a 25% drawdown from 120. Over 2 ms that fall annualizes to -100% (0.9^(years^-1) underflows).",
+ "tolerance": {
+  "relative": 1e-12
+ },
+ "cases": [
+  {
+   "id": "two-years",
+   "args": {
+    "curve": [
+     {
+      "timestamp": 0,
+      "equity": 100
+     },
+     {
+      "timestamp": 31536000000,
+      "equity": 125
+     },
+     {
+      "timestamp": 63072000000,
+      "equity": 125
+     }
+    ],
+    "periodsPerYear": 1
+   },
+   "expect": {
+    "sharpe": "0.70710678118654752440084436210484903928483593768847",
+    "cagr": "0.1180339887498948482045868343656381177203091798058",
+    "maxDrawdown": "0"
+   }
+  },
+  {
+   "id": "drawdown-25pct",
+   "args": {
+    "curve": [
+     {
+      "timestamp": 0,
+      "equity": 100
+     },
+     {
+      "timestamp": 1,
+      "equity": 120
+     },
+     {
+      "timestamp": 2,
+      "equity": 90
+     }
+    ],
+    "periodsPerYear": 8760
+   },
+   "expect": {
+    "sharpe": "-7.3535076034552431864036809179938164472338614059258",
+    "cagr": "-1",
+    "maxDrawdown": "0.25"
+   }
+  },
+  {
+   "id": "zero-periods",
+   "args": {
+    "curve": [
+     {
+      "timestamp": 0,
+      "equity": 100
+     }
+    ],
+    "periodsPerYear": 0
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  }
+ ]
+}

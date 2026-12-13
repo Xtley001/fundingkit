@@ -102,6 +102,12 @@ export declare function normalize(value: number, unit: 'decimal' | 'percent' | '
 
 export declare function persistence(history: Array<RateLike>, threshold: Rate): number
 
+/**
+ * P&L attribution, equity curves and metrics: `name` is `attribute`,
+ * `attribute_ledger`, `equity_curve` or `metrics`; JSON in, JSON out.
+ */
+export declare function pnlJson(name: string, input: string): string
+
 /** A rate as data: a `Rate` instance or a plain `{ value, interval }` object. */
 export interface RateLike {
   value: number

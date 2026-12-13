@@ -51,7 +51,19 @@ def call(fn: str, a: dict[str, Any]) -> dict[str, Any]:
         return {"gross": repr(c.gross), "fees": repr(c.fees), "net": repr(c.net), "apr": repr(c.apr)}
     if fn == "spread":
         return _rate_out(fk.spread(rate(a["short"]), rate(a["long"])))
+    if fn.startswith("pnl_"):
+        return flatten(json.loads(fk.pnl.pnl_json(fn[4:], json.dumps(a))))
     raise ValueError(f"unknown function {fn}")
+
+
+def flatten(v: Any, prefix: str = "") -> dict[str, Any]:
+    """Nested JSON -> {"a.b.0.c": repr | None}, the shape every adapter prints."""
+    key = (lambda k: f"{prefix}.{k}") if prefix else str
+    if isinstance(v, dict):
+        return {k2: x2 for k, x in v.items() for k2, x2 in flatten(x, key(k)).items()}
+    if isinstance(v, list):
+        return {k2: x2 for i, x in enumerate(v) for k2, x2 in flatten(x, key(i)).items()}
+    return {prefix: None if v is None else repr(float(v))}
 
 
 def run(fn: str, args: dict[str, Any]) -> dict[str, Any]:

@@ -1,0 +1,94 @@
+{
+ "function": "pnl_attribute_ledger",
+ "description": "Re-attribution of a backtest ledger (short perp at the mark, long spot): each position and the sum.",
+ "derivation": "P1: q=2, basis = 2 x ((108-99) - (110-100)) = -2, total = 5 - 1.5 - 2 = 1.5. P2: q=1, basis = (45.25-50.5) - (45-50) = -0.25, total = -0.5 - 0.25 - 0.25 = -1. Sum: funding 4.5, fees -1.75, basis -2.25, total 0.5. Equal legs leave no unhedged price; the backtest has no slippage.",
+ "tolerance": {
+  "relative": 1e-12
+ },
+ "cases": [
+  {
+   "id": "two-positions",
+   "args": {
+    "positions": [
+     {
+      "openedAt": 0,
+      "closedAt": 1,
+      "quantity": 2,
+      "entryMark": 100,
+      "entrySpot": 99,
+      "exitMark": 110,
+      "exitSpot": 108,
+      "funding": 5,
+      "fees": -1.5,
+      "basis": -2,
+      "net": 1.5,
+      "reason": "hold"
+     },
+     {
+      "openedAt": 2,
+      "closedAt": 3,
+      "quantity": 1,
+      "entryMark": 50,
+      "entrySpot": 50.5,
+      "exitMark": 45,
+      "exitSpot": 45.25,
+      "funding": -0.5,
+      "fees": -0.25,
+      "basis": -0.25,
+      "net": -1,
+      "reason": "threshold"
+     }
+    ],
+    "equityCurve": []
+   },
+   "expect": {
+    "positions.0.funding": "5",
+    "positions.0.fees": "-1.5",
+    "positions.0.basis": "-2",
+    "positions.0.pricePerp": "0",
+    "positions.0.priceHedge": "0",
+    "positions.0.slippage": "0",
+    "positions.0.total": "1.5",
+    "positions.1.funding": "-0.5",
+    "positions.1.fees": "-0.25",
+    "positions.1.basis": "-0.25",
+    "positions.1.pricePerp": "0",
+    "positions.1.priceHedge": "0",
+    "positions.1.slippage": "0",
+    "positions.1.total": "-1",
+    "total.funding": "4.5",
+    "total.fees": "-1.75",
+    "total.basis": "-2.25",
+    "total.pricePerp": "0",
+    "total.priceHedge": "0",
+    "total.slippage": "0",
+    "total.total": "0.5"
+   }
+  },
+  {
+   "id": "unknown-reason",
+   "args": {
+    "positions": [
+     {
+      "openedAt": 0,
+      "closedAt": 1,
+      "quantity": 2,
+      "entryMark": 100,
+      "entrySpot": 99,
+      "exitMark": 110,
+      "exitSpot": 108,
+      "funding": 5,
+      "fees": -1.5,
+      "basis": -2,
+      "net": 1.5,
+      "reason": "margin"
+     }
+    ],
+    "equityCurve": []
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  }
+ ]
+}
