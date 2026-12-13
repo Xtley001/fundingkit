@@ -1,10 +1,9 @@
+#![allow(clippy::excessive_precision)] // decimal expected values written as derived
 use fundingkit::carry::{
     basis_point, carry_curve, carry_json, convert_rate, funding_point, implied_rate, CurveInput,
 };
 use fundingkit::ErrorCode;
-use fundingkit_schema::{
-    CarrySource, Compounding, FundingRate, FuturesQuote, RateQuote,
-};
+use fundingkit_schema::{CarrySource, Compounding, FundingRate, FuturesQuote, RateQuote};
 
 const DAY: u64 = 86_400_000;
 const C: [Compounding; 3] = [
@@ -22,16 +21,27 @@ fn hand_worked_basis_to_implied_rate() {
     // Spot 100, future 101, 91 days to expiry: growth 1.01 over 91/365 years.
     let t = 91 * DAY;
     // Simple: 0.01 × 365/91.
-    close(implied_rate(100.0, 101.0, t, Compounding::Simple).unwrap(), 0.04010989010989010989);
+    close(
+        implied_rate(100.0, 101.0, t, Compounding::Simple).unwrap(),
+        0.04010989010989010989,
+    );
     // Annually compounded: 1.01^(365/91) − 1.
-    close(implied_rate(100.0, 101.0, t, Compounding::Compound).unwrap(), 0.040717800332989526308);
+    close(
+        implied_rate(100.0, 101.0, t, Compounding::Compound).unwrap(),
+        0.040717800332989526308,
+    );
     // Continuous: ln(1.01) × 365/91.
-    close(implied_rate(100.0, 101.0, t, Compounding::Continuous).unwrap(), 0.039910667707762090545);
+    close(
+        implied_rate(100.0, 101.0, t, Compounding::Continuous).unwrap(),
+        0.039910667707762090545,
+    );
     // Backwardation gives a negative rate.
     assert!(implied_rate(101.0, 100.0, t, Compounding::Simple).unwrap() < 0.0);
     for bad in [(0.0, 1.0, t), (1.0, f64::NAN, t), (1.0, 1.0, 0)] {
         assert_eq!(
-            implied_rate(bad.0, bad.1, bad.2, Compounding::Simple).unwrap_err().code(),
+            implied_rate(bad.0, bad.1, bad.2, Compounding::Simple)
+                .unwrap_err()
+                .code(),
             ErrorCode::InvalidArgument
         );
     }
@@ -91,11 +101,15 @@ fn funding_is_normalized_through_the_core() {
     .unwrap();
     assert_eq!(simple.rate, core);
     close(
-        funding_point(&funding(0.0001, 8), Compounding::Compound).unwrap().rate,
+        funding_point(&funding(0.0001, 8), Compounding::Compound)
+            .unwrap()
+            .rate,
         0.115713962791686635654,
     );
     close(
-        funding_point(&funding(0.0001, 8), Compounding::Continuous).unwrap().rate,
+        funding_point(&funding(0.0001, 8), Compounding::Continuous)
+            .unwrap()
+            .rate,
         0.109494525364972627190,
     );
 }
@@ -138,11 +152,17 @@ fn curve_is_sorted_by_tenor_and_carries_its_basis() {
     assert_eq!(basis.source, CarrySource::Basis);
     assert_eq!(basis.expiry, Some(1_000 + (91 * DAY) as i64));
     close(basis.rate, 0.04010989010989010989);
-    assert_eq!(basis, &basis_point(&quote(91, 101.0), Compounding::Simple).unwrap());
+    assert_eq!(
+        basis,
+        &basis_point(&quote(91, 101.0), Compounding::Simple).unwrap()
+    );
     // An expired future is an error, not a silently dropped point.
     let mut expired = input.clone();
     expired.futures[0].expiry = 1_000;
-    assert_eq!(carry_curve(&expired).unwrap_err().code(), ErrorCode::InvalidArgument);
+    assert_eq!(
+        carry_curve(&expired).unwrap_err().code(),
+        ErrorCode::InvalidArgument
+    );
 }
 
 #[test]
@@ -160,5 +180,8 @@ fn json_entry_point() {
     )
     .unwrap();
     assert_eq!(out, r#"{"rate":0.05}"#);
-    assert_eq!(carry_json("nope", "{}").unwrap_err().code(), ErrorCode::InvalidArgument);
+    assert_eq!(
+        carry_json("nope", "{}").unwrap_err().code(),
+        ErrorCode::InvalidArgument
+    );
 }

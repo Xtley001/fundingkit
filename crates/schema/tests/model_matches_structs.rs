@@ -272,9 +272,9 @@ fn golden_schema_fixtures_round_trip() {
                 "FuturesQuote" => serde_json::to_value(
                     serde_json::from_value::<FuturesQuote>(item.clone()).unwrap(),
                 ),
-                "RateQuote" => serde_json::to_value(
-                    serde_json::from_value::<RateQuote>(item.clone()).unwrap(),
-                ),
+                "RateQuote" => {
+                    serde_json::to_value(serde_json::from_value::<RateQuote>(item.clone()).unwrap())
+                }
                 "CarryPoint" => serde_json::to_value(
                     serde_json::from_value::<CarryPoint>(item.clone()).unwrap(),
                 ),
