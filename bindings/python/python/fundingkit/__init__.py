@@ -31,6 +31,7 @@ from ._native import (
     walk_book,
 )
 from .backtest import backtest
+from .data import from_ccxt
 
 __all__ = [
     "Carry",
@@ -47,6 +48,7 @@ __all__ = [
     "breakeven_hours",
     "data",
     "deannualize",
+    "from_ccxt",
     "margin",
     "net_carry",
     "normalize",

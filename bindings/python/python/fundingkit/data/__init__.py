@@ -13,6 +13,7 @@ from urllib.request import Request, urlopen
 
 from .._native import normalize
 from ..schema import FundingRate
+from .ccxt import from_ccxt as from_ccxt
 
 HOUR = 3_600_000
 COIN = "https://dapi.binance.com/dapi/v1/"
