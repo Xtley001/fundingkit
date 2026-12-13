@@ -63,6 +63,7 @@ pub struct HedgedPosition {
 }
 
 /// The parts of a position's P&L, quote currency. See the module docs.
+/// A part that is zero is always `+0.0`, never `−0.0`.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Attribution {
@@ -85,9 +86,14 @@ impl Attribution {
         price_hedge: f64,
         slippage: f64,
     ) -> Result<Self, Error> {
+        // `x + 0.0` turns −0 into +0 and leaves every other value unchanged, so a
+        // zero part has one representation in every runtime (JSON drops −0 in JS).
+        let (funding, fees, basis) = (funding + 0.0, fees + 0.0, basis + 0.0);
+        let (price_perp, price_hedge, slippage) =
+            (price_perp + 0.0, price_hedge + 0.0, slippage + 0.0);
         let total = checked(
             "total P&L",
-            funding + fees + basis + price_perp + price_hedge + slippage,
+            funding + fees + basis + price_perp + price_hedge + slippage + 0.0,
         )?;
         Ok(Self {
             funding,
@@ -246,7 +252,7 @@ pub struct Flow {
 /// beginning with `(start, initial)` unless the first flow is at `start`.
 /// Flows must be in non-decreasing time order, at or after `start`.
 pub fn equity_curve(initial: f64, start: i64, flows: &[Flow]) -> Result<Vec<EquityPoint>, Error> {
-    let mut equity = finite("initial equity", initial)?;
+    let mut equity = finite("initial equity", initial)? + 0.0; // no −0 (see `Attribution`)
     let mut curve = vec![EquityPoint {
         timestamp: start,
         equity,

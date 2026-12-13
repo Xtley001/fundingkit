@@ -31,6 +31,16 @@ module.exports = function dispatch(lib) {
     },
     spread: (a) => rateOut(lib.spread(rate(a.short), rate(a.long))),
   };
+  const flatten = (v, prefix = "", out = {}) => {
+    const key = (k) => (prefix ? `${prefix}.${k}` : String(k));
+    if (v === null) out[prefix] = null;
+    else if (Array.isArray(v)) v.forEach((x, i) => flatten(x, key(i), out));
+    else if (typeof v === "object") for (const [k, x] of Object.entries(v)) flatten(x, key(k), out);
+    else out[prefix] = repr(v);
+    return out;
+  };
+  for (const name of ["attribute", "attribute_ledger", "equity_curve", "metrics"])
+    calls[`pnl_${name}`] = (a) => flatten(JSON.parse(lib.pnlJson(name, JSON.stringify(a))));
   return function run(fn, args) {
     if (!calls[fn]) throw new Error(`unknown function ${fn}`);
     try {

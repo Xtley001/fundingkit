@@ -250,3 +250,10 @@ fn read_rates(rates: Vec<RateLike>) -> Result<Vec<fundingkit::Rate>> {
 pub fn backtest_json(input: String) -> Result<String> {
     fundingkit::backtest::backtest_json(&input).map_err(|e| err(&e))
 }
+
+/// P&L attribution, equity curves and metrics: `name` is `attribute`,
+/// `attribute_ledger`, `equity_curve` or `metrics`; JSON in, JSON out.
+#[napi]
+pub fn pnl_json(name: String, input: String) -> Result<String> {
+    fundingkit::pnl::pnl_json(&name, &input).map_err(|e| err(&e))
+}

@@ -56,6 +56,35 @@ fn rate_out(r: Rate) -> Value {
     json!({ "value": repr(r.value()), "intervalMs": r.interval().as_ms() })
 }
 
+/// Nested JSON → `{"a.b.0.c": "<repr>" | null}`, numbers as shortest round-trip repr.
+fn flatten(v: &Value) -> Value {
+    fn walk(prefix: &str, v: &Value, out: &mut serde_json::Map<String, Value>) {
+        let key = |k: &str| {
+            if prefix.is_empty() {
+                k.to_string()
+            } else {
+                format!("{prefix}.{k}")
+            }
+        };
+        match v {
+            Value::Object(m) => m.iter().for_each(|(k, x)| walk(&key(k), x, out)),
+            Value::Array(a) => a
+                .iter()
+                .enumerate()
+                .for_each(|(i, x)| walk(&key(&i.to_string()), x, out)),
+            Value::Null => {
+                out.insert(prefix.to_string(), Value::Null);
+            }
+            other => {
+                out.insert(prefix.to_string(), repr(other.as_f64().expect("number")));
+            }
+        }
+    }
+    let mut out = serde_json::Map::new();
+    walk("", v, &mut out);
+    Value::Object(out)
+}
+
 fn run_inner(f: &str, a: &Value) -> Result<Value, Error> {
     Ok(match f {
         "to_interval" => rate_out(to_interval(rate(&a["rate"])?, interval(&a["target"])?)?),
@@ -126,6 +155,10 @@ fn run_inner(f: &str, a: &Value) -> Result<Value, Error> {
             json!({ "gross": repr(c.gross), "fees": repr(c.fees), "net": repr(c.net), "apr": repr(c.apr) })
         }
         "spread" => rate_out(spread(rate(&a["short"])?, rate(&a["long"])?)?),
+        f if f.starts_with("pnl_") => {
+            let out = fundingkit::pnl::pnl_json(&f[4..], &a.to_string())?;
+            flatten(&serde_json::from_str(&out).expect("core emits JSON"))
+        }
         other => {
             return Err(Error::new(
                 ErrorCode::InvalidArgument,

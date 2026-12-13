@@ -114,12 +114,31 @@ def canonical(o: dict):
     ))
 
 
+PNL_PARTS = ("funding", "fees", "basis", "pricePerp", "priceHedge", "slippage")
+
+
+def parts_sum_errors(fn: str, cid: str, out: dict) -> list[str]:
+    """Attribution: the float total must be the ordered float sum of its parts, bit for bit."""
+    if fn not in ("pnl_attribute", "pnl_attribute_ledger") or "error" in out:
+        return []
+    prefixes = {k.rsplit(".", 1)[0] + "." for k in out if k.endswith(".total")} or {""}
+    errors = []
+    for p in sorted(prefixes):
+        total = 0.0
+        for k in PNL_PARTS:
+            total += float(out[p + k])
+        if struct.pack(">d", total) != struct.pack(">d", float(out[p + "total"])):
+            errors.append(f"PARTS {fn}/{cid}.{p}total: parts sum to {total!r}, total is {out[p + 'total']}")
+    return errors
+
+
 def check_generic(c: dict, outs: dict[str, dict], golden: bool) -> list[str]:
     errors: list[str] = []
     cid, fn = c["id"], c["fn"]
     if len({canonical(o) for o in outs.values()}) != 1:
         return [f"PARITY {fn}/{cid}: {outs}"]
     out = next(iter(outs.values()))
+    errors.extend(parts_sum_errors(fn, cid, out))
     try:
         want = evaluate(fn, c["args"])
     except OracleError as e:
@@ -263,6 +282,68 @@ def random_core_math(n: int, seed: int) -> list[dict]:
     return cases
 
 
+def random_l6(n: int, seed: int) -> list[dict]:
+    """Seeded random hedged positions, backtest-shaped ledgers, flows and equity curves."""
+    rng = random.Random(seed)
+
+    def px():
+        return rng.choice([rng.uniform(0.01, 10), rng.uniform(10, 1e5)])
+
+    def leg():
+        f0, f1 = px(), px() if rng.random() < 0.5 else 0
+        f1 = f1 or f0 * rng.uniform(0.7, 1.3)
+        out = {"quantity": rng.choice([rng.uniform(-1e3, 1e3), rng.uniform(-5, 5), 0.0]),
+               "entryPrice": f0, "exitPrice": f1}
+        if rng.random() < 0.7:
+            out["entryReference"] = f0 * rng.uniform(0.99, 1.01)
+            out["exitReference"] = f1 * rng.uniform(0.99, 1.01)
+        return out
+
+    def position():
+        perp, hedge = leg(), leg()
+        if rng.random() < 0.6:  # a real hedge: opposite sides, similar size
+            hedge["quantity"] = -perp["quantity"] * rng.choice([1.0, rng.uniform(0.5, 1.5)])
+        if rng.random() < 0.03:
+            rng.choice([perp, hedge])["entryPrice"] = rng.choice([0.0, -1.0, "NaN", "Infinity"])
+        return {"perp": perp, "hedge": hedge, "funding": rng.uniform(-1e4, 1e4), "fees": rng.uniform(-10, 1e3)}
+
+    def ledger():
+        positions = []
+        for _ in range(rng.randint(0, 12)):
+            q = rng.uniform(1e-3, 50)
+            m0, s0 = px(), 0.0
+            s0 = m0 * rng.uniform(0.98, 1.02)
+            m1, s1 = m0 * rng.uniform(0.7, 1.3), 0.0
+            s1 = m1 * rng.uniform(0.98, 1.02)
+            funding, fees = rng.uniform(-1e3, 1e3), -rng.uniform(0, 1e3)
+            basis = q * ((s1 - s0) - (m1 - m0))
+            positions.append({"openedAt": 0, "closedAt": 1, "quantity": q, "entryMark": m0, "entrySpot": s0,
+                              "exitMark": m1, "exitSpot": s1, "funding": funding, "fees": fees, "basis": basis,
+                              "net": funding + fees + basis, "reason": rng.choice(["threshold", "hold", "end"])})
+        return {"positions": positions, "equityCurve": []}
+
+    def flows():
+        t, out = rng.randint(0, 10**12), []
+        start = t
+        for _ in range(rng.randint(0, 30)):
+            t += rng.choice([0, rng.randint(1, 10**8)])
+            out.append({"timestamp": t, "amount": rng.uniform(-1e4, 1e4)})
+        return {"initial": rng.uniform(1e3, 1e7), "start": start, "flows": out}
+
+    def curve():
+        t, e, pts = rng.randint(0, 10**12), rng.uniform(1e3, 1e6), []
+        step = rng.choice([3_600_000, 28_800_000, 86_400_000])
+        for _ in range(rng.randint(1, 60)):
+            pts.append({"timestamp": t, "equity": e})
+            t += step
+            e *= 1 + rng.gauss(0.0005, 0.01)
+        return {"curve": pts, "periodsPerYear": rng.choice([8760, 1095, 365])}
+
+    gens = {"pnl_attribute": position, "pnl_attribute_ledger": ledger,
+            "pnl_equity_curve": flows, "pnl_metrics": curve}
+    return [{"id": f"rand-{fn}-{i}", "fn": fn, "args": gen()} for fn, gen in gens.items() for i in range(n)]
+
+
 def golden_cases() -> list[dict]:
     cases = []
     for path in sorted(GOLDEN_DIR.glob("*.json")):
@@ -287,6 +368,7 @@ def main() -> int:
         ("golden", golden_cases(), True),
         ("random", random_cases(args.random, args.seed), False),
         ("random-core-math", random_core_math(max(args.random // 5, 1), args.seed + 1), False),
+        ("random-l6", random_l6(max(args.random // 5, 1), args.seed + 2), False),
     ]
     failed = False
     with tempfile.TemporaryDirectory() as tmp:

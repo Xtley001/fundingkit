@@ -1,0 +1,35 @@
+{
+ "function": "pnl_attribute",
+ "description": "P&L attribution of a hedged position into funding, fees, basis, per-leg price and slippage.",
+ "derivation": "Long 2 spot filled 100.5 -> 109.5 (refs 100 -> 110), short 1.5 perp filled 100.75 -> 110.25 (refs 101 -> 110), funding +3, fees 1.25. Matched 1.5: basis = 1.5 x ((110-100) - (110-101)) = 1.5. Unmatched spot 0.5 x 10 = 5; perp fully matched, 0. Slippage = 2 x ((109.5-110) - (100.5-100)) + (-1.5) x ((110.25-110) - (100.75-101)) = -2 - 0.75 = -2.75. Total = 3 - 1.25 + 1.5 + 0 + 5 - 2.75 = 5.5 = cash 2 x 9 - 1.5 x 9.5 + 3 - 1.25.",
+ "tolerance": { "relative": 1e-12 },
+ "cases": [
+  {
+   "id": "spot-hedge-unequal-sizes",
+   "args": {
+    "perp": { "quantity": -1.5, "entryPrice": 100.75, "exitPrice": 110.25, "entryReference": 101, "exitReference": 110 },
+    "hedge": { "quantity": 2, "entryPrice": 100.5, "exitPrice": 109.5, "entryReference": 100, "exitReference": 110 },
+    "funding": 3, "fees": 1.25
+   },
+   "expect": { "funding": "3", "fees": "-1.25", "basis": "1.5", "pricePerp": "0", "priceHedge": "5", "slippage": "-2.75", "total": "5.5" }
+  },
+  {
+   "id": "same-direction-no-basis",
+   "args": {
+    "perp": { "quantity": 1, "entryPrice": 10, "exitPrice": 12 },
+    "hedge": { "quantity": 1, "entryPrice": 10, "exitPrice": 11 },
+    "funding": 0, "fees": 0
+   },
+   "expect": { "funding": "0", "fees": "0", "basis": "0", "pricePerp": "2", "priceHedge": "1", "slippage": "0", "total": "3" }
+  },
+  {
+   "id": "non-positive-price",
+   "args": {
+    "perp": { "quantity": 1, "entryPrice": 0, "exitPrice": 12 },
+    "hedge": { "quantity": 1, "entryPrice": 10, "exitPrice": 11 },
+    "funding": 0, "fees": 0
+   },
+   "expect": { "error": "invalid_argument" }
+  }
+ ]
+}
