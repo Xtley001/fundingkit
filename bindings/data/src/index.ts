@@ -1,5 +1,5 @@
 import { normalize } from 'fundingkit'
-import type { FundingRate } from 'fundingkit/schema'
+import type { FundingRate, FuturesQuote } from 'fundingkit/schema'
 import WebSocket, { createWebSocketStream } from 'ws'
 import { setTimeout as delay } from 'node:timers/promises'
 
@@ -239,7 +239,50 @@ export function adapter(v: Venue, options: Options = {}) {
       await delay(Math.min(30000,1000*2**Math.min(5,attempt++)))
     }
   }
-  return {currentRates,history,stream}
+  /** Dated (expiring) futures with their spot index, for the carry curve. Binance: USD-M and
+   * COIN-M quarterlies (current and next quarter). OKX: every live FUTURES contract except the
+   * five-year "_XPERP" families (whether they pay funding is unverified). `base` (e.g. 'BTC')
+   * keeps one underlying. Sorted by expiry, then symbol; other venues throw. */
+  async function futures(base?: string): Promise<FuturesQuote[]> {
+    const quotes: FuturesQuote[] = []
+    const add = (symbol: string, b: string, quote: string, expiry: unknown, price: unknown, index: unknown,
+                 stamp: unknown, inverse: boolean) => {
+      if (base === undefined || b === base)
+        quotes.push({venue: v, symbol, base: b, quote, expiry: number(expiry), price: number(price),
+          indexPrice: number(index), timestamp: number(stamp), inverse})
+    }
+    if (v === 'binance') {
+      for (const prefix of [LINEAR, COIN]) {
+        const contracts = new Map<string, Wire>()
+        for (const m of (await get(prefix + 'exchangeInfo')).symbols)
+          if (['CURRENT_QUARTER','NEXT_QUARTER'].includes(m.contractType) && (m.contractStatus ?? m.status) === 'TRADING')
+            contracts.set(m.symbol, m)
+        for (const x of await get(prefix + 'premiumIndex')) {
+          const m = contracts.get(x.symbol)
+          if (m) add(x.symbol, m.baseAsset, m.quoteAsset, m.deliveryDate, x.markPrice, x.indexPrice, x.time, prefix === COIN)
+        }
+      }
+    } else if (v === 'okx') {
+      // `uly` is the spot index the contract delivers against (BTC-USD for inverse and _UM linear).
+      const live = (await get('/api/v5/public/instruments', undefined, {instType: 'FUTURES'})).data
+        .filter((m: Wire) => m.state === 'live' && !m.instFamily.endsWith('_XPERP'))
+      const marks = new Map<string, Wire>((await get('/api/v5/public/mark-price', undefined, {instType: 'FUTURES'})).data
+        .map((x: Wire) => [x.instId, x]))
+      const index = new Map<string, string>()
+      const currencies = [...new Set<string>(live.map((m: Wire) => m.uly.slice(m.uly.lastIndexOf('-') + 1)))].sort()
+      for (const quoteCcy of currencies)
+        for (const x of (await get('/api/v5/market/index-tickers', undefined, {quoteCcy})).data) index.set(x.instId, x.idxPx)
+      for (const m of live) {
+        const mark = marks.get(m.instId)
+        if (!mark || !index.has(m.uly)) continue
+        const i = m.uly.lastIndexOf('-')
+        add(m.instId, m.uly.slice(0, i), m.uly.slice(i + 1), m.expTime, mark.markPx, index.get(m.uly), mark.ts,
+          m.ctType === 'inverse')
+      }
+    } else throw Error(v + ' lists no dated futures')
+    return quotes.sort((a, b) => a.expiry - b.expiry || (a.symbol < b.symbol ? -1 : a.symbol > b.symbol ? 1 : 0))
+  }
+  return {currentRates,history,stream,futures}
 }
 
 function subscription(v:Venue,s:string): [string[],Wire?] {
