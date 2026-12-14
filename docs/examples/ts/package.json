@@ -1,0 +1,10 @@
+{
+  "name": "fundingkit-docs-examples",
+  "private": true,
+  "type": "module",
+  "description": "Runnable documentation examples, run against the locally built packages.",
+  "dependencies": {
+    "fundingkit": "file:../../../bindings/node",
+    "fundingkit-data": "file:../../../bindings/data"
+  }
+}
