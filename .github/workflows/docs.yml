@@ -33,6 +33,8 @@ jobs:
       # show code only by including those files.
       - run: uv run --no-project python docs/scripts/run_examples.py
       - run: uv pip install -r docs/requirements.txt
+      # llms.txt and llms-full.txt at the root and in every package match the pages.
+      - run: uv run --no-project python docs/scripts/gen_llms.py --check
       # --strict fails on a broken internal link or anchor in the Markdown.
       - run: uv run --no-project mkdocs build -f docs/mkdocs.yml --strict
         env:

@@ -82,6 +82,10 @@ def main(site: Path) -> int:
             continue
         target.write_text(expand(md.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
 
+    for name in ("llms.txt", "llms-full.txt"):  # llmstxt.org: served from the site root
+        if (ROOT / name).exists():
+            (site / name).write_bytes((ROOT / name).read_bytes())
+
     parsed: dict[Path, Page] = {}
     for html in sorted(site.rglob("*.html")):
         p = Page()
