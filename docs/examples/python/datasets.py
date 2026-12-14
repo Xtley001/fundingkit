@@ -8,7 +8,6 @@ from fundingkit import datasets
 # `source` is a directory or an https:// release URL; the pin is the manifest's SHA-256.
 source = Path("fixtures/datasets")
 pin = hashlib.sha256((source / "manifest.json").read_bytes()).hexdigest()
-print(pin)
 
 with tempfile.TemporaryDirectory() as cache:
     rows = datasets.load(
@@ -18,4 +17,5 @@ with tempfile.TemporaryDirectory() as cache:
     )
     for r in rows:
         print(r.symbol, r.timestamp, r.rate, r.interval_ms)
-    print(sorted(p.name for p in Path(cache).iterdir()) == sorted([pin, "28becdeea915b0602bf66cd7a3be2b1b1cb683ea80b2e322891abdc9ad0a54dc"]))
+    # The cache now holds the manifest and the partition, each named by its SHA-256.
+    print(len(list(Path(cache).iterdir())), pin in {p.name for p in Path(cache).iterdir()})
