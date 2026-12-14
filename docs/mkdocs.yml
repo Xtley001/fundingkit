@@ -91,6 +91,7 @@ nav:
       - Predicting the next rate: questions/predict-next-rate.md
       - Liquidation of a hedged short: questions/liquidation-hedged-short.md
   - Comparison: comparison.md
+  - Open Funding Schema: spec.md
   - Planned:
       - Execution: exec.md
       - MCP server: mcp.md
