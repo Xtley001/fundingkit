@@ -1,0 +1,5 @@
+28800000 0.0000125 0.1095
+0.0023 23
+1250 0.0864197530864198
+0.0001025 [ 'NEUTRAL', 'rising' ]
+invalid_interval: interval must be > 0 ms

@@ -1,0 +1,96 @@
+# Build from the repository root:
+#   pip install -r docs/requirements.txt
+#   mkdocs build -f docs/mkdocs.yml --strict && python docs/scripts/postbuild.py build/docs-site
+site_name: fundingkit
+site_description: Unit-safe funding-rate and carry math for perpetual futures, in Rust, Python and TypeScript.
+site_url: https://xtley001.github.io/fundingkit/
+repo_url: https://github.com/Xtley001/fundingkit
+repo_name: Xtley001/fundingkit
+edit_uri: edit/main/docs/pages/
+docs_dir: pages
+site_dir: ../build/docs-site
+use_directory_urls: false
+strict: true
+
+theme:
+  name: material
+  custom_dir: overrides
+  features:
+    - content.code.copy
+    - navigation.sections
+    - search.suggest
+  palette:
+    - scheme: default
+      toggle: {icon: material/brightness-7, name: Dark mode}
+    - scheme: slate
+      toggle: {icon: material/brightness-4, name: Light mode}
+
+plugins:
+  - search
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+
+nav:
+  - Home: index.md
+  - Quickstart:
+      - Python: quickstart/python.md
+      - TypeScript: quickstart/typescript.md
+      - Rust: quickstart/rust.md
+  - Core:
+      - Rates and intervals: core.md
+      - Fees: fees.md
+      - Carry and break-even: carry.md
+      - Margin: margin.md
+      - Statistics: stats.md
+      - Backtest: backtest.md
+      - P&L attribution: pnl.md
+  - Data:
+      - Venue adapters: data/adapters.md
+      - ccxt bridge: data/ccxt.md
+      - Datasets: data/datasets.md
+  - Venues:
+      - venues/index.md
+      - Hyperliquid: venues/hyperliquid.md
+      - Binance: venues/binance.md
+      - Bybit: venues/bybit.md
+      - OKX: venues/okx.md
+      - dYdX: venues/dydx.md
+  - Questions:
+      - questions/index.md
+      - Hyperliquid funding: questions/funding-hyperliquid.md
+      - Binance funding: questions/funding-binance.md
+      - Bybit funding: questions/funding-bybit.md
+      - OKX funding: questions/funding-okx.md
+      - dYdX funding: questions/funding-dydx.md
+      - APR and APY: questions/apr-apy.md
+      - 8h vs 1h rates: questions/8h-vs-1h.md
+      - Carry vs cross-exchange: questions/carry-vs-cross-exchange.md
+      - Break-even after fees: questions/breakeven.md
+      - Predicting the next rate: questions/predict-next-rate.md
+      - Liquidation of a hedged short: questions/liquidation-hedged-short.md
+  - Comparison: comparison.md
+  - Planned:
+      - Execution: exec.md
+      - MCP server: mcp.md
