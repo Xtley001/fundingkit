@@ -173,6 +173,16 @@ fn equity_curve_accumulates_flows() {
 }
 
 #[test]
+fn sharpe_accepts_ties_but_rejects_a_backward_step() {
+    // Returns 1, 0, 0, 0 have mean 1/4 and sample standard deviation 1/2.
+    let mut c = curve(&[(0, 1.0), (1, 2.0), (1, 2.0), (3, 2.0), (4, 2.0)]);
+    let ratio = sharpe(&c, 1.0).unwrap().unwrap();
+    assert!((ratio - 0.5).abs() < 1e-14);
+    c[4].timestamp = 2;
+    assert!(sharpe(&c, 1.0).is_err());
+}
+
+#[test]
 fn metric_conventions() {
     // CAGR, ACT/365: doubling over exactly 730 days is √2 − 1.
     let c = curve(&[(0, 100.0), (730 * DAY, 200.0)]);
