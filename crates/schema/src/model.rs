@@ -199,6 +199,58 @@ pub const MODEL: &[TypeDef] = &[
             req("opened_at", Int, "UTC ms the position was opened."),
         ],
     },
+    TypeDef::Enum {
+        name: "CarrySource",
+        doc: "What a carry-curve point is priced from.",
+        variants: &["funding", "basis", "lending", "borrow", "staking"],
+    },
+    TypeDef::Enum {
+        name: "Compounding",
+        doc: "How an annual rate compounds (ACT/365): simple 1 + r·t, compound (1 + r)^t, continuous e^(r·t).",
+        variants: &["simple", "compound", "continuous"],
+    },
+    TypeDef::Struct {
+        name: "FuturesQuote",
+        doc: "A dated (expiring) futures price with its spot index, from a venue.",
+        fields: &[
+            req("venue", Str, "Venue id, e.g. \"binance\", \"okx\"."),
+            req("symbol", Str, "Venue-native instrument id, e.g. \"BTCUSDT_261225\"."),
+            req("base", Str, "Normalized base asset."),
+            req("quote", Str, "Normalized quote asset."),
+            req("expiry", Int, "UTC ms of delivery/expiry."),
+            req("price", Float, "Futures mark price in quote currency."),
+            req("index_price", Float, "Spot index price the future delivers against."),
+            req("timestamp", Int, "UTC ms the prices were observed."),
+            req("inverse", Bool, "True for coin-margined (inverse) contracts."),
+        ],
+    },
+    TypeDef::Struct {
+        name: "RateQuote",
+        doc: "A quoted annual rate: lending, borrowing or staking yield.",
+        fields: &[
+            req("source", Named("CarrySource"), "lending, borrow or staking."),
+            req("venue", Str, "Where the rate is quoted."),
+            req("asset", Str, "Asset the rate applies to, e.g. \"USDC\", \"ETH\"."),
+            req("rate", Float, "Annual decimal rate (0.05 = 5%)."),
+            req("compounding", Named("Compounding"), "How `rate` is quoted."),
+            req("tenor_ms", Int, "Term of the rate in ms (variable-rate: the reset period)."),
+            req("timestamp", Int, "UTC ms the rate was observed."),
+        ],
+    },
+    TypeDef::Struct {
+        name: "CarryPoint",
+        doc: "One point of a carry curve: an annual rate for a tenor.",
+        fields: &[
+            req("source", Named("CarrySource"), "What the rate is priced from."),
+            req("venue", Str, "Venue id."),
+            req("symbol", Str, "Instrument or asset."),
+            req("tenor_ms", Int, "Time the rate is locked for, ms (funding: its interval; futures: time to expiry)."),
+            req("rate", Float, "Annual decimal rate, ACT/365."),
+            req("compounding", Named("Compounding"), "Compounding basis of `rate`."),
+            req("timestamp", Int, "UTC ms of the observation."),
+            opt("expiry", Int, "UTC ms of expiry, for dated futures."),
+        ],
+    },
 ];
 
 /// snake_case → camelCase, as serde's `rename_all = "camelCase"` does it.

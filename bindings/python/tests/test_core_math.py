@@ -40,7 +40,7 @@ def test_golden(fn: str, case: dict[str, Any]) -> None:
         return
     assert set(got) == set(expect)
     for field, want in expect.items():
-        if want is None or isinstance(want, int):
+        if want is None or isinstance(want, int) or str(want).startswith("str:"):
             assert got[field] == want
         else:
             assert math.isclose(float(got[field]), float(want), rel_tol=1e-12), (field, got, want)

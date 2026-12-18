@@ -64,11 +64,8 @@ pub fn to_interval(rate: Rate, target: Interval) -> Result<Rate, Error> {
         } else {
             // `value * t` can overflow even when the result would not.
             let scaled = rate.value * (t as f64 / s as f64);
-            if scaled.abs().to_bits() >= f64::MAX.to_bits() - 2 {
-                at_overflow_boundary(rate.value, s, t, scaled)
-            } else {
-                scaled
-            }
+            // On this rare path, always settle overflow with the exact ratio.
+            at_overflow_boundary(rate.value, s, t, scaled)
         }
     };
     if !value.is_finite() {
@@ -92,7 +89,9 @@ pub fn to_interval(rate: Rate, target: Interval) -> Result<Rate, Error> {
 fn at_overflow_boundary(value: f64, s: u64, t: u64, estimate: f64) -> f64 {
     let bits = value.abs().to_bits();
     let exponent = (bits >> 52) as u32;
-    let significand = (1 << 52) | (bits & ((1 << 52) - 1));
+    // A normal number has an implicit leading one above its 52 fraction bits.
+    let fraction = bits & ((1 << 52) - 1);
+    let significand = (1 << 52) + fraction;
     let product = u128::from(significand) * u128::from(t);
     // value = significand * 2^(exponent - 1075).
     let aligned = if exponent > 2045 {
@@ -155,6 +154,14 @@ mod tests {
     fn overflow_boundary_agrees_with_exact_rational_scaling() {
         // Exact integer ratios bracket the midpoint between MAX and infinity.
         for sign in [-1.0, 1.0] {
+            // A normal value in the highest exponent bin needs the left shift.
+            let high = Rate::new(sign * 1.4e308, Interval::from_ms(3).unwrap()).unwrap();
+            assert_eq!(
+                to_interval(high, Interval::from_ms(4).unwrap())
+                    .unwrap_err()
+                    .code(),
+                ErrorCode::Overflow
+            );
             let scale = |v, s, t| {
                 let rate = Rate::new(sign * v, Interval::from_ms(s).unwrap()).unwrap();
                 to_interval(rate, Interval::from_ms(t).unwrap())

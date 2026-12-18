@@ -51,6 +51,8 @@ def call(fn: str, a: dict[str, Any]) -> dict[str, Any]:
         return {"gross": repr(c.gross), "fees": repr(c.fees), "net": repr(c.net), "apr": repr(c.apr)}
     if fn == "spread":
         return _rate_out(fk.spread(rate(a["short"]), rate(a["long"])))
+    if fn.startswith("carry_"):
+        return flatten(json.loads(fk.carry.carry_json(fn[6:], json.dumps(a))))
     if fn.startswith("pnl_"):
         return flatten(json.loads(fk.pnl.pnl_json(fn[4:], json.dumps(a))))
     raise ValueError(f"unknown function {fn}")
@@ -63,6 +65,8 @@ def flatten(v: Any, prefix: str = "") -> dict[str, Any]:
         return {k2: x2 for k, x in v.items() for k2, x2 in flatten(x, key(k)).items()}
     if isinstance(v, list):
         return {k2: x2 for i, x in enumerate(v) for k2, x2 in flatten(x, key(i)).items()}
+    if isinstance(v, str):
+        return {prefix: "str:" + v}
     return {prefix: None if v is None else repr(float(v))}
 
 

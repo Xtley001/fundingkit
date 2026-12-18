@@ -22,7 +22,12 @@ async def main(venue):
         await stream.aclose()
     for rows in (current, history, [frame]):
         assert rows and all(x.venue == venue and x.symbol == symbol and x.interval_ms > 0 for x in rows)
-    print(venue, len(current), len(history), frame.timestamp)
+    futures = []
+    if venue in ("binance", "okx"):
+        futures = adapter.futures("BTC")
+        assert futures and all(q.expiry > q.timestamp and q.price > 0 and q.index_price > 0 for q in futures)
+        assert {q.inverse for q in futures} == {True, False}, "both coin- and USD-margined dated futures"
+    print(venue, len(current), len(history), frame.timestamp, len(futures))
 
 
 if __name__ == "__main__":

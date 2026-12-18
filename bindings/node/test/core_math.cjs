@@ -18,7 +18,7 @@ module.exports = function coreMath(lib) {
         if (c.expect.error) return assert.deepEqual(got, { error: c.expect.error });
         assert.deepEqual(Object.keys(got).sort(), Object.keys(c.expect).sort());
         for (const [field, want] of Object.entries(c.expect)) {
-          if (want === null || typeof want === "number") assert.equal(got[field], want, field);
+          if (want === null || typeof want === "number" || String(want).startsWith("str:")) assert.equal(got[field], want, field);
           else {
             const g = Number(got[field]), w = Number(want);
             assert.ok(g === w || Math.abs(g - w) <= Math.abs(w) * doc.tolerance.relative, `${field}: ${g} vs ${w}`);

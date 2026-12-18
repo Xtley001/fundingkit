@@ -8,11 +8,12 @@ import time
 from collections.abc import AsyncGenerator, Callable
 from datetime import datetime, timezone
 from typing import Any, Protocol, cast
+from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 from .._native import normalize
-from ..schema import FundingRate
+from ..schema import FundingRate, FuturesQuote
 from .ccxt import from_ccxt as from_ccxt
 
 HOUR = 3_600_000
@@ -43,7 +44,8 @@ def _transport(venue: str) -> Requester:
                 url += "?" + urlencode(params)
             payload = json.dumps(body).encode() if body is not None else None
             try:
-                with urlopen(Request(url, payload, {"Content-Type": "application/json"}), timeout=20) as response:
+                headers = {"Content-Type": "application/json", "User-Agent": "fundingkit/0.1"}
+                with urlopen(Request(url, payload, headers), timeout=20) as response:
                     data = json.load(response)
                 if isinstance(data, dict):
                     envelope = cast(dict[str, Any], data)
@@ -52,7 +54,9 @@ def _transport(venue: str) -> Requester:
                 if str(envelope.get("retCode", envelope.get("code", 0))) != "0":
                     raise ValueError(f"{venue} {path}: {data}")
                 return envelope
-            except OSError:
+            except OSError as exc:
+                if isinstance(exc, HTTPError) and exc.code in (403, 451):
+                    raise
                 if attempt == 3:
                     raise
                 preferred = (preferred + 1) % len(hosts)
@@ -266,6 +270,63 @@ class Adapter:
         return records
 
     currentRates = current_rates
+
+    def futures(self, base: str | None = None) -> list[FuturesQuote]:
+        """Dated (expiring) futures with their spot index, for the carry curve.
+
+        Binance: USD-M and COIN-M quarterlies (current and next quarter). OKX: every
+        live FUTURES contract. ``base`` (e.g. ``"BTC"``) keeps one underlying. Sorted
+        by expiry, then symbol. Other venues have no dated futures and raise ``ValueError``.
+        """
+        v, get = self.venue, self.request
+        quotes: list[FuturesQuote] = []
+
+        def add(symbol: str, base_asset: str, quote_asset: str, expiry: Any, price: Any, index: Any,
+                stamp: Any, inverse: bool) -> None:
+            if base is None or base_asset == base:
+                quotes.append(FuturesQuote.from_dict({
+                    "venue": v, "symbol": symbol, "base": base_asset, "quote": quote_asset, "expiry": int(expiry),
+                    "price": float(price), "indexPrice": float(index), "timestamp": int(stamp), "inverse": inverse,
+                }))
+
+        if v == "binance":
+            for prefix in (LINEAR, COIN):
+                contracts = {
+                    m["symbol"]: m
+                    for m in get(prefix + "exchangeInfo")["symbols"]
+                    if m["contractType"] in ("CURRENT_QUARTER", "NEXT_QUARTER")
+                    and m.get("contractStatus", m.get("status")) == "TRADING"
+                }
+                for x in get(prefix + "premiumIndex"):
+                    m = contracts.get(x["symbol"])
+                    if m is not None:
+                        add(x["symbol"], m["baseAsset"], m["quoteAsset"], m["deliveryDate"], x["markPrice"],
+                            x["indexPrice"], x["time"], prefix == COIN)
+        elif v == "okx":
+            # `uly` names the spot index the contract delivers against (BTC-USD for both the
+            # inverse BTC-USD and the linear BTC-USD_UM families). "_XPERP" families are
+            # five-year "expiring perpetuals"; whether they pay funding is unverified, so their
+            # basis is not treated as a carry rate.
+            live = [
+                m
+                for m in get("/api/v5/public/instruments", instType="FUTURES")["data"]
+                if m["state"] == "live" and not m["instFamily"].endswith("_XPERP")
+            ]
+            marks = {x["instId"]: x for x in get("/api/v5/public/mark-price", instType="FUTURES")["data"]}
+            index: dict[str, str] = {}
+            for quote_ccy in sorted({m["uly"].rsplit("-", 1)[1] for m in live}):
+                for x in get("/api/v5/market/index-tickers", quoteCcy=quote_ccy)["data"]:
+                    index[x["instId"]] = x["idxPx"]
+            for m in live:
+                mark = m["instId"] in marks and marks[m["instId"]]
+                if not mark or m["uly"] not in index:
+                    continue
+                base_asset, quote_asset = m["uly"].rsplit("-", 1)
+                add(m["instId"], base_asset, quote_asset, m["expTime"], mark["markPx"], index[m["uly"]], mark["ts"],
+                    m["ctType"] == "inverse")
+        else:
+            raise ValueError(f"{v} lists no dated futures")
+        return sorted(quotes, key=lambda q: (q.expiry, q.symbol))
 
     def _current(self, s: str, x: dict[str, Any], interval: int = HOUR) -> FundingRate:
         v = self.venue

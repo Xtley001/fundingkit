@@ -75,6 +75,9 @@ fn flatten(v: &Value) -> Value {
             Value::Null => {
                 out.insert(prefix.to_string(), Value::Null);
             }
+            Value::String(s) => {
+                out.insert(prefix.to_string(), Value::String(format!("str:{s}")));
+            }
             other => {
                 out.insert(prefix.to_string(), repr(other.as_f64().expect("number")));
             }
@@ -155,6 +158,10 @@ fn run_inner(f: &str, a: &Value) -> Result<Value, Error> {
             json!({ "gross": repr(c.gross), "fees": repr(c.fees), "net": repr(c.net), "apr": repr(c.apr) })
         }
         "spread" => rate_out(spread(rate(&a["short"])?, rate(&a["long"])?)?),
+        f if f.starts_with("carry_") => {
+            let out = fundingkit::carry::carry_json(&f[6..], &a.to_string())?;
+            flatten(&serde_json::from_str(&out).expect("core emits JSON"))
+        }
         f if f.starts_with("pnl_") => {
             let out = fundingkit::pnl::pnl_json(&f[4..], &a.to_string())?;
             flatten(&serde_json::from_str(&out).expect("core emits JSON"))

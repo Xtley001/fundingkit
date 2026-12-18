@@ -51,6 +51,7 @@ fn golden_fixtures() {
                 let ok = match want {
                     Value::Null => g.is_null(),
                     Value::Number(n) => g.as_u64() == n.as_u64() && g.as_u64().is_some(),
+                    Value::String(w) if w.starts_with("str:") => g.as_str() == Some(w.as_str()),
                     Value::String(w) => g
                         .as_str()
                         .is_some_and(|g| close(g.parse().unwrap(), w.parse().unwrap(), rel)),
