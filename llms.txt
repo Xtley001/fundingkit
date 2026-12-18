@@ -16,6 +16,7 @@ Conventions that hold in every runtime:
 ## Docs
 
 - [fundingkit](https://xtley001.github.io/fundingkit/index.md): Unit-safe funding-rate and carry math for perpetual futures. One Rust core with Python, Node and WebAssembly bindings, plus venue data adapters.
+- [Open Funding Schema](https://xtley001.github.io/fundingkit/spec.md): Open Funding Schema v0, the JSON record format for funding rates, payments, fees and carry positions, with its JSON Schema and recorded examples.
 
 ## Quickstart
 
