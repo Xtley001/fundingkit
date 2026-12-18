@@ -10,7 +10,7 @@ jobs:
       matrix:
         include:
           - packages: backtrader==1.9.78.123 vectorbt==1.2.2
-            tests: rules or backtrader or vectorbt
+            tests: rules or backtrader or vectorbt or hummingbot
           - packages: freqtrade==2026.11
             tests: freqtrade
           - packages: nautilus_trader==1.231.0

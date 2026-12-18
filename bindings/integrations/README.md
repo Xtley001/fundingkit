@@ -13,7 +13,7 @@ With the repository's Python binding installed in an active Python 3.12 environm
 
 ```sh
 python -m pip install pytest backtrader==1.9.78.123 vectorbt==1.2.2
-python -m pytest bindings/integrations -k 'rules or backtrader or vectorbt'
+python -m pytest bindings/integrations -k 'rules or backtrader or vectorbt or hummingbot'
 
 python -m pip install pytest nautilus_trader==1.231.0
 python -m pytest bindings/integrations -k nautilus
@@ -22,16 +22,14 @@ python -m pip install pytest freqtrade==2026.11
 python -m pytest bindings/integrations -k freqtrade
 ```
 
-## Hummingbot example (documentation only)
+## Hummingbot connector
 
-A Hummingbot script with a ready perpetual connector can normalize its funding quote using the same hourly units as the recorded strategy. Supply the settlement interval for that instrument.
+Import the helper from the example directory in a script with a ready perpetual connector. Supply the settlement interval for the instrument in milliseconds.
 
 ```python
-import fundingkit as fk
+from hummingbot_carry import hourly_funding
 
-def hourly_funding(connector, trading_pair, interval_ms):
-    info = connector.get_funding_info(trading_pair)
-    return fk.to_interval(fk.Rate(float(info.rate), interval_ms), "1h").value
+rate_per_hour = hourly_funding(connector, "BTC-USDT", interval_ms)
 ```
 
-Run this inside a configured Hummingbot client. The CI examples use standalone Python environments and recorded market data. There is no Hummingbot client or connector replay in this suite. [Hummingbot sample scripts](https://hummingbot.org/strategies/scripts/examples/)
+The offline test passes the recorded Binance quotes and a negative rate through a mock connector. It checks the trading pair, interval conversion and sign against decimal arithmetic. A running Hummingbot client is still needed to validate a real connector.

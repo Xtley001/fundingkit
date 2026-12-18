@@ -63,3 +63,23 @@ def test_freqtrade(ref: dict[str, Any]) -> None:
         assert (start, end) == (p["openedAt"], p["closedAt"])
         assert math.isclose(funding, p["funding"], rel_tol=1e-12)
     assert math.isclose(sum(p[2] for p in payments), ref["attribution"]["total"]["funding"], rel_tol=1e-12)
+
+
+def test_hummingbot_connector_quote() -> None:
+    import json
+    from decimal import Decimal
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from hummingbot_carry import hourly_funding
+
+    rows = json.loads(common.REPLAY.read_text(encoding="utf8"), parse_float=Decimal)["rows"]
+    connector = Mock(spec=["get_funding_info"])
+    for row in rows:
+        connector.get_funding_info.return_value = SimpleNamespace(rate=row["rate"])
+        actual = hourly_funding(connector, "BTC-USDT", row["intervalMs"])
+        expected = row["rate"] * Decimal(3_600_000) / Decimal(row["intervalMs"])
+        assert math.isclose(actual, float(expected), rel_tol=1e-12)
+    connector.get_funding_info.assert_called_with("BTC-USDT")
+    connector.get_funding_info.return_value = SimpleNamespace(rate=Decimal("-0.0008"))
+    assert hourly_funding(connector, "BTC-USDT", 28_800_000) == -0.0001
