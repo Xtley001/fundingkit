@@ -50,3 +50,25 @@ fn recorded_statistics() {
     assert!((stats::sharpe(&history).unwrap().unwrap() - num(&c["sharpe"])).abs() <= 1e-12);
     assert!((stats::drawdown(&equity).unwrap().value() - num(&c["drawdown"])).abs() <= 1e-15);
 }
+
+#[test]
+fn regime_and_trend_exclude_the_band_edges() {
+    for (avg, label) in [(0.0001, "COLD"), (0.0005, "NEUTRAL"), (0.0006, "HOT")] {
+        assert_eq!(regime(hourly(avg), hourly(avg)), (label, "stable"));
+    }
+    for (delta, trend) in [
+        (-0.000006, "falling"),
+        (-0.000005, "stable"),
+        (0.000005, "stable"),
+        (0.000006, "rising"),
+    ] {
+        assert_eq!(regime(hourly(delta), hourly(0.0)).1, trend);
+    }
+}
+
+#[test]
+fn two_returns_are_enough_for_sample_sharpe() {
+    let result = fundingkit::stats::sharpe(&[hourly(0.0), hourly(1.0)]).unwrap();
+    assert!((result.unwrap() - 4380.0_f64.sqrt()).abs() < 1e-12);
+    assert_eq!(fundingkit::stats::sharpe(&[hourly(1.0)]).unwrap(), None);
+}

@@ -8,6 +8,7 @@ import time
 from collections.abc import AsyncGenerator, Callable
 from datetime import datetime, timezone
 from typing import Any, Protocol, cast
+from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
@@ -43,7 +44,8 @@ def _transport(venue: str) -> Requester:
                 url += "?" + urlencode(params)
             payload = json.dumps(body).encode() if body is not None else None
             try:
-                with urlopen(Request(url, payload, {"Content-Type": "application/json"}), timeout=20) as response:
+                headers = {"Content-Type": "application/json", "User-Agent": "fundingkit/0.1"}
+                with urlopen(Request(url, payload, headers), timeout=20) as response:
                     data = json.load(response)
                 if isinstance(data, dict):
                     envelope = cast(dict[str, Any], data)
@@ -52,7 +54,9 @@ def _transport(venue: str) -> Requester:
                 if str(envelope.get("retCode", envelope.get("code", 0))) != "0":
                     raise ValueError(f"{venue} {path}: {data}")
                 return envelope
-            except OSError:
+            except OSError as exc:
+                if isinstance(exc, HTTPError) and exc.code in (403, 451):
+                    raise
                 if attempt == 3:
                     raise
                 preferred = (preferred + 1) % len(hosts)

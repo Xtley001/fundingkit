@@ -2,8 +2,11 @@ import gzip
 import json
 from collections.abc import Callable
 from datetime import datetime
+from http.client import HTTPMessage
 from pathlib import Path
 from typing import Any, cast
+from urllib.error import HTTPError
+from urllib.request import Request
 
 import fundingkit as fk
 import pytest
@@ -186,3 +189,19 @@ def test_stream_keepalive_and_bare_text_frames(venue: str, monkeypatch: pytest.M
     monkeypatch.setattr("websockets.asyncio.client.connect", connect)
     record = asyncio.run(first())
     assert record.symbol == SYMBOLS[venue] and sent.count(payload) >= 2
+
+
+@pytest.mark.parametrize("status", [403, 451])
+def test_public_client_identifies_itself_and_does_not_retry_denials(monkeypatch: pytest.MonkeyPatch, status: int):
+    calls: list[Request] = []
+
+    def deny(request: Request, timeout: int) -> None:
+        calls.append(request)
+        raise HTTPError(request.full_url, status, "Denied", HTTPMessage(), None)
+
+    monkeypatch.setattr(fk.data, "urlopen", deny)
+    with pytest.raises(HTTPError) as failure:
+        fk.data.adapter("bybit").current_rates("BTCUSDT")
+    assert failure.value.code == status
+    assert len(calls) == 1
+    assert calls[0].get_header("User-agent") == "fundingkit/0.1"

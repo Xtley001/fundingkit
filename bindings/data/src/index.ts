@@ -17,6 +17,8 @@ type Keepalive = readonly [payload: string, ms: number]
 type Frames = (url: string, subscription?: Wire, keepalive?: Keepalive) => AsyncIterable<Wire>
 interface Options {request?: Request; clock?: () => number; frames?: Frames}
 
+class AccessDenied extends Error {}
+
 function transport(venue: Venue): Request {
   let preferred = 0
   return async (path, body, params) => {
@@ -25,13 +27,14 @@ function transport(venue: Venue): Request {
       url.search = new URLSearchParams(params).toString()
       try {
         const r = await fetch(url, {method: body ? 'POST' : 'GET', body: JSON.stringify(body),
-          headers: {'Content-Type':'application/json'}, signal: AbortSignal.timeout(20000)})
+          headers: {'Content-Type':'application/json', 'User-Agent':'fundingkit/0.1'}, signal: AbortSignal.timeout(20000)})
+        if (r.status === 403 || r.status === 451) throw new AccessDenied(venue + ' HTTP ' + r.status)
         if (!r.ok) throw Error(venue + ' HTTP ' + r.status)
         const x = await r.json() as Wire
         if (String(x.retCode ?? x.code ?? 0) !== '0') throw Error(venue + ': ' + JSON.stringify(x))
         return x
       } catch (error) {
-        if (attempt >= 3) throw error
+        if (error instanceof AccessDenied || attempt >= 3) throw error
         preferred = (preferred + 1) % hosts[venue].length
         await delay(1000 * 2 ** attempt)
       }
