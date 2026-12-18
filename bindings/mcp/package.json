@@ -14,11 +14,15 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "fundingkit": "file:../node",
-    "fundingkit-data": "file:../data",
     "zod": "^4.0.0"
   },
+  "peerDependencies": {
+    "fundingkit": "0.0.1",
+    "fundingkit-data": "0.0.1"
+  },
   "devDependencies": {
+    "fundingkit": "file:../node",
+    "fundingkit-data": "file:../data",
     "@types/node": "^26.0.0",
     "typescript": "^5.9.3"
   }
