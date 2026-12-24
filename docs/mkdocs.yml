@@ -79,6 +79,18 @@ nav:
       - dYdX: venues/dydx.md
   - Questions:
       - questions/index.md
+      - Hyperliquid funding: questions/funding-hyperliquid.md
+      - Binance funding: questions/funding-binance.md
+      - Bybit funding: questions/funding-bybit.md
+      - OKX funding: questions/funding-okx.md
+      - dYdX funding: questions/funding-dydx.md
+      - APR and APY: questions/apr-apy.md
+      - 8h vs 1h rates: questions/8h-vs-1h.md
+      - Carry vs cross-exchange: questions/carry-vs-cross-exchange.md
+      - Break-even after fees: questions/breakeven.md
+      - Predicting the next rate: questions/predict-next-rate.md
+      - Liquidation of a hedged short: questions/liquidation-hedged-short.md
+  - Comparison: comparison.md
   - Planned:
       - Execution: exec.md
       - MCP server: mcp.md

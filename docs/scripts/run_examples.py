@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import os
 import re
 import subprocess
 import sys
@@ -43,8 +44,9 @@ def command(lang: str, path: Path, python: str) -> list[str]:
 
 
 def run(lang: str, path: Path, python: str) -> str:
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
     done = subprocess.run(
-        command(lang, path, python), cwd=ROOT, capture_output=True, text=True, encoding="utf-8"
+        command(lang, path, python), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", env=env
     )
     if done.returncode:
         raise SystemExit(f"{path.relative_to(ROOT)} exited {done.returncode}\n{done.stdout}{done.stderr}")
@@ -78,6 +80,30 @@ def page_problems() -> list[str]:
         rel = path.relative_to(ROOT).as_posix()
         if rel not in shown:
             problems.append(f"{rel}: not included by any page")
+    return problems + number_problems()
+
+
+NUMBER = re.compile(r"\d[\d,]*\.\d+%?|\d+(?:\.\d+)?%")
+
+
+def number_problems() -> list[str]:
+    """On question pages every number in prose or FAQ answers must come from an example's output.
+
+    Decimals and percentages written in plain text are checked; numbers inside
+    `inline code` (formula constants such as the ±0.05% clamp) are exempt.
+    """
+    problems: list[str] = []
+    for page in sorted((PAGES / "questions").glob("*.md")):
+        text = page.read_text(encoding="utf-8")
+        outputs = "\n".join(
+            (ROOT / m.group(1)).read_text(encoding="utf-8") if (ROOT / m.group(1)).exists() else ""
+            for m in re.finditer(r'--8<--\s+"([^"]+\.out)"', text)
+        )
+        prose = re.sub(r"(`{3,}|~{3,}).*?\1", "", text, flags=re.S)  # fenced blocks
+        prose = re.sub(r"`[^`]*`", "", prose)  # inline code
+        for token in sorted(set(NUMBER.findall(prose))):
+            if token not in outputs:
+                problems.append(f"{page.relative_to(ROOT).as_posix()}: {token} is not in any included output")
     return problems
 
 
@@ -88,7 +114,7 @@ def main() -> int:
     parser.add_argument("--lang", choices=["python", "ts", "rust"], action="append")
     args = parser.parse_args()
 
-    failed = page_problems()
+    failed: list[str] = []
     for lang, path in examples():
         if args.lang and lang not in args.lang:
             continue
@@ -105,6 +131,7 @@ def main() -> int:
             failed.append(f"{rel}: output differs from {out.name}\n{diff}")
         else:
             print(f"ok {rel}")
+    failed += page_problems()  # after the run, so --update checks the new outputs
     for problem in failed:
         print("FAIL", problem, file=sys.stderr)
     return 1 if failed else 0
