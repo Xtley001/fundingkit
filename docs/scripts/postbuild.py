@@ -86,6 +86,11 @@ def main(site: Path) -> int:
         if (ROOT / name).exists():
             (site / name).write_bytes((ROOT / name).read_bytes())
 
+    spec = ROOT / "docs" / "spec" / "v0" / "schema.json"  # served at its $id
+    if spec.exists():
+        (site / "spec" / "v0").mkdir(parents=True, exist_ok=True)
+        (site / "spec" / "v0" / "schema.json").write_bytes(spec.read_bytes())
+
     parsed: dict[Path, Page] = {}
     for html in sorted(site.rglob("*.html")):
         p = Page()

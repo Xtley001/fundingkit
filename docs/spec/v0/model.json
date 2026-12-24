@@ -1,0 +1,388 @@
+{
+  "types": [
+    {
+      "doc": "A funding rate observed on (or predicted for) a venue.",
+      "fields": [
+        {
+          "doc": "Venue id, e.g. \"hyperliquid\", \"binance\".",
+          "json": "venue",
+          "name": "venue",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Venue-native symbol.",
+          "json": "symbol",
+          "name": "symbol",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Normalized base asset, e.g. \"BTC\".",
+          "json": "base",
+          "name": "base",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Normalized quote asset, e.g. \"USD\".",
+          "json": "quote",
+          "name": "quote",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Decimal rate per interval (0.0001 = 0.01%).",
+          "json": "rate",
+          "name": "rate",
+          "optional": false,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Interval the rate applies to, in ms (3600000 = 1h).",
+          "json": "intervalMs",
+          "name": "interval_ms",
+          "optional": false,
+          "type": {
+            "kind": "int"
+          }
+        },
+        {
+          "doc": "UTC ms the rate applies to or was observed.",
+          "json": "timestamp",
+          "name": "timestamp",
+          "optional": false,
+          "type": {
+            "kind": "int"
+          }
+        },
+        {
+          "doc": "UTC ms of the next funding settlement.",
+          "json": "nextFundingTime",
+          "name": "next_funding_time",
+          "optional": true,
+          "type": {
+            "kind": "int"
+          }
+        },
+        {
+          "doc": "True if this is an estimate for the current interval.",
+          "json": "predicted",
+          "name": "predicted",
+          "optional": true,
+          "type": {
+            "kind": "bool"
+          }
+        },
+        {
+          "doc": "Premium component, decimal per interval.",
+          "json": "premium",
+          "name": "premium",
+          "optional": true,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Interest component, decimal per interval.",
+          "json": "interestRate",
+          "name": "interest_rate",
+          "optional": true,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Upper clamp on the rate, decimal per interval.",
+          "json": "cap",
+          "name": "cap",
+          "optional": true,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Lower clamp on the rate, decimal per interval.",
+          "json": "floor",
+          "name": "floor",
+          "optional": true,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Mark price at `timestamp`.",
+          "json": "markPrice",
+          "name": "mark_price",
+          "optional": true,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Index (oracle) price at `timestamp`.",
+          "json": "indexPrice",
+          "name": "index_price",
+          "optional": true,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Open interest in USD.",
+          "json": "openInterestUsd",
+          "name": "open_interest_usd",
+          "optional": true,
+          "type": {
+            "kind": "float"
+          }
+        }
+      ],
+      "kind": "struct",
+      "name": "FundingRate"
+    },
+    {
+      "doc": "A funding cash flow on a position. Positive amount = received.",
+      "fields": [
+        {
+          "doc": "Venue id.",
+          "json": "venue",
+          "name": "venue",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Venue-native symbol.",
+          "json": "symbol",
+          "name": "symbol",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "UTC ms of the settlement.",
+          "json": "timestamp",
+          "name": "timestamp",
+          "optional": false,
+          "type": {
+            "kind": "int"
+          }
+        },
+        {
+          "doc": "Cash flow in quote currency; positive = received.",
+          "json": "amount",
+          "name": "amount",
+          "optional": false,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Rate applied, decimal per the venue's interval.",
+          "json": "rate",
+          "name": "rate",
+          "optional": false,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Signed position size in base units (negative = short).",
+          "json": "positionSize",
+          "name": "position_size",
+          "optional": false,
+          "type": {
+            "kind": "float"
+          }
+        }
+      ],
+      "kind": "struct",
+      "name": "FundingPayment"
+    },
+    {
+      "doc": "Where a fee schedule came from.",
+      "kind": "enum",
+      "name": "FeeSource",
+      "variants": [
+        "live",
+        "tier",
+        "fallback"
+      ]
+    },
+    {
+      "doc": "Fee rates as decimal fractions of notional (0.00045 = 4.5 bps).",
+      "fields": [
+        {
+          "doc": "Perp maker fee.",
+          "json": "makerPerp",
+          "name": "maker_perp",
+          "optional": false,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Perp taker fee.",
+          "json": "takerPerp",
+          "name": "taker_perp",
+          "optional": false,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Spot maker fee.",
+          "json": "makerSpot",
+          "name": "maker_spot",
+          "optional": true,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Spot taker fee.",
+          "json": "takerSpot",
+          "name": "taker_spot",
+          "optional": true,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Where these numbers came from.",
+          "json": "source",
+          "name": "source",
+          "optional": false,
+          "type": {
+            "kind": "named",
+            "name": "FeeSource"
+          }
+        }
+      ],
+      "kind": "struct",
+      "name": "Fees"
+    },
+    {
+      "doc": "Instrument type of a leg.",
+      "kind": "enum",
+      "name": "LegKind",
+      "variants": [
+        "perp",
+        "spot",
+        "future"
+      ]
+    },
+    {
+      "doc": "Direction of a leg.",
+      "kind": "enum",
+      "name": "Side",
+      "variants": [
+        "long",
+        "short"
+      ]
+    },
+    {
+      "doc": "One leg of a carry position.",
+      "fields": [
+        {
+          "doc": "Venue id.",
+          "json": "venue",
+          "name": "venue",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Venue-native symbol.",
+          "json": "symbol",
+          "name": "symbol",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Instrument type.",
+          "json": "kind",
+          "name": "kind",
+          "optional": false,
+          "type": {
+            "kind": "named",
+            "name": "LegKind"
+          }
+        },
+        {
+          "doc": "Direction.",
+          "json": "side",
+          "name": "side",
+          "optional": false,
+          "type": {
+            "kind": "named",
+            "name": "Side"
+          }
+        },
+        {
+          "doc": "Size in base units (always positive; direction is `side`).",
+          "json": "qty",
+          "name": "qty",
+          "optional": false,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Average entry price in quote currency.",
+          "json": "entryPrice",
+          "name": "entry_price",
+          "optional": false,
+          "type": {
+            "kind": "float"
+          }
+        }
+      ],
+      "kind": "struct",
+      "name": "Leg"
+    },
+    {
+      "doc": "A multi-leg carry position (e.g. short perp + long spot).",
+      "fields": [
+        {
+          "doc": "The legs, in entry order.",
+          "json": "legs",
+          "name": "legs",
+          "optional": false,
+          "type": {
+            "kind": "list",
+            "name": "Leg"
+          }
+        },
+        {
+          "doc": "UTC ms the position was opened.",
+          "json": "openedAt",
+          "name": "opened_at",
+          "optional": false,
+          "type": {
+            "kind": "int"
+          }
+        }
+      ],
+      "kind": "struct",
+      "name": "CarryPosition"
+    }
+  ],
+  "version": "0"
+}

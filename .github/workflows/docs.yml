@@ -35,6 +35,10 @@ jobs:
       - run: uv pip install -r docs/requirements.txt
       # llms.txt and llms-full.txt at the root and in every package match the pages.
       - run: uv run --no-project python docs/scripts/gen_llms.py --check
+      # The spec in docs/spec/v0 matches crates/schema, and the examples and recorded
+      # fixture records validate against its JSON Schema.
+      - run: uv run --no-project python docs/spec/gen_spec.py --check
+      - run: uv run --no-project python docs/spec/gen_spec.py --validate
       # --strict fails on a broken internal link or anchor in the Markdown.
       - run: uv run --no-project mkdocs build -f docs/mkdocs.yml --strict
         env:
