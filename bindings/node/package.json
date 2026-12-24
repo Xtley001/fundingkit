@@ -21,7 +21,9 @@
     "carry.d.ts",
     "*.node",
     "LICENSE-MIT",
-    "LICENSE-APACHE"
+    "LICENSE-APACHE",
+    "llms.txt",
+    "llms-full.txt"
   ],
   "exports": {
     ".": {

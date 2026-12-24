@@ -1,0 +1,70 @@
+# fundingkit
+
+> Unit-safe funding-rate and carry math for perpetual futures. One Rust core with Python, Node and WebAssembly bindings that return bit-identical results, plus read-only data adapters for Hyperliquid, Binance, Bybit, OKX and dYdX.
+
+Conventions that hold in every runtime:
+
+- A `Rate` is a decimal per interval and always carries its interval (`Rate(0.0001, "8h")` is 0.01% per 8 hours). Compare rates only after `to_interval` to one interval.
+- Positive funding means longs pay shorts.
+- Fees are basis points per side (`Fees(maker_bps, taker_bps)`); costs are decimals of one leg's notional.
+- `annualize(rate, "simple")` is APR, `"compound"` is APY; there is no default. A year is 365 days.
+- Timestamps are UTC epoch milliseconds; history windows are `[start, end)`.
+- Errors carry stable codes: `invalid_argument`, `invalid_interval`, `overflow`.
+- Python: `import fundingkit as fk` (snake_case). Node: `require("fundingkit")` (camelCase), data adapters in `fundingkit-data`. Rust: crate `fundingkit`.
+- The packages read public data and compute; they hold no keys and send no orders.
+
+## Docs
+
+- [fundingkit](https://xtley001.github.io/fundingkit/index.md): Unit-safe funding-rate and carry math for perpetual futures. One Rust core with Python, Node and WebAssembly bindings, plus venue data adapters.
+
+## Quickstart
+
+- [Python quickstart](https://xtley001.github.io/fundingkit/quickstart/python.md): Install fundingkit for Python, normalize venue funding quotes and compute net carry.
+- [TypeScript quickstart](https://xtley001.github.io/fundingkit/quickstart/typescript.md): Install fundingkit for Node and TypeScript, normalize funding quotes and compute net carry.
+- [Rust quickstart](https://xtley001.github.io/fundingkit/quickstart/rust.md): Add the fundingkit crate, build unit-safe Rate values and compute carry in Rust.
+
+## Core
+
+- [Rates and intervals](https://xtley001.github.io/fundingkit/core.md): Rate, Interval, normalize, to_interval and annualize. How fundingkit keeps funding rates unit-safe across venues.
+- [Fees](https://xtley001.github.io/fundingkit/fees.md): Round-trip trading cost of a hedged funding trade from maker and taker fees in basis points, and order-book slippage.
+- [Carry and break-even](https://xtley001.github.io/fundingkit/carry.md): Net carry of a funding trade after fees, hours to break even, and perp/perp funding spread.
+- [Margin](https://xtley001.github.io/fundingkit/margin.md): Hyperliquid maintenance margin, liquidation price and distance, and the perp equity a hedged short needs to survive a price shock.
+- [Statistics](https://xtley001.github.io/fundingkit/stats.md): Exponential moving average, persistence, regime, Sharpe ratio and drawdown of hourly funding histories.
+- [Backtest](https://xtley001.github.io/fundingkit/backtest.md): Deterministic cash-and-carry replay against realized funding settlements and prices.
+- [P&L attribution](https://xtley001.github.io/fundingkit/pnl.md): Attribute a hedged position's P&L to funding, fees, basis, price and slippage; equity curves, Sharpe, CAGR and max drawdown.
+
+## Data
+
+- [Venue adapters](https://xtley001.github.io/fundingkit/data/adapters.md): Read current funding rates, settled history and live streams from Hyperliquid, Binance, Bybit, OKX and dYdX as unit-safe records.
+- [ccxt bridge](https://xtley001.github.io/fundingkit/data/ccxt.md): Turn ccxt funding-rate responses into unit-safe fundingkit records, for any venue ccxt supports.
+- [Datasets](https://xtley001.github.io/fundingkit/data/datasets.md): Load pinned monthly funding-rate datasets verified by SHA-256, with a local cache.
+
+## Venues
+
+- [Venues](https://xtley001.github.io/fundingkit/venues/index.md): Funding formulas, settlement intervals, caps and data endpoints of the five venues fundingkit implements.
+- [Hyperliquid](https://xtley001.github.io/fundingkit/venues/hyperliquid.md): How Hyperliquid computes and settles funding, with sources, as implemented in fundingkit.
+- [Binance](https://xtley001.github.io/fundingkit/venues/binance.md): How Binance computes and settles funding, with sources, as implemented in fundingkit.
+- [Bybit](https://xtley001.github.io/fundingkit/venues/bybit.md): How Bybit computes and settles funding, with sources, as implemented in fundingkit.
+- [OKX](https://xtley001.github.io/fundingkit/venues/okx.md): How OKX computes and settles funding, with sources, as implemented in fundingkit.
+- [dYdX](https://xtley001.github.io/fundingkit/venues/dydx.md): How dYdX computes and settles funding, with sources, as implemented in fundingkit.
+
+## Questions
+
+- [Questions](https://xtley001.github.io/fundingkit/questions/index.md): Answers to common perpetual funding-rate questions, each computed by fundingkit in CI.
+- [How is funding calculated on Hyperliquid?](https://xtley001.github.io/fundingkit/questions/funding-hyperliquid.md): How Hyperliquid calculates perpetual funding, with the formula, settlement interval and a worked example computed by fundingkit.
+- [How is funding calculated on Binance?](https://xtley001.github.io/fundingkit/questions/funding-binance.md): How Binance calculates perpetual funding, with the formula, settlement interval and a worked example computed by fundingkit.
+- [How is funding calculated on Bybit?](https://xtley001.github.io/fundingkit/questions/funding-bybit.md): How Bybit calculates perpetual funding, with the formula, settlement interval and a worked example computed by fundingkit.
+- [How is funding calculated on OKX?](https://xtley001.github.io/fundingkit/questions/funding-okx.md): How OKX calculates perpetual funding, with the formula, settlement interval and a worked example computed by fundingkit.
+- [How is funding calculated on dYdX?](https://xtley001.github.io/fundingkit/questions/funding-dydx.md): How dYdX calculates perpetual funding, with the formula, settlement interval and a worked example computed by fundingkit.
+- [How do I convert a funding rate to APR or APY?](https://xtley001.github.io/fundingkit/questions/apr-apy.md): Convert a perpetual funding rate to APR and APY correctly, for any settlement interval, with fundingkit.
+- [How do I compare 8h and 1h funding rates?](https://xtley001.github.io/fundingkit/questions/8h-vs-1h.md): Compare an 8-hour funding rate with a 1-hour funding rate across exchanges without the 8x unit mistake.
+- [Cash-and-carry or cross-exchange funding arbitrage?](https://xtley001.github.io/fundingkit/questions/carry-vs-cross-exchange.md): Cash-and-carry funding trade versus cross-exchange perp/perp funding arbitrage, compared on rate, fees and break-even.
+- [How long until a funding trade breaks even after fees?](https://xtley001.github.io/fundingkit/questions/breakeven.md): How many hours a funding trade must be held before funding pays back the trading fees, with maker and taker cases.
+- [Can I predict the next funding rate from the premium index?](https://xtley001.github.io/fundingkit/questions/predict-next-rate.md): Predict the next perpetual funding rate from the premium index observed so far in the interval, with fundingkit.
+- [What is the liquidation price of a short perp hedged with spot?](https://xtley001.github.io/fundingkit/questions/liquidation-hedged-short.md): Liquidation price of a short perpetual hedged with spot on Hyperliquid, and the margin needed to survive a price shock.
+
+## Optional
+
+- [fundingkit, ccxt, Hummingbot or DIY](https://xtley001.github.io/fundingkit/comparison.md): fundingkit compared with ccxt, Hummingbot and writing your own funding-rate code, by what each one does and does not do.
+- [Execution](https://xtley001.github.io/fundingkit/exec.md): Order execution in fundingkit. Not available; no execution API is merged.
+- [MCP server](https://xtley001.github.io/fundingkit/mcp.md): A Model Context Protocol server for fundingkit. Not available; no MCP API is merged.
