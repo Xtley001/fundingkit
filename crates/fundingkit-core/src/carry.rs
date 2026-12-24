@@ -4,6 +4,13 @@
 //! long spot) earns the perp's rate as-is, and a **perp/perp** trade earns
 //! [`spread`]`(short_leg, long_leg)`.
 
+mod curve;
+pub use curve::{
+    basis_point, carry_curve, carry_json, convert_rate, funding_point, implied_rate, rate_point,
+    CurveInput,
+};
+pub use fundingkit_schema::{CarryPoint, CarrySource, Compounding, FuturesQuote, RateQuote};
+
 use crate::error::Error;
 use crate::interval::Interval;
 use crate::rate::{to_interval, Rate};

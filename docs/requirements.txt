@@ -1,0 +1,10 @@
+# Docs site toolchain. MkDocs + Material: static output, builds anywhere Python runs,
+# no hosted service or account needed.
+mkdocs==1.6.1
+mkdocs-material==9.8.2
+pymdown-extensions==14.0
+markdown==3.11.4
+jinja2==3.1.6
+pygments==2.21.0
+# Validates docs/spec examples and fixture records against the JSON Schema.
+jsonschema==4.25.1

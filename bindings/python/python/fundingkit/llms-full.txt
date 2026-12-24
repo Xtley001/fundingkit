@@ -1,0 +1,1984 @@
+# fundingkit
+
+> Unit-safe funding-rate and carry math for perpetual futures. One Rust core with Python, Node and WebAssembly bindings that return bit-identical results, plus read-only data adapters for Hyperliquid, Binance, Bybit, OKX and dYdX.
+
+Conventions that hold in every runtime:
+
+- A `Rate` is a decimal per interval and always carries its interval (`Rate(0.0001, "8h")` is 0.01% per 8 hours). Compare rates only after `to_interval` to one interval.
+- Positive funding means longs pay shorts.
+- Fees are basis points per side (`Fees(maker_bps, taker_bps)`); costs are decimals of one leg's notional.
+- `annualize(rate, "simple")` is APR, `"compound"` is APY; there is no default. A year is 365 days.
+- Timestamps are UTC epoch milliseconds; history windows are `[start, end)`.
+- Errors carry stable codes: `invalid_argument`, `invalid_interval`, `overflow`.
+- Python: `import fundingkit as fk` (snake_case). Node: `require("fundingkit")` (camelCase), data adapters in `fundingkit-data`. Rust: crate `fundingkit`.
+- The packages read public data and compute; they hold no keys and send no orders.
+Documentation: https://xtley001.github.io/fundingkit/
+Source: https://github.com/Xtley001/fundingkit
+
+---
+
+Source: https://xtley001.github.io/fundingkit/index.md
+
+# fundingkit
+
+Funding-rate and carry math for perpetual futures, with no unit mistakes.
+
+Venues quote funding differently: per hour or per 8 hours, as a decimal, a percent or basis points. fundingkit turns every quote into a `Rate` that carries its interval. Comparing, annualizing and costing a trade then cannot silently mix units.
+
+- **One core, four runtimes.** Rust, Python (PyO3), Node (napi) and WebAssembly call the same Rust functions. A parity runner checks that results are bit-identical.
+- **Pure math, no I/O.** The core has no network, clock or randomness. Data adapters are separate packages.
+- **Checked against independent oracles.** Golden fixtures are derived by hand, an exact `Fraction`/`Decimal` oracle checks thousands of random inputs, and property tests run on every function.
+
+## Install
+
+| Runtime | Package | Install |
+|---|---|---|
+| Python 3.10+ | `fundingkit` (PyPI) | `pip install fundingkit` (extras: `[data]` for adapters, `[datasets]` for pinned datasets) |
+| Node 22+ | `fundingkit`, `fundingkit-data` (npm) | `npm install fundingkit fundingkit-data` |
+| Rust | `fundingkit` (crates.io) | `cargo add fundingkit` |
+
+!!! note "Not yet published"
+    Version 0.1.0 is in release preparation. Until it is published, build from source; see the quickstarts.
+
+## Thirty seconds
+
+```python
+import fundingkit as fk
+
+# Binance quotes 0.01% per 8h settlement; Hyperliquid quotes a decimal per hour.
+binance = fk.normalize(0.01, "percent", "8h")
+hyperliquid = fk.Rate(0.0000125, "1h")
+
+# Compare like with like: both per hour.
+print(fk.to_interval(binance, "1h"))
+print(hyperliquid)
+
+# Simple APR of each.
+print(round(fk.annualize(binance, "simple"), 6))
+print(round(fk.annualize(hyperliquid, "simple"), 6))
+
+# Net carry of $10,000 short perp / long spot for 72h at 0.23% round-trip cost.
+carry = fk.net_carry(hyperliquid, "72h", 0.0023, 10_000)
+print(carry)
+```
+
+Output:
+
+```text
+Rate(1.25e-5, "1h")
+Rate(1.25e-5, "1h")
+0.1095
+0.1095
+Carry(gross=9.0, fees=23.0, net=-14.0, apr=-0.1703333333333333)
+```
+
+Every page on this site is also served as Markdown: replace `.html` with `.md`. For LLM tools, see [llms.txt](https://github.com/Xtley001/fundingkit/blob/main/llms.txt).
+
+---
+
+Source: https://xtley001.github.io/fundingkit/quickstart/python.md
+
+# Python quickstart
+
+```text
+pip install fundingkit          # core math
+pip install "fundingkit[data]"  # plus venue adapters (websockets)
+pip install "fundingkit[datasets]"  # plus pinned datasets (pyarrow)
+```
+
+From source: `maturin develop --release --manifest-path bindings/python/Cargo.toml` in a virtual environment.
+
+```python
+import fundingkit as fk
+
+# Binance quotes 0.01% per 8h settlement; Hyperliquid quotes a decimal per hour.
+binance = fk.normalize(0.01, "percent", "8h")
+hyperliquid = fk.Rate(0.0000125, "1h")
+
+# Compare like with like: both per hour.
+print(fk.to_interval(binance, "1h"))
+print(hyperliquid)
+
+# Simple APR of each.
+print(round(fk.annualize(binance, "simple"), 6))
+print(round(fk.annualize(hyperliquid, "simple"), 6))
+
+# Net carry of $10,000 short perp / long spot for 72h at 0.23% round-trip cost.
+carry = fk.net_carry(hyperliquid, "72h", 0.0023, 10_000)
+print(carry)
+```
+
+Output:
+
+```text
+Rate(1.25e-5, "1h")
+Rate(1.25e-5, "1h")
+0.1095
+0.1095
+Carry(gross=9.0, fees=23.0, net=-14.0, apr=-0.1703333333333333)
+```
+
+Errors raise `fundingkit.FundingkitError` (a `ValueError`), whose message starts with a stable code such as `invalid_interval`.
+
+Next: [rates and intervals](../core.md), [carry and break-even](../carry.md), [venue adapters](../data/adapters.md).
+
+---
+
+Source: https://xtley001.github.io/fundingkit/quickstart/typescript.md
+
+# TypeScript quickstart
+
+```text
+npm install fundingkit         # core math (native addon, WebAssembly fallback)
+npm install fundingkit-data    # venue adapters, streams, ccxt bridge
+```
+
+From source: `npm ci && npm run build` in `bindings/node`, then the same in `bindings/data`.
+
+```js
+import { Rate, annualize, netCarry, normalize, toInterval } from 'fundingkit'
+
+// Binance quotes 0.01% per 8h settlement; Hyperliquid a decimal per hour.
+const binance = normalize(0.01, 'percent', '8h')
+const hyperliquid = new Rate(0.0000125, '1h')
+
+const perHour = toInterval(binance, '1h')
+console.log(perHour.value, perHour.interval)
+console.log(annualize(binance, 'simple').toFixed(6))
+console.log(annualize(hyperliquid, 'simple').toFixed(6))
+
+// $10,000 short perp / long spot for 72h at 0.23% round-trip cost.
+console.log(netCarry(hyperliquid, '72h', 0.0023, 10_000))
+```
+
+Output:
+
+```text
+0.0000125 1h
+0.109500
+0.109500
+{ gross: 9, fees: 23, net: -14, apr: -0.1703333333333333 }
+```
+
+Subpath exports: `fundingkit/margin`, `fundingkit/stats`, `fundingkit/backtest`, `fundingkit/pnl`, `fundingkit/schema` (types).
+
+```js
+import { Rate, annualize, breakevenHours, roundTripCost, toInterval } from 'fundingkit'
+import { HyperliquidMargin } from 'fundingkit/margin'
+import { ema, regime } from 'fundingkit/stats'
+
+const rate = new Rate(0.0001, '8h')
+console.log(rate.intervalMs, toInterval(rate, '1h').value, annualize(rate, 'simple'))
+
+// Fees are basis points per side; makerFraction is the share of fills resting as maker.
+const cost = roundTripCost([{ maker: 1.5, taker: 4.5 }, { maker: 4, taker: 7 }], 0)
+console.log(cost, breakevenHours(new Rate(0.0001, '1h'), cost))
+
+const m = new HyperliquidMargin([0, 150_000_000], [40, 20])
+console.log(m.maintenance(100_000), m.liquidationDistance(100_000, -1, 10_000))
+
+const history = [0.0001, 0.00012, 0.00008, 0.00011].map(v => ({ value: v, interval: '1h' }))
+console.log(ema(history, 3).value, regime(new Rate(0.00015, '1h'), new Rate(0.00005, '1h')))
+
+try { new Rate(0.0001, '0h') } catch (e) { console.log(e.message) }
+```
+
+Output:
+
+```text
+28800000 0.0000125 0.1095
+0.0023 23
+1250 0.0864197530864198
+0.0001025 [ 'NEUTRAL', 'rising' ]
+invalid_interval: interval must be > 0 ms
+```
+
+Next: [venue adapters](../data/adapters.md).
+
+---
+
+Source: https://xtley001.github.io/fundingkit/quickstart/rust.md
+
+# Rust quickstart
+
+```text
+cargo add fundingkit
+```
+
+The crate is pure: no I/O, no async, `#![forbid(unsafe_code)]`. Every fallible function returns `Result<_, fundingkit::Error>`.
+
+```rust
+use fundingkit::{annualize, net_carry, normalize, to_interval, Interval, Method, Rate, RateUnit};
+
+fn main() -> Result<(), fundingkit::Error> {
+    let hour = Interval::parse("1h")?;
+    // Binance quotes 0.01% per 8h settlement; Hyperliquid a decimal per hour.
+    let binance = normalize(0.01, RateUnit::Percent, Interval::parse("8h")?)?;
+    let hyperliquid = Rate::new(0.0000125, hour)?;
+
+    let per_hour = to_interval(binance, hour)?;
+    println!("{} per {}", per_hour.value(), per_hour.interval());
+    println!("{:.6}", annualize(binance, Method::Simple)?);
+    println!("{:.6}", annualize(hyperliquid, Method::Simple)?);
+
+    let c = net_carry(hyperliquid, Interval::parse("72h")?, 0.0023, 10_000.0)?;
+    println!("gross {} fees {} net {} apr {:.6}", c.gross, c.fees, c.net, c.apr);
+    Ok(())
+}
+```
+
+Output:
+
+```text
+0.0000125 per 1h
+0.109500
+0.109500
+gross 9 fees 23 net -14 apr -0.170333
+```
+
+```rust
+use fundingkit::{
+    annualize, breakeven_hours, deannualize, round_trip_cost, to_interval, Bps, Fees, Interval, Method, Rate,
+};
+
+fn main() -> Result<(), fundingkit::Error> {
+    let rate = Rate::new(0.0001, Interval::parse("8h")?)?;
+    println!("{} ms", rate.interval().as_ms());
+    println!("{}", to_interval(rate, Interval::parse("1h")?)?.value());
+    println!("{}", annualize(rate, Method::Simple)?);
+    println!("{}", annualize(rate, Method::Compound)?);
+    println!("{}", deannualize(0.1095, Method::Simple, Interval::parse("8h")?)?.value());
+
+    let perp = Fees::new(Bps::new(1.5)?, Bps::new(4.5)?);
+    let spot = Fees::new(Bps::new(4.0)?, Bps::new(7.0)?);
+    let cost = round_trip_cost(&[perp, spot], 0.0)?;
+    println!("{cost}");
+    let hourly = Rate::new(0.0001, Interval::parse("1h")?)?;
+    println!("{:?}", breakeven_hours(hourly, cost)?);
+
+    // Errors are values: a zero interval is refused.
+    match Interval::parse("0h") {
+        Ok(_) => unreachable!(),
+        Err(e) => println!("error: {e}"),
+    }
+    Ok(())
+}
+```
+
+Output:
+
+```text
+28800000 ms
+0.0000125
+0.1095
+0.11571396279168664
+0.0001
+0.0023
+Some(23.0)
+error: invalid_interval: interval must be > 0 ms
+```
+
+---
+
+Source: https://xtley001.github.io/fundingkit/core.md
+
+# Rates and intervals
+
+A **`Rate`** is a decimal paid per **interval**. `Rate(0.0001, "8h")` means 0.01% of notional every 8 hours. Positive funding means longs pay shorts.
+
+An **interval** is a string such as `"30m"`, `"1h"`, `"8h"` or `"1d"`, or a whole number of milliseconds. Zero, negative and fractional milliseconds are refused.
+
+| Function | What it does |
+|---|---|
+| `normalize(value, unit, interval)` | A venue's quoted number (`"decimal"`, `"percent"` or `"bps"`) at its interval, as a `Rate`. |
+| `to_interval(rate, interval)` | The same rate per another interval. Linear: per-8h × 1/8 = per-1h. |
+| `annualize(rate, method)` | Annual rate as a decimal. `"simple"` (APR) scales linearly; `"compound"` (APY) reinvests every interval. The method has no default. |
+| `deannualize(annual, method, interval)` | The inverse of `annualize`. |
+| `annualize_history(rates, method)` | Realized annual rate of consecutive settlements, each with its own interval. |
+
+A year is 365 days (8,760 hours) in both methods.
+
+```python
+import fundingkit as fk
+
+# normalize: a quoted number plus its unit and interval becomes a Rate.
+print(fk.normalize(0.01, "percent", "8h"))
+print(fk.normalize(1.25, "bps", "1h"))
+print(fk.normalize(0.0001, "decimal", "4h"))
+
+# Interval: strings ("1h", "8h", "30m", "1d") or whole milliseconds.
+r = fk.Rate(0.0001, "8h")
+print(r.value, r.interval, r.interval_ms)
+print(fk.Rate(0.0001, 3_600_000).interval)
+
+# to_interval is linear: per-8h 0.01% is per-1h 0.00125%.
+print(fk.to_interval(r, "1h"))
+print(fk.to_interval(r, "1d"))
+
+# annualize: the method is always explicit.
+print(fk.annualize(r, "simple"))
+print(fk.annualize(r, "compound"))
+print(fk.deannualize(0.1095, "simple", "8h"))
+print(fk.annualize_history([fk.Rate(0.0001, "8h"), fk.Rate(0.0003, "8h")], "simple"))
+
+# Bad input is an error, never a silent default.
+try:
+    fk.Rate(0.0001, "0h")
+except fk.FundingkitError as e:
+    print("FundingkitError:", e)
+```
+
+Output:
+
+```text
+Rate(0.0001, "8h")
+Rate(0.000125, "1h")
+Rate(0.0001, "4h")
+0.0001 8h 28800000
+1h
+Rate(1.25e-5, "1h")
+Rate(0.00030000000000000003, "1d")
+0.1095
+0.11571396279168664
+Rate(0.0001, "8h")
+0.219
+FundingkitError: invalid_interval: interval must be > 0 ms
+```
+
+## Why intervals are part of the value
+
+Binance, Bybit and OKX settle most perps every 8 hours, but some symbols every 4, 2 or 1 hours. Hyperliquid and dYdX settle hourly. A bare number such as `0.0001` is ambiguous by a factor of 8. In fundingkit the number never travels without its interval, and any comparison first brings both sides to one interval.
+
+## Errors
+
+Every runtime uses the same error codes: `invalid_argument` (NaN, infinity, out of range), `invalid_interval`, `overflow`. Python raises `FundingkitError`, Node throws an `Error` whose message starts with the code, and Rust returns `fundingkit::Error`.
+
+---
+
+Source: https://xtley001.github.io/fundingkit/fees.md
+
+# Fees
+
+`Fees(maker_bps, taker_bps)` is one leg's fee schedule, in basis points per side (1 bp = 0.01%).
+
+`round_trip_cost(legs, maker_fraction)` is the cost of opening and closing every leg once, as a decimal of one leg's notional:
+
+$$\text{cost} = \sum_{\text{legs}} 2 \times \big(f \cdot \text{maker} + (1-f) \cdot \text{taker}\big) / 10^4$$
+
+where $f$ is `maker_fraction`, the share of fills that rest on the book as maker orders.
+
+`walk_book(levels, side, qty)` fills a quantity against one side of an order book of `(price, size)` levels. It returns the average price, the worst price and the slippage against the best level.
+
+```python
+import fundingkit as fk
+
+# Fees are basis points per side, maker and taker, one Fees per leg.
+perp = fk.Fees(1.5, 4.5)  # Hyperliquid tier 0 perps
+spot = fk.Fees(4.0, 7.0)  # Hyperliquid tier 0 spot
+
+# Open and close both legs once. maker_fraction: share of fills that rest as maker.
+print(fk.round_trip_cost([perp, spot], 0.0))   # all taker
+print(fk.round_trip_cost([perp, spot], 0.5))   # half maker
+print(fk.round_trip_cost([perp, spot], 1.0))   # all maker
+
+# Walk an order book: average price, worst price and slippage of a market order.
+asks = [(100.0, 2.0), (100.5, 3.0), (101.0, 10.0)]
+fill = fk.walk_book(asks, "buy", 4.0)
+print(fill.avg_price, fill.worst_price, round(fill.slippage, 8))
+```
+
+Output:
+
+```text
+0.0023
+0.0017000000000000001
+0.0011
+100.25 100.5 0.0025
+```
+
+Fee schedules are inputs, not data: fundingkit does not ship venue fee tiers, because they change with volume and over time.
+
+---
+
+Source: https://xtley001.github.io/fundingkit/carry.md
+
+# Carry and break-even
+
+| Function | What it does |
+|---|---|
+| `net_carry(rate, hold, cost, notional)` | Funding earned over `hold` at a constant rate, minus a one-off `cost`. Returns `gross`, `fees`, `net` and the simple `apr`. |
+| `breakeven_hours(rate, cost)` | Hours until funding pays back `cost`. `None`/`null` when the rate is zero or negative (never). `0` when there is no cost to recover. |
+| `spread(short_leg, long_leg)` | Funding earned by shorting one perp and going long another, per hour. |
+
+For a short perp earning `rate`:
+
+- `gross = rate per hold × notional`
+- `fees = cost × notional`
+- `net = gross − fees`
+- `apr = (rate per hold − cost) × 365 days / hold`
+
+```python
+import fundingkit as fk
+
+rate = fk.Rate(0.0001, "1h")  # 1 bp per hour earned by the short perp
+cost = fk.round_trip_cost([fk.Fees(1.5, 4.5), fk.Fees(4.0, 7.0)], 0.0)
+
+# Hours until funding pays back the round trip; None means never.
+print(round(fk.breakeven_hours(rate, cost), 4))
+print(fk.breakeven_hours(fk.Rate(-0.0001, "1h"), cost))
+
+# Net carry over a hold, after the one-off cost.
+c = fk.net_carry(rate, "72h", cost, 10_000)
+print(round(c.gross, 6), round(c.fees, 6), round(c.net, 6), round(c.apr, 6))
+
+# Perp/perp spread: short the high-funding venue, long the low one.
+print(fk.spread(fk.Rate(0.0003, "8h"), fk.Rate(0.00001, "1h")))
+```
+
+Output:
+
+```text
+23.0
+None
+72.0 23.0 49.0 0.596167
+Rate(2.7499999999999998e-5, "1h")
+```
+
+The hold is an interval (`"72h"`, `"30d"`), not a bare number of hours. These functions assume a constant rate; use [backtest](backtest.md) for realized histories.
+
+---
+
+Source: https://xtley001.github.io/fundingkit/margin.md
+
+# Margin
+
+`HyperliquidMargin(lower_bounds, max_leverages)` takes one asset's margin table: the notional at which each tier starts, and that tier's maximum leverage.
+
+| Method | What it does |
+|---|---|
+| `maintenance(notional)` | Maintenance margin: half the initial margin at the tier's maximum leverage. |
+| `liquidation_price(mark, qty, equity)` | Mark price at which account equity equals maintenance margin. `qty` is signed (negative = short). `None` if the position cannot be liquidated. |
+| `liquidation_distance(mark, qty, equity)` | The same as a fraction of the mark. |
+| `required_perp_equity(mark, qty, shock, buffer)` | Equity the perp account needs so the position survives an adverse move of `shock` (0.30 = 30%) with `buffer` of maintenance to spare. |
+| `transfer(required, equity, spot_cash, withdrawable)` | How much to move between spot and perp to reach `required`; negative moves back to spot. |
+
+```python
+from fundingkit.margin import HyperliquidMargin
+
+# BTC margin table: lower notional bounds and max leverage per tier.
+m = HyperliquidMargin([0.0, 150_000_000.0], [40.0, 20.0])
+
+# Maintenance margin is half of initial margin at max leverage.
+print(m.maintenance(100_000))
+
+# Short 1 BTC at 100,000 with 10,000 of equity on the perp account.
+print(round(m.liquidation_price(100_000, -1.0, 10_000), 4))
+print(round(m.liquidation_distance(100_000, -1.0, 10_000), 6))
+
+# Equity the perp leg needs to survive a 30% rise with a 10% buffer.
+need = m.required_perp_equity(100_000, -1.0, 0.30, 0.10)
+print(round(need, 4))
+
+# How much to move from spot to perp: required, equity, spot cash, withdrawable.
+print(round(m.transfer(need, 10_000, 50_000, 0), 4))
+```
+
+Output:
+
+```text
+1250.0
+108641.9753
+0.08642
+31625.1
+21625.1
+```
+
+The formulas follow Hyperliquid's published margining rules; see [Hyperliquid](venues/hyperliquid.md). Other venues' margin models are not implemented.
+
+---
+
+Source: https://xtley001.github.io/fundingkit/stats.md
+
+# Statistics
+
+All functions take contiguous hourly observations, oldest first. A rate with any other interval is refused; convert it with [`to_interval`](core.md) first.
+
+| Function | What it does |
+|---|---|
+| `ema(history, span)` | Exponential moving average with `alpha = 2 / (span + 1)`, as an hourly `Rate`. |
+| `persistence(history, threshold)` | Number of trailing hours at or above `threshold`. |
+| `regime(current, previous)` | `[level, trend]` of a market-average hourly rate. Level: `HOT` above 0.05%/h, `NEUTRAL` above 0.01%/h, else `COLD`. Trend: `rising` or `falling` when the change exceeds 0.0005%/h, else `stable`. |
+| `sharpe(history)` | Mean over sample standard deviation of the hourly rates, annualized by √8760. `None` if undefined. |
+| `drawdown(equity)` | Largest fall from a running peak, as a fraction of that peak. |
+
+```python
+from fundingkit import Rate
+from fundingkit import stats
+
+# Contiguous hourly observations, oldest first.
+history = [Rate(v, "1h") for v in (0.00010, 0.00012, 0.00008, 0.00011, 0.00015, 0.00014)]
+
+print(stats.ema(history, 3))
+print(stats.persistence(history, Rate(0.0001, "1h")))  # trailing hours at or above
+print(stats.regime(Rate(0.00015, "1h"), Rate(0.00005, "1h")))
+print(round(stats.sharpe(history), 6))
+print(stats.drawdown([100.0, 120.0, 90.0, 130.0]))
+```
+
+Output:
+
+```text
+Rate(0.000133125, "1h")
+3
+['NEUTRAL', 'rising']
+422.906609
+0.25
+```
+
+---
+
+Source: https://xtley001.github.io/fundingkit/backtest.md
+
+# Backtest
+
+`backtest(rows, prices, strategy)` replays a fixed-quantity short-perp / long-spot strategy against realized settlements. It returns closed positions and an equity point at each settlement. Rust: `Replay::run`. Node: `backtest` from `fundingkit/backtest`.
+
+- **Inputs.** Funding rows (the [record schema](https://github.com/Xtley001/fundingkit/tree/main/crates/schema)) and timestamp-matched spot prices. Predictions are filtered out; duplicate settlements or price timestamps are errors.
+- **Strategy.** Base quantity, initial equity, hourly entry and exit thresholds, maximum hold and cooldown in milliseconds, maker fraction and fee schedule.
+- **Rules.** Settlements credit the open short at mark × quantity × the full interval rate. After each settlement the hourly-equivalent rate can enter at or above the entry threshold, or exit at or below the exit threshold. A position closes on the first observation that reaches the hold limit, or on the last observation. There is at most one trade per observation.
+- **Fees.** Each fill pays half of the per-leg round-trip cost at its own notional.
+- **Limits.** Fills are assumed at the supplied prices. Liquidity, liquidation and collateral transfers are not simulated.
+
+This example replays all 90 BTCUSDT settlements of November 2026 on Binance:
+
+```python
+import json
+from pathlib import Path
+
+import fundingkit as fk
+
+# November 2026 BTCUSDT on Binance: 90 settlements, hourly marks, spot candles.
+payload = json.loads(Path("fixtures/raw/binance/2026-11/BTCUSDT-replay.json").read_text())
+print(sorted(payload["strategy"]))
+
+ledger = fk.backtest(**payload)
+(position,) = ledger["positions"]
+print(position["reason"], position["quantity"])
+print(round(position["funding"], 6), round(position["fees"], 6), round(position["basis"], 6))
+print(round(position["net"], 6))
+print(len(ledger["equityCurve"]), round(ledger["equityCurve"][-1]["equity"], 6))
+```
+
+Output:
+
+```text
+['cooldownMs', 'entryPerHour', 'exitPerHour', 'fees', 'initialEquity', 'makerFraction', 'maxHoldMs', 'quantity', 'symbol', 'venue']
+hold 1.0
+23.419536 -233.857451 -13.829499
+-224.267414
+90 199775.732586
+```
+
+The output is canonical JSON and identical in every runtime. Every equity point is checked against an independent decimal fixture.
+
+---
+
+Source: https://xtley001.github.io/fundingkit/pnl.md
+
+# P&L attribution
+
+`pnl.attribute(position)` splits a hedged position's P&L into `funding`, `fees`, `basis`, `pricePerp`, `priceHedge` and `slippage`. `total` is their sum, taken in that order, so the parts add up to it exactly.
+
+A position is `{"perp": leg, "hedge": leg, "funding", "fees"}`. A leg is `{"quantity"}` (signed, positive = long), `"entryPrice"` and `"exitPrice"`, with optional `"entryReference"`/`"exitReference"` (the mark or mid at the decision; the default is the fill). `funding` is received (+) or paid (−). `fees` is paid (+) or a net rebate (−); in the result, fees paid are negative.
+
+| Function | What it does |
+|---|---|
+| `attribute_ledger(ledger)` | Attribution of every position in a [backtest](backtest.md) ledger. |
+| `equity_curve(initial, start, flows)` | Equity after each cash flow. |
+| `metrics(curve, periods_per_year)` | Sharpe, CAGR and max drawdown together. |
+| `sharpe`, `cagr`, `max_drawdown` | Each metric alone. |
+
+Conventions:
+
+- **Sharpe:** point-to-point simple returns, zero risk-free rate, sample standard deviation (n − 1), annualized by √periods_per_year.
+- **CAGR:** ACT/365, `(last / first) ** (1 / years) − 1`.
+- **Max drawdown:** the largest fall from the running peak, as a fraction of that peak.
+
+```python
+from fundingkit import pnl
+
+position = {
+    "perp": {"quantity": -1.0, "entryPrice": 100_000.0, "exitPrice": 101_000.0,
+             "entryReference": 100_010.0, "exitReference": 100_990.0},
+    "hedge": {"quantity": 1.0, "entryPrice": 99_950.0, "exitPrice": 100_960.0},
+    "funding": 120.0,
+    "fees": 45.0,
+}
+print(pnl.attribute(position))
+
+curve = pnl.equity_curve(10_000.0, 0, [
+    {"timestamp": 86_400_000, "amount": 50.0},
+    {"timestamp": 172_800_000, "amount": -20.0},
+    {"timestamp": 259_200_000, "amount": 80.0},
+])
+print(curve)
+print(pnl.max_drawdown(curve))
+print(pnl.metrics(curve, 365))
+```
+
+Output:
+
+```text
+{'funding': 120.0, 'fees': -45.0, 'basis': 30.0, 'pricePerp': 0.0, 'priceHedge': 0.0, 'slippage': -20.0, 'total': 85.0}
+[{'timestamp': 0, 'equity': 10000.0}, {'timestamp': 86400000, 'equity': 10050.0}, {'timestamp': 172800000, 'equity': 10030.0}, {'timestamp': 259200000, 'equity': 10110.0}]
+0.0019900497512437276
+{'sharpe': 13.67521681760672, 'cagr': 2.7849248726890896, 'maxDrawdown': 0.0019900497512437276}
+```
+
+---
+
+Source: https://xtley001.github.io/fundingkit/data/adapters.md
+
+# Venue adapters
+
+`fundingkit.data` (Python, extra `data`) and `fundingkit-data` (npm) read public funding data from five venues and return records of one schema: `venue`, `symbol`, `base`, `quote`, `rate`, `intervalMs`, `timestamp`, `predicted`, plus `markPrice`, `indexPrice`, `premium` and `nextFundingTime` when the venue sends them. `rate` is a decimal per `intervalMs`, so `Rate(rate, intervalMs)` is always correct.
+
+Each adapter has three calls:
+
+| Call | Returns |
+|---|---|
+| `current_rates(symbol=None)` / `currentRates(symbol?)` | The predicted rate for the next settlement, for one symbol or every active perp. |
+| `history(symbol, start, end)` | Settled rates in `[start, end)`, UTC epoch milliseconds, oldest first, without duplicates. |
+| `stream(symbol)` | An async iterator of predicted-rate records from the venue's WebSocket. |
+
+No API key is needed. Pass `request=` to supply your own transport, for example a cache, a proxy or a recording as below.
+
+```python
+import json
+from pathlib import Path
+
+import fundingkit as fk
+
+# A recorded Hyperliquid response (24 hourly BTC settlements) stands in for the network.
+# Drop `request=` to call the venue's public API.
+tape = json.loads(Path("fixtures/data/hyperliquid.json").read_text())
+
+
+def request(path, body=None, **params):
+    print("request", path, body["type"], body["coin"])
+    return tape["history"]
+
+
+hl = fk.data.adapter("hyperliquid", request=request)
+rows = hl.history("BTC", tape["start"], tape["end"])
+print(len(rows))
+first = rows[0]
+print(first.venue, first.symbol, first.rate, first.interval_ms, first.predicted, first.premium)
+
+# Every row converts to a Rate that keeps its interval.
+mean = sum(fk.to_interval(fk.Rate(r.rate, r.interval_ms), "1h").value for r in rows) / len(rows)
+print(round(fk.annualize(fk.Rate(mean, "1h"), "simple"), 6))
+```
+
+Output:
+
+```text
+request /info fundingHistory BTC
+24
+hyperliquid BTC 8.6497e-06 3600000 False -0.0004308022
+0.061998
+```
+
+```js
+import { readFileSync } from 'node:fs'
+import { adapter, KEEPALIVE } from 'fundingkit-data'
+
+// A recorded Hyperliquid response stands in for the network.
+// Drop `request` to call the venue's public API.
+const tape = JSON.parse(readFileSync('fixtures/data/hyperliquid.json', 'utf8'))
+const request = async (path, body) => { console.log('request', path, body.type, body.coin); return tape.history }
+
+const hl = adapter('hyperliquid', { request })
+const rows = await hl.history('BTC', tape.start, tape.end)
+console.log(rows.length, rows[0])
+
+// Which venues need an application-level ping to keep a stream open:
+console.log(Object.keys(KEEPALIVE).sort())
+```
+
+Output:
+
+```text
+request /info fundingHistory BTC
+24 {
+  venue: 'hyperliquid',
+  symbol: 'BTC',
+  base: 'BTC',
+  quote: 'USD',
+  rate: 0.0000086497,
+  intervalMs: 3600000,
+  timestamp: 1796882400031,
+  predicted: false,
+  premium: -0.0004308022
+}
+[ 'bybit', 'hyperliquid', 'okx' ]
+```
+
+## History paging
+
+Venues cap rows per request, so `history` pages until the window is covered:
+
+| Venue | Endpoint | Page | Cursor |
+|---|---|---|---|
+| Hyperliquid | `POST /info` `fundingHistory` | 48 hours per request | forward from `start` |
+| Binance | `/fapi/v1/fundingRate` (USDⓈ-M), `/dapi/v1/fundingRate` (COIN-M, symbols ending `_PERP`) | 100 rows | backward by `endTime` |
+| Bybit | `/v5/market/funding/history` (`linear` or `inverse`) | 200 rows | backward by `endTime` |
+| OKX | `/api/v5/public/funding-rate-history` | 100 rows | backward by `after` |
+| dYdX | `/v4/historicalFunding/{ticker}` | 100 rows | backward by `effectiveBeforeOrAt` |
+
+Settlement payloads on Binance, Bybit and OKX carry no interval. The adapter infers each row's interval from the spacing to the previous settlement, rounded to the minute, so a symbol that moved from 8h to 4h settlements is read correctly on both sides of the change. A venue's first-ever settlement takes the spacing to the next one. OKX history uses `realizedRate`, the rate actually paid.
+
+## Streams and keepalives
+
+| Venue | Channel | Keepalive |
+|---|---|---|
+| Hyperliquid | `activeAssetCtx` | `{"method":"ping"}` every 50 s |
+| Binance | `<symbol>@markPrice@1s` | protocol-level ping, answered by the client |
+| Bybit | `tickers.<symbol>` (`stream.bybit.com`, falling back to `stream.bytick.com`) | `{"op":"ping"}` every 20 s |
+| OKX | `funding-rate` | text `ping` every 25 s (OKX closes idle sockets after 30 s) |
+| dYdX | `v4_markets` | protocol-level ping, answered by the client |
+
+Streams reconnect after a dropped socket, with backoff from 1 s doubling to 30 s. Venue error frames are raised, not retried. The keepalive table is exported as `KEEPALIVE`.
+
+REST calls retry up to four times with backoff, rotating hosts where a venue has more than one (Bybit: `api.bybit.com`, `api.bytick.com`).
+
+---
+
+Source: https://xtley001.github.io/fundingkit/data/ccxt.md
+
+# ccxt bridge
+
+`from_ccxt(exchange)` (Python) and `fromCcxt(exchange)` (`fundingkit-data`) wrap a ccxt exchange object. They expose the same `current_rates` and `history` calls as the [venue adapters](adapters.md) and return the same records.
+
+ccxt reports `fundingRate` without always saying per which interval. The bridge uses the market's interval when ccxt provides it. Otherwise it infers the interval from the spacing of settled history, the same way the adapters do. ccxt is a peer dependency and is not installed with fundingkit.
+
+```python
+import json
+from pathlib import Path
+
+from fundingkit.data import from_ccxt
+
+# A recorded ccxt.binanceusdm() session. With ccxt installed, pass the real exchange instead:
+#   import ccxt; bridge = from_ccxt(ccxt.binanceusdm())
+tape = json.loads(Path("fixtures/ccxt/binance.json").read_text())
+
+
+class Recorded:
+    id = "binance"
+
+    def market(self, symbol):
+        return tape["market"]
+
+    def fetch_funding_rate(self, symbol):
+        return tape["current"]
+
+    def fetch_funding_rates(self):
+        return tape["bulk"]
+
+    def fetch_funding_rate_history(self, symbol, since=None, limit=100):
+        rows = tape["history"]
+        return rows[-limit:] if since is None else [x for x in rows if x["timestamp"] >= since][:limit]
+
+
+bridge = from_ccxt(Recorded())
+(now,) = bridge.current_rates("BTC/USDT:USDT")
+print(now.venue, now.symbol, now.rate, now.interval_ms, now.predicted)
+h = tape["history"]
+rows = bridge.history("BTC/USDT:USDT", h[1]["timestamp"], h[-1]["timestamp"])
+print(len(rows), rows[0].interval_ms, rows[0].predicted)
+```
+
+Output:
+
+```text
+binance BTCUSDT 1.059e-05 28800000 True
+6 28800000 False
+```
+
+The recording is a real `ccxt.binanceusdm()` session (ccxt 4.5.97) in `fixtures/ccxt/`.
+
+---
+
+Source: https://xtley001.github.io/fundingkit/data/datasets.md
+
+# Datasets
+
+`fundingkit.datasets.load(venue, symbol, start=, end=, source=, manifest_sha256=, cache=)` reads settled funding rows from a dataset release (Python, extra `datasets`: `pip install "fundingkit[datasets]"`).
+
+- **Release layout.** A `manifest.json` listing monthly partitions `<venue>/<YYYY-MM>.parquet`, each with its SHA-256.
+- **Pinning.** You pass the manifest's SHA-256. The manifest is verified against it, then every partition against the manifest. A mismatch raises `ValueError`; nothing unverified is returned.
+- **Source.** A local directory or an `https://` release URL. Defaults come from `FUNDINGKIT_DATASET_SOURCE` and `FUNDINGKIT_MANIFEST_SHA256`.
+- **Cache.** Verified files are stored by hash in `cache` (default `~/.cache/fundingkit`, or `FUNDINGKIT_DATASET_CACHE`), so a release is downloaded once and shared across versions. A corrupted cache entry fails verification and is fetched again.
+- **Selection.** `symbol` matches the native symbol or the base asset. Only partitions overlapping `[start, end)` are read.
+
+```python
+import hashlib
+import tempfile
+from pathlib import Path
+
+from fundingkit import datasets
+
+# A release is a manifest.json plus monthly parquet partitions, each pinned by SHA-256.
+# `source` is a directory or an https:// release URL; the pin is the manifest's SHA-256.
+source = Path("fixtures/datasets")
+pin = hashlib.sha256((source / "manifest.json").read_bytes()).hexdigest()
+
+with tempfile.TemporaryDirectory() as cache:
+    rows = datasets.load(
+        "binance", "BTC",
+        start=1796889600001, end=1796947200000,  # [start, end) in UTC epoch ms
+        source=source, manifest_sha256=pin, cache=cache,
+    )
+    for r in rows:
+        print(r.symbol, r.timestamp, r.rate, r.interval_ms)
+    # The cache now holds the manifest and the partition, each named by its SHA-256.
+    print(len(list(Path(cache).iterdir())), pin in {p.name for p in Path(cache).iterdir()})
+```
+
+Output:
+
+```text
+BTCUSDT 1796889600001 3.093e-05 28800000
+BTCUSDT 1796918400001 -1.01e-06 28800000
+2 True
+```
+
+---
+
+Source: https://xtley001.github.io/fundingkit/venues/index.md
+
+# Venues
+
+Each page states the venue's funding formula, settlement interval, clamps and caps as fundingkit implements them. It cites the venue's documentation and the date it was verified. `fundingkit.venues.<venue>.funding_rate(premium, terms)` computes a settlement from its premium; `predict_next(...)` estimates the next one from premium samples.
+
+| Venue | Settlement | Page |
+|---|---|---|
+| Hyperliquid | hourly | [Hyperliquid](hyperliquid.md) |
+| Binance | 8h by default; shorter on some symbols | [Binance](binance.md) |
+| Bybit | 8h by default; per symbol `fundingIntervalHour` | [Bybit](bybit.md) |
+| OKX | 8h by default; 1h, 2h or 4h on some instruments | [OKX](okx.md) |
+| dYdX | hourly | [dYdX](dydx.md) |
+
+---
+
+Source: https://xtley001.github.io/fundingkit/venues/hyperliquid.md
+
+# hyperliquid funding
+
+Official documentation checked 2026-12-11. [Funding mechanism](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/funding)
+
+> Funding Rate (F) = Average Premium Index (P) + clamp (interest rate - Premium Index (P), -0.0005, 0.0005)
+
+The ordinary perpetual uses five-second impact-price premiums averaged over an hour. The eight-hour formula uses 0.0001 interest and pays one eighth per hour. The current published hourly cap is 0.005. HIP-3 computes premium from the midpoint of the two impact prices relative to the oracle and allows deployer-configured interest and multipliers. The BTC history cassette checks the ordinary settlement layer only. [Deployer parameters](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-3-deployer-actions)
+
+Rates and premiums are decimal fractions. Positive funding means longs pay shorts. Caps and floors are fractions per explicit settlement interval. A prediction uses only observations available by the requested time.
+
+## Verification (2026-12-11)
+
+- **Formula, interest, cadence, cap:** checked against the funding page: ±0.0005 clamp, 0.01% per 8h interest paid as one eighth per hour, five-second premium samples averaged over the hour, cap 0.5% per hour for every asset.
+- **Recorded settlements:** 25 BTC `fundingHistory` rows reproduce the venue's rate from its recorded premium within 1e-10 (the venue rounds its published rate). HIP-3: `xyz:SP500` and `para:10Y` settlements reproduce with each dex's recorded multiplier, interest and clamp from `perpDexs`.
+- **HIP-3 defaults:** the deployer page gives a default clamp of 0.0003, not the 0.0005 used by ordinary perps. Pass the dex's own settings (`Adjustment`); the default `Adjustment` is for ordinary perps only.
+- **Not covered:** the page says the premium is "averaged" without naming the weighting. The predictor uses a simple mean; recorded hourly aggregates cannot distinguish weightings. Whether the 0.5%/h cap also binds HIP-3 dexes is not stated.
+
+---
+
+Source: https://xtley001.github.io/fundingkit/venues/binance.md
+
+# binance funding
+
+Official documentation checked 2026-12-11. [Funding mechanism](https://www.binance.com/en/support/faq/detail/360033525031)
+
+> For symbols of which the funding interval is 1 hour, the average premium index is equally weighted.
+
+For standard USDⓈ-M perpetuals, compute P from five-second samples. Weight samples 1 through n in chronological order except for the one-hour rule above. Add the interest adjustment bounded at ±0.0005, multiply by interval hours / 8, then bound by settlement limits. Use symbol-specific interest, interval and limits effective at settlement. A rolling venue indication can include samples from before the current interval. The predictor estimates the interval from its observed prefix. Special products can require session-specific premium adjustments.
+
+Rates and premiums are decimal fractions. Positive funding means longs pay shorts. Caps and floors are fractions per explicit settlement interval. A prediction uses only observations available by the requested time.
+
+## Verification (2026-12-11)
+
+- **Formula:** checked against the FAQ (updated 2026-03-06): [P + clamp(I − P, ±0.05%)] / (8/N), five-second premium samples (12 per minute), weights 1..n for intervals above 1h and equal weights for 1h symbols, interest 0.01% per 8h for most symbols (0% for some, e.g. BNBUSDT, ETHBTC), limits applied after scaling (cap/floor ±0.75 × MMR for listed majors, ±2% otherwise, from `fundingInfo`).
+- **Recorded settlements:** 21 settlements proven exactly with the envelope method on 8h and 4h symbols (every five-second sample lies between its minute candle's low and high, so the chronologically weighted lows and highs bound P; both bounds give the recorded rate). 4h symbols settle at 0.00005 = 0.0001 × 4/8, confirming the scaling and that interest is quoted per 8h. BNBUSDT confirms zero-interest symbols.
+- **Window:** the FAQ's 09:00 example describes a rolling eight-hour window while its step 3 uses the funding period. The settlement cases here use the funding period (previous settlement to this one) and prove out under it; a rolling window was not tested.
+- **Not covered:** 1h symbols (equal weights) and capped settlements. No 1h symbol was on the interest plateau when recorded, and minute candles are too wide to prove an off-plateau rate.
+
+---
+
+Source: https://xtley001.github.io/fundingkit/venues/bybit.md
+
+# bybit funding
+
+Official documentation checked 2026-12-11. [Funding mechanism](https://www.bybit.com/en/help-center/article/Introduction-to-Funding-Rate)
+
+> Funding Rate (F) = clamp [(Average Premium Index (P) + clamp (Interest Rate (I) − Average Premium Index (P), 0.05%, -0.05%)) × (8/N), Funding Rate Upper Limit, Funding Rate Lower Limit]
+
+N is the settlement interval in hours. The page's "× (8/N)" is applied by the venue as × N/8 (see Verification). Weight minute premiums by chronological position. Interest is quoted per eight hours and the limits apply after scaling. Normal limits are min((IMR − MMR) × 0.75, MMR); the venue may change the 0.75 factor (0.5–1) and switch a symbol to hourly settlement after a limit is hit, so fetch effective symbol terms.
+
+Rates and premiums are decimal fractions. Positive funding means longs pay shorts. Caps and floors are fractions per explicit settlement interval. A prediction uses only observations available by the requested time.
+
+## Verification (2026-12-11)
+
+- **Formula:** checked against the help page (last updated 2026-11-24): ±0.05% clamp, eight-hour interest 0.01% (0% for some pairs such as USDCUSDT), minute premiums weighted 1..n, limits applied after scaling.
+- **Scaling direction:** the help page writes the factor as × (8/N). Recorded settlements show the venue applies **N/8**: three 4h symbols on the interest plateau settled at exactly 0.00005 = 0.0001 × 4/8 (× 8/4 would give 0.0002). The implementation uses N/8.
+- **Recorded settlements:** BTCUSDT 8h and three 4h symbols are proven exactly with the envelope method (every minute sample lies between its candle's low and high; the formula is monotone in the premium, so equal outputs at both envelopes prove the rate).
+- **Not covered:** a settlement off the interest plateau and a capped settlement. Minute candles are too wide to prove those.
+
+---
+
+Source: https://xtley001.github.io/fundingkit/venues/okx.md
+
+# okx funding
+
+Official documentation checked 2026-12-11. [Funding mechanism](https://www.okx.com/en-sg/help/perps-funding-fee-mechanism)
+
+> ( Average premium index + clamp ( Interest rate − Average premium index, 0.05%, −0.05% ) ) / ( 8 / N )
+
+Weight successive minute premiums by 1 through n. Add the adjustment bounded at ±0.0005 using eight-hour interest (normally 0.0001). Divide by 8/N, then limit the result to the settlement floor and cap. N is the effective interval in hours (1, 2, 4 or 8). The preceding minute's calculation applies at assessment. Historical data spanning a rule change needs the formula and limits effective at the time.
+
+Rates and premiums are decimal fractions. Positive funding means longs pay shorts. Caps and floors are fractions per explicit settlement interval. A prediction uses only observations available by the requested time.
+
+## Verification (2026-12-11)
+
+- **Formula:** checked against the help page: clamp(P + clamp(I − P, ±0.05%)) / (8/N), interest fixed at 0.01% for every interval, N ∈ {1, 2, 4, 8}, minute premiums weighted 1..n over the last settlement interval.
+- **Recorded settlements:** one BTC-USDT-SWAP 8h settlement is reproduced from its complete 480-minute premium history to 1e-15, off the plateau (0.0000224…). This exercises the weighting, the clamp and the scaling together.
+- **Not covered:** 1h/2h/4h symbols and capped settlements have no recorded case yet.
+
+---
+
+Source: https://xtley001.github.io/fundingkit/venues/dydx.md
+
+# dydx funding
+
+Official documentation checked 2026-12-11. [Funding mechanism](https://help.dydx.trade/en/articles/166992-default-funding-rates-on-dydx)
+
+> Funding Rate = (Premium Component / 8) + Interest Rate Component
+
+Use the arithmetic mean of the funding-sample epochs in an hour. Each input is the chain-accepted premium sample after vote aggregation. Interest here is hourly. The documented default eight-hour cap is six times the initial-minus-maintenance margin fraction. Governance can change sample clamps, epoch lengths and tier parameters. Indexer historicalFunding provides the realized rate and oracle price. It omits the votes and the accepted sample sequence. Chain integer rounding and missing-vote handling require chain data.
+
+Rates and premiums are decimal fractions. Positive funding means longs pay shorts. Caps and floors are fractions per explicit settlement interval. A prediction uses only observations available by the requested time.
+
+## Verification (2026-12-11)
+
+- **Formula:** checked against the help article (dated 2026-04-23): rate = premium/8 + interest, interest 0% by default, one sample per minute (median of block votes), hourly simple average of the 60 samples, hourly payment. The 8-hour cap is 600% × (IMF − MMF); pass it per hour (÷ 8) as `cap`/`floor`.
+- **Recorded settlements:** one BTC-USD settlement is reproduced exactly from the 60 premium samples read from chain state at the block before settlement, with governance terms (clamp factor, liquidity tier) read at the same height.
+- **Integer aggregation:** samples are integer ppm and the mean truncates toward zero (chain `AvgInt32`); the help article does not describe this, the recorded settlement confirms it.
+- **Ambiguity in the article:** it also says the rate is "simply the one-hour premium" for markets without interest, which conflicts with its own /8 formula. The recorded settlement matches premium/8.
+
+---
+
+Source: https://xtley001.github.io/fundingkit/questions/index.md
+
+# Questions
+
+Every number on these pages comes from the output of the example shown with it. CI runs each example against the built library and fails if a number in the text is not in that output.
+
+**Funding formulas by venue**
+
+- [How is funding calculated on Hyperliquid?](funding-hyperliquid.md)
+- [How is funding calculated on Binance?](funding-binance.md)
+- [How is funding calculated on Bybit?](funding-bybit.md)
+- [How is funding calculated on OKX?](funding-okx.md)
+- [How is funding calculated on dYdX?](funding-dydx.md)
+
+**Rates and trades**
+
+- [How do I convert a funding rate to APR or APY?](apr-apy.md)
+- [How do I compare 8h and 1h funding rates?](8h-vs-1h.md)
+- [Cash-and-carry or cross-exchange funding arbitrage?](carry-vs-cross-exchange.md)
+- [How long until a funding trade breaks even after fees?](breakeven.md)
+- [Can I predict the next funding rate from the premium index?](predict-next-rate.md)
+- [What is the liquidation price of a short perp hedged with spot?](liquidation-hedged-short.md)
+
+---
+
+Source: https://xtley001.github.io/fundingkit/questions/funding-hyperliquid.md
+
+# How is funding calculated on Hyperliquid?
+
+Hyperliquid settles funding **every hour**. The rate uses the 8-hour formula `F = P + clamp(I − P, −0.05%, +0.05%)` with interest `I = 0.01%` per 8 hours, and pays one eighth of it each hour. `P` is the average over the hour of premium samples taken every five seconds. The hourly rate is capped at `±0.5%`.
+
+Positive funding means longs pay shorts. A short position of notional `N` receives `rate × N` at each settlement; a long pays it.
+
+fundingkit implements this rule as `fundingkit.venues.hyperliquid.funding_rate(premium, terms)`. `premium` is the interval's averaged premium index. `terms` holds the interval, the 8-hour interest, and the floor and cap for that symbol.
+
+```python
+import fundingkit as fk
+
+# Hyperliquid settlement terms: interval, interest per 8h, floor and cap per interval.
+# Floor and cap here are example values; read each symbol's effective terms from the venue.
+terms = fk.FundingTerms("1h", 0.0001, -0.005, 0.005, multiplier=1.0, damper=0.0005)
+pct = lambda x: f"{x * 100:g}%"
+print(f"inputs: interest {pct(0.0001)} per 8h, clamp band ±{pct(0.0005)}, example cap ±{pct(0.005)} per 1h")
+venue = fk.venues.hyperliquid
+
+# P is the interval's averaged premium index, as the venue publishes it.
+for premium in (0.0, 0.0003, -0.0012, 0.02):
+    rate = venue.funding_rate(premium, terms)
+    hourly = fk.to_interval(rate, "1h")
+    pay = rate.value * 10_000
+    print(f"P={premium:+.4%}  rate={rate.value:+.6%} per {rate.interval}  per 1h={hourly.value:+.6%}  "
+          f"short $10,000 receives ${pay:+.4f} per settlement")
+```
+
+Output:
+
+```text
+inputs: interest 0.01% per 8h, clamp band ±0.05%, example cap ±0.5% per 1h
+P=+0.0000%  rate=+0.001250% per 1h  per 1h=+0.001250%  short $10,000 receives $+0.1250 per settlement
+P=+0.0300%  rate=+0.001250% per 1h  per 1h=+0.001250%  short $10,000 receives $+0.1250 per settlement
+P=-0.1200%  rate=-0.008750% per 1h  per 1h=-0.008750%  short $10,000 receives $-0.8750 per settlement
+P=+2.0000%  rate=+0.243750% per 1h  per 1h=+0.243750%  short $10,000 receives $+24.3750 per settlement
+```
+
+With the premium anywhere inside the band, funding is the interest rate alone: 0.001250% per hour, which is $0.1250 per hour on $10,000. A premium of −0.1200% gives −0.008750% per hour, so shorts pay.
+
+Source, verification date and recorded settlements that fundingkit reproduces: [Hyperliquid funding](../venues/hyperliquid.md). To compare this rate with another venue's, see [8h vs 1h funding](8h-vs-1h.md).
+
+---
+
+Source: https://xtley001.github.io/fundingkit/questions/funding-binance.md
+
+# How is funding calculated on Binance?
+
+Binance settles most USDⓈ-M perpetuals **every 8 hours**; some symbols settle every 4, 2 or 1 hours. The rate is `F = clamp(P + clamp(I − P, −0.05%, +0.05%)) × (interval hours / 8)`, bounded by the symbol's floor and cap. Interest `I` is usually `0.01%` per 8 hours. `P` is a time-weighted average of five-second premium samples, with later samples weighted more, except on 1-hour symbols, where samples are equally weighted.
+
+Positive funding means longs pay shorts. A short position of notional `N` receives `rate × N` at each settlement; a long pays it.
+
+fundingkit implements this rule as `fundingkit.venues.binance.funding_rate(premium, terms)`. `premium` is the interval's averaged premium index. `terms` holds the interval, the 8-hour interest, and the floor and cap for that symbol.
+
+```python
+import fundingkit as fk
+
+# Binance settlement terms: interval, interest per 8h, floor and cap per interval.
+# Floor and cap here are example values; read each symbol's effective terms from the venue.
+terms = fk.FundingTerms("8h", 0.0001, -0.02, 0.02)
+pct = lambda x: f"{x * 100:g}%"
+print(f"inputs: interest {pct(0.0001)} per 8h, clamp band ±{pct(0.0005)}, example cap ±{pct(0.02)} per 8h")
+venue = fk.venues.binance
+
+# P is the interval's averaged premium index, as the venue publishes it.
+for premium in (0.0, 0.0003, -0.0012, 0.02):
+    rate = venue.funding_rate(premium, terms)
+    hourly = fk.to_interval(rate, "1h")
+    pay = rate.value * 10_000
+    print(f"P={premium:+.4%}  rate={rate.value:+.6%} per {rate.interval}  per 1h={hourly.value:+.6%}  "
+          f"short $10,000 receives ${pay:+.4f} per settlement")
+```
+
+Output:
+
+```text
+inputs: interest 0.01% per 8h, clamp band ±0.05%, example cap ±2% per 8h
+P=+0.0000%  rate=+0.010000% per 8h  per 1h=+0.001250%  short $10,000 receives $+1.0000 per settlement
+P=+0.0300%  rate=+0.010000% per 8h  per 1h=+0.001250%  short $10,000 receives $+1.0000 per settlement
+P=-0.1200%  rate=-0.070000% per 8h  per 1h=-0.008750%  short $10,000 receives $-7.0000 per settlement
+P=+2.0000%  rate=+1.950000% per 8h  per 1h=+0.243750%  short $10,000 receives $+195.0000 per settlement
+```
+
+Inside the band the rate is 0.010000% per 8h, which is $1.0000 per settlement on $10,000, or 0.001250% per hour. The per-hour column matches Hyperliquid's because both use the same interest rate: compare per-hour rates, never the raw numbers the venues display.
+
+Source, verification date and recorded settlements that fundingkit reproduces: [Binance funding](../venues/binance.md). To compare this rate with another venue's, see [8h vs 1h funding](8h-vs-1h.md).
+
+---
+
+Source: https://xtley001.github.io/fundingkit/questions/funding-bybit.md
+
+# How is funding calculated on Bybit?
+
+Bybit settles most perpetuals **every 8 hours**; the interval is per symbol (`fundingIntervalHour`), and a symbol can switch to hourly after hitting its limit. The rate is `F = clamp(P + clamp(I − P, −0.05%, +0.05%)) × (N / 8)` for an N-hour interval, bounded by the symbol's limits. Interest `I` is `0.01%` per 8 hours on most pairs. Minute premiums are weighted by position.
+
+Positive funding means longs pay shorts. A short position of notional `N` receives `rate × N` at each settlement; a long pays it.
+
+fundingkit implements this rule as `fundingkit.venues.bybit.funding_rate(premium, terms)`. `premium` is the interval's averaged premium index. `terms` holds the interval, the 8-hour interest, and the floor and cap for that symbol.
+
+```python
+import fundingkit as fk
+
+# Bybit settlement terms: interval, interest per 8h, floor and cap per interval.
+# Floor and cap here are example values; read each symbol's effective terms from the venue.
+terms = fk.FundingTerms("8h", 0.0001, -0.00333, 0.00333)
+pct = lambda x: f"{x * 100:g}%"
+print(f"inputs: interest {pct(0.0001)} per 8h, clamp band ±{pct(0.0005)}, example cap ±{pct(0.00333)} per 8h")
+venue = fk.venues.bybit
+
+# P is the interval's averaged premium index, as the venue publishes it.
+for premium in (0.0, 0.0003, -0.0012, 0.02):
+    rate = venue.funding_rate(premium, terms)
+    hourly = fk.to_interval(rate, "1h")
+    pay = rate.value * 10_000
+    print(f"P={premium:+.4%}  rate={rate.value:+.6%} per {rate.interval}  per 1h={hourly.value:+.6%}  "
+          f"short $10,000 receives ${pay:+.4f} per settlement")
+```
+
+Output:
+
+```text
+inputs: interest 0.01% per 8h, clamp band ±0.05%, example cap ±0.333% per 8h
+P=+0.0000%  rate=+0.010000% per 8h  per 1h=+0.001250%  short $10,000 receives $+1.0000 per settlement
+P=+0.0300%  rate=+0.010000% per 8h  per 1h=+0.001250%  short $10,000 receives $+1.0000 per settlement
+P=-0.1200%  rate=-0.070000% per 8h  per 1h=-0.008750%  short $10,000 receives $-7.0000 per settlement
+P=+2.0000%  rate=+0.333000% per 8h  per 1h=+0.041625%  short $10,000 receives $+33.3000 per settlement
+```
+
+Inside the band the rate is 0.010000% per 8h. At a 2.0000% premium the example cap of 0.333000% per 8h binds; the real limit is derived from the symbol's margin tiers, so read it from the venue.
+
+Source, verification date and recorded settlements that fundingkit reproduces: [Bybit funding](../venues/bybit.md). To compare this rate with another venue's, see [8h vs 1h funding](8h-vs-1h.md).
+
+---
+
+Source: https://xtley001.github.io/fundingkit/questions/funding-okx.md
+
+# How is funding calculated on OKX?
+
+OKX settles most perpetual swaps **every 8 hours**; some instruments settle every 1, 2 or 4 hours. The rate is `F = (P + clamp(I − P, −0.05%, +0.05%)) / (8 / N)` for an N-hour interval, limited by the instrument's floor and cap. Interest `I` is `0.01%` per 8 hours. Minute premiums are weighted 1 through n over the interval.
+
+Positive funding means longs pay shorts. A short position of notional `N` receives `rate × N` at each settlement; a long pays it.
+
+fundingkit implements this rule as `fundingkit.venues.okx.funding_rate(premium, terms)`. `premium` is the interval's averaged premium index. `terms` holds the interval, the 8-hour interest, and the floor and cap for that symbol.
+
+```python
+import fundingkit as fk
+
+# OKX settlement terms: interval, interest per 8h, floor and cap per interval.
+# Floor and cap here are example values; read each symbol's effective terms from the venue.
+terms = fk.FundingTerms("8h", 0.0001, -0.00375, 0.00375)
+pct = lambda x: f"{x * 100:g}%"
+print(f"inputs: interest {pct(0.0001)} per 8h, clamp band ±{pct(0.0005)}, example cap ±{pct(0.00375)} per 8h")
+venue = fk.venues.okx
+
+# P is the interval's averaged premium index, as the venue publishes it.
+for premium in (0.0, 0.0003, -0.0012, 0.02):
+    rate = venue.funding_rate(premium, terms)
+    hourly = fk.to_interval(rate, "1h")
+    pay = rate.value * 10_000
+    print(f"P={premium:+.4%}  rate={rate.value:+.6%} per {rate.interval}  per 1h={hourly.value:+.6%}  "
+          f"short $10,000 receives ${pay:+.4f} per settlement")
+```
+
+Output:
+
+```text
+inputs: interest 0.01% per 8h, clamp band ±0.05%, example cap ±0.375% per 8h
+P=+0.0000%  rate=+0.010000% per 8h  per 1h=+0.001250%  short $10,000 receives $+1.0000 per settlement
+P=+0.0300%  rate=+0.010000% per 8h  per 1h=+0.001250%  short $10,000 receives $+1.0000 per settlement
+P=-0.1200%  rate=-0.070000% per 8h  per 1h=-0.008750%  short $10,000 receives $-7.0000 per settlement
+P=+2.0000%  rate=+0.375000% per 8h  per 1h=+0.046875%  short $10,000 receives $+37.5000 per settlement
+```
+
+Inside the band the rate is 0.010000% per 8h. With a 2.0000% premium the example cap of 0.375000% per 8h binds.
+
+Source, verification date and recorded settlements that fundingkit reproduces: [OKX funding](../venues/okx.md). To compare this rate with another venue's, see [8h vs 1h funding](8h-vs-1h.md).
+
+---
+
+Source: https://xtley001.github.io/fundingkit/questions/funding-dydx.md
+
+# How is funding calculated on dYdX?
+
+dYdX v4 settles funding **every hour**. The rate is `F = P / 8 + I`, where `P` is the mean of the hour's accepted premium samples and the interest `I` is hourly (zero by default). The 8-hour cap is set per market from its margin parameters.
+
+Positive funding means longs pay shorts. A short position of notional `N` receives `rate × N` at each settlement; a long pays it.
+
+fundingkit implements this rule as `fundingkit.venues.dydx.funding_rate(premium, terms)`. `premium` is the interval's averaged premium index. `terms` holds the interval, the 8-hour interest, and the floor and cap for that symbol.
+
+```python
+import fundingkit as fk
+
+# dYdX settlement terms: interval, interest per 8h, floor and cap per interval.
+# Floor and cap here are example values; read each symbol's effective terms from the venue.
+terms = fk.FundingTerms("1h", 0.0, -0.006, 0.006)
+pct = lambda x: f"{x * 100:g}%"
+print(f"inputs: interest {pct(0.0)} per hour, premium / 8, example cap ±{pct(0.006)} per 1h")
+venue = fk.venues.dydx
+
+# P is the interval's averaged premium index, as the venue publishes it.
+for premium in (0.0, 0.0003, -0.0012, 0.02):
+    rate = venue.funding_rate(premium, terms)
+    hourly = fk.to_interval(rate, "1h")
+    pay = rate.value * 10_000
+    print(f"P={premium:+.4%}  rate={rate.value:+.6%} per {rate.interval}  per 1h={hourly.value:+.6%}  "
+          f"short $10,000 receives ${pay:+.4f} per settlement")
+```
+
+Output:
+
+```text
+inputs: interest 0% per hour, premium / 8, example cap ±0.6% per 1h
+P=+0.0000%  rate=+0.000000% per 1h  per 1h=+0.000000%  short $10,000 receives $+0.0000 per settlement
+P=+0.0300%  rate=+0.003750% per 1h  per 1h=+0.003750%  short $10,000 receives $+0.3750 per settlement
+P=-0.1200%  rate=-0.015000% per 1h  per 1h=-0.015000%  short $10,000 receives $-1.5000 per settlement
+P=+2.0000%  rate=+0.250000% per 1h  per 1h=+0.250000%  short $10,000 receives $+25.0000 per settlement
+```
+
+With zero interest there is no baseline: a 0.0300% premium gives 0.003750% per hour, and a −0.1200% premium gives −0.015000% per hour, so shorts pay.
+
+Source, verification date and recorded settlements that fundingkit reproduces: [dYdX funding](../venues/dydx.md). To compare this rate with another venue's, see [8h vs 1h funding](8h-vs-1h.md).
+
+---
+
+Source: https://xtley001.github.io/fundingkit/questions/apr-apy.md
+
+# How do I convert a funding rate to APR or APY?
+
+A funding rate is meaningless without its interval. First fix the interval, then annualize:
+
+- **APR (simple)** `= rate × intervals per year`. Venues display this.
+- **APY (compound)** `= (1 + rate) ^ intervals per year − 1`. This assumes every payment is reinvested at the same rate.
+
+A year is 365 days in both: `1,095` 8-hour periods, `8,760` hours.
+
+```python
+import fundingkit as fk
+
+# A rate of 0.01% paid every 8 hours.
+rate = fk.normalize(0.01, "percent", "8h")
+
+print(f"input: {rate.value:.2%} per {rate.interval}")
+apr = fk.annualize(rate, "simple")    # what venues display: rate x periods per year
+apy = fk.annualize(rate, "compound")  # if each payment were reinvested
+print(f"APR {apr:.4%}  APY {apy:.4%}")
+
+# The same funding quoted hourly gives the same APR but a slightly higher APY.
+hourly = fk.to_interval(rate, "1h")
+print(f"per hour {hourly.value:.6%}  APR {fk.annualize(hourly, 'simple'):.4%}  APY {fk.annualize(hourly, 'compound'):.4%}")
+
+# And back: what per-8h rate is a 20% APR?
+print(f"20% APR = {fk.deannualize(0.20, 'simple', '8h').value:.6%} per 8h")
+```
+
+Output:
+
+```text
+input: 0.01% per 8h
+APR 10.9500%  APY 11.5714%
+per hour 0.001250%  APR 10.9500%  APY 11.5719%
+20% APR = 0.018265% per 8h
+```
+
+The same funding gives the same APR at any quoting interval, but APY grows slightly with more frequent compounding: 11.5719% hourly against 11.5714% per 8 hours. fundingkit makes you name the method, `annualize(rate, "simple")` or `annualize(rate, "compound")`, so an APR is never shown as an APY.
+
+Funding changes every interval, so an annualized number is a rate, not a forecast. For a realized number over a history of different rates, use `annualize_history`; see [rates and intervals](../core.md).
+
+---
+
+Source: https://xtley001.github.io/fundingkit/questions/8h-vs-1h.md
+
+# How do I compare 8h and 1h funding rates?
+
+Binance, Bybit and OKX display funding per 8 hours on most symbols. Hyperliquid and dYdX display it per hour. Comparing the displayed numbers directly is off by a factor of 8.
+
+Bring both to one interval, either per hour, per 8 hours or annualized, and then compare:
+
+```python
+import fundingkit as fk
+
+# Binance shows 0.0100% (per 8h). Hyperliquid shows 0.0015% (per hour).
+binance = fk.normalize(0.0100, "percent", "8h")
+hyperliquid = fk.normalize(0.0015, "percent", "1h")
+
+print("displayed: Binance 0.0100% (per 8h), Hyperliquid 0.0015% (per 1h)")
+for name, rate in (("Binance", binance), ("Hyperliquid", hyperliquid)):
+    per_hour = fk.to_interval(rate, "1h").value
+    per_8h = fk.to_interval(rate, "8h").value
+    print(f"{name:12} per 1h {per_hour:.6%}  per 8h {per_8h:.4%}  APR {fk.annualize(rate, 'simple'):.2%}")
+
+# Shorting the higher-paying perp and longing the other earns the spread.
+print(f"spread per 1h {fk.spread(hyperliquid, binance).value:.6%}")
+```
+
+Output:
+
+```text
+displayed: Binance 0.0100% (per 8h), Hyperliquid 0.0015% (per 1h)
+Binance      per 1h 0.001250%  per 8h 0.0100%  APR 10.95%
+Hyperliquid  per 1h 0.001500%  per 8h 0.0120%  APR 13.14%
+spread per 1h 0.000250%
+```
+
+0.0015% per hour looks smaller than 0.0100% but pays more: 0.0120% per 8 hours. A trade that shorts the higher-paying perp and longs the other earns the difference, 0.000250% per hour, before fees.
+
+fundingkit makes this mistake hard: a `Rate` always carries its interval, `normalize` takes the venue's displayed number together with its unit and interval, and `spread` converts both legs before subtracting. The data adapters return `intervalMs` with every row, including on symbols whose interval changed; see [venue adapters](../data/adapters.md).
+
+---
+
+Source: https://xtley001.github.io/fundingkit/questions/carry-vs-cross-exchange.md
+
+# Cash-and-carry or cross-exchange funding arbitrage?
+
+Both trades are delta-neutral and both earn funding. They differ in what they earn and what they risk.
+
+| | Cash-and-carry | Cross-exchange (perp/perp) |
+|---|---|---|
+| Legs | short perp, long spot | short perp on venue A, long perp on venue B |
+| Earns | the perp's funding rate | the spread between the two rates |
+| Capital | spot fully paid, plus perp margin | margin on both venues |
+| Main risks | perp liquidation while the spot gain sits in another account; spot depeg | either leg liquidated; the spread flips; settlement times differ between venues |
+
+```python
+import fundingkit as fk
+
+notional, hold = 10_000, "7d"
+
+# Cash-and-carry: short the Hyperliquid perp, buy the same coin spot.
+perp_rate = fk.normalize(0.0030, "percent", "1h")
+carry_cost = fk.round_trip_cost([fk.Fees(1.5, 4.5), fk.Fees(4.0, 7.0)], 0.0)
+carry = fk.net_carry(perp_rate, hold, carry_cost, notional)
+
+# Cross-exchange: short the Hyperliquid perp, long a Binance perp paying 0.0100% per 8h.
+long_rate = fk.normalize(0.0100, "percent", "8h")
+spread = fk.spread(perp_rate, long_rate)
+cross_cost = fk.round_trip_cost([fk.Fees(1.5, 4.5), fk.Fees(2.0, 5.0)], 0.0)
+cross = fk.net_carry(spread, hold, cross_cost, notional)
+
+for name, rate, cost, c in (("cash-and-carry", perp_rate, carry_cost, carry), ("cross-exchange", spread, cross_cost, cross)):
+    print(f"{name:15} earns {fk.to_interval(rate, '1h').value:.6%}/h, round trip {cost:.4%}, "
+          f"7d net ${c.net:.2f} on ${notional:,}, APR {c.apr:.2%}, break-even {fk.breakeven_hours(rate, cost):.1f} h")
+```
+
+Output:
+
+```text
+cash-and-carry  earns 0.003000%/h, round trip 0.2300%, 7d net $27.40 on $10,000, APR 14.29%, break-even 76.7 h
+cross-exchange  earns 0.001750%/h, round trip 0.1900%, 7d net $10.40 on $10,000, APR 5.42%, break-even 108.6 h
+```
+
+In this example the cash-and-carry earns the full 0.003000% per hour and nets $27.40 over 7 days. The cross-exchange trade earns only the spread, 0.001750% per hour, and nets $10.40 despite lower fees. Cross-exchange wins when the two venues' rates diverge by more than one venue's rate. That happens when one perp is crowded long and the other short.
+
+A cross-exchange trade must convert both rates to one interval before subtracting; see [8h vs 1h](8h-vs-1h.md). For the liquidation risk of the short leg, see [liquidation price of a hedged short](liquidation-hedged-short.md).
+
+---
+
+Source: https://xtley001.github.io/fundingkit/questions/breakeven.md
+
+# How long until a funding trade breaks even after fees?
+
+A hedged funding trade pays fees four times: open and close, on both legs. Funding earns back that cost over time:
+
+`break-even hours = round-trip cost / funding rate per hour`
+
+If the rate is zero or negative the trade never breaks even, and fundingkit returns `None` instead of a negative or infinite number.
+
+```python
+import fundingkit as fk
+
+# Short perp + long spot on Hyperliquid, tier-0 fees in basis points (maker, taker).
+legs = [fk.Fees(1.5, 4.5), fk.Fees(4.0, 7.0)]
+rate = fk.Rate(0.0000125, "1h")  # 0.01% per 8h, the interest baseline
+
+print(f"funding {rate.value:.6%} per hour")
+for maker_fraction in (0.0, 0.5, 1.0):
+    cost = fk.round_trip_cost(legs, maker_fraction)
+    hours = fk.breakeven_hours(rate, cost)
+    print(f"maker share {maker_fraction:.0%}: round trip {cost:.4%}, break-even {hours:.1f} h ({hours / 24:.1f} days)")
+
+# At 0.05% per 8h (five times the baseline), all taker.
+fast = fk.to_interval(fk.normalize(0.05, "percent", "8h"), "1h")
+print(f"at 0.05% per 8h: break-even {fk.breakeven_hours(fast, fk.round_trip_cost(legs, 0.0)):.1f} h")
+print("at a negative rate:", fk.breakeven_hours(fk.Rate(-0.00001, "1h"), 0.0023))
+```
+
+Output:
+
+```text
+funding 0.001250% per hour
+maker share 0%: round trip 0.2300%, break-even 184.0 h (7.7 days)
+maker share 50%: round trip 0.1700%, break-even 136.0 h (5.7 days)
+maker share 100%: round trip 0.1100%, break-even 88.0 h (3.7 days)
+at 0.05% per 8h: break-even 36.8 h
+at a negative rate: None
+```
+
+At the baseline rate a fully taker round trip of 0.2300% needs 184.0 hours. Maker fills shorten it to 88.0 hours. At 0.05% per 8 hours it takes 36.8 hours. Because rates move, a trade that only breaks even after a week is exposed to the rate falling first; see [the backtest](../backtest.md) for realized histories.
+
+`round_trip_cost(legs, maker_fraction)` takes fees in basis points per side for each leg; see [fees](../fees.md).
+
+---
+
+Source: https://xtley001.github.io/fundingkit/questions/predict-next-rate.md
+
+# Can I predict the next funding rate from the premium index?
+
+Within an interval, yes. Every venue in fundingkit settles from an average of the premium index over the interval. The samples seen so far fix part of that average. The remaining samples are unknown, and the prediction assumes nothing about them.
+
+`venues.<venue>.predict_next(samples, start_ms, now_ms, terms)` applies the venue's weighting and clamps to the samples observed from `start_ms` until `now_ms`. It uses only observations available by `now_ms`.
+
+```python
+import fundingkit as fk
+
+# Binance BTCUSDT-style terms: 8h interval, 0.01% interest per 8h, example limits.
+terms = fk.FundingTerms("8h", 0.0001, -0.02, 0.02)
+start = 0
+minute = 60_000
+
+# Premium index samples seen so far in the interval (one per minute, oldest first):
+# 3 hours of a premium rising from 0.06% to 0.12%.
+samples = [0.0006 + 0.0006 * i / 179 for i in range(180)]
+now = start + 180 * minute
+
+print(f"premium samples: {samples[0]:.2%} rising to {samples[-1]:.2%}")
+predicted = fk.venues.binance.predict_next(samples, start, now, terms)
+print(f"predicted after 3h: {predicted.value:.6%} per {predicted.interval}")
+
+# If the premium then holds at 0.12% for the remaining 5 hours:
+full = samples + [0.0012] * 300
+settled = fk.venues.binance.predict_next(full, start, start + 480 * minute, terms)
+print(f"settles at:         {settled.value:.6%} per {settled.interval}")
+print(f"APR at settlement:  {fk.annualize(settled, 'simple'):.2%}")
+```
+
+Output:
+
+```text
+premium samples: 0.06% rising to 0.12%
+predicted after 3h: 0.050000% per 8h
+settles at:         0.067178% per 8h
+APR at settlement:  73.56%
+```
+
+The early prediction is 0.050000% per 8h. Binance weights later samples more, so the 5 hours at 0.12% pull the settlement to 0.067178%, an APR of 73.56%. Venues publish their own running estimate, `lastFundingRate` or `fundingRate` in the [adapters](../data/adapters.md)' `current_rates`. It is computed the same way and changes until settlement.
+
+Predicting beyond the current interval means forecasting the premium itself, which no formula does. Treat a predicted rate as known only for the interval in progress.
+
+---
+
+Source: https://xtley001.github.io/fundingkit/questions/liquidation-hedged-short.md
+
+# What is the liquidation price of a short perp hedged with spot?
+
+A cash-and-carry trade is delta-neutral, but its two legs live in different accounts. When the price rises the spot leg gains and the short perp loses. The perp is liquidated when its own equity falls to maintenance margin, whatever the spot is worth.
+
+For a short of `q` coins at mark `M` with perp equity `E`, liquidation happens where `E − q × (price − M) = maintenance(q × price)`. fundingkit solves this with the venue's margin tiers.
+
+```python
+from fundingkit.margin import HyperliquidMargin
+
+# BTC on Hyperliquid: 40x max leverage up to 150M notional, 20x above (example table).
+btc = HyperliquidMargin([0.0, 150_000_000.0], [40.0, 20.0])
+mark, qty = 100_000.0, -1.0  # short 1 BTC perp, hedged by 1 BTC held as spot
+
+for equity in (5_000.0, 10_000.0, 25_000.0, 50_000.0):
+    price = btc.liquidation_price(mark, qty, equity)
+    distance = btc.liquidation_distance(mark, qty, equity)
+    print(f"perp equity ${equity:>9,.0f}: liquidation at ${price:,.2f} ({distance:.2%} above mark)")
+
+# The spot leg gains as price rises, but it sits in another account: it does not
+# protect the perp until it is moved. Equity needed to survive a 50% rise, 10% buffer:
+print("shock +50%, buffer 10% of maintenance")
+need = btc.required_perp_equity(mark, qty, 0.50, 0.10)
+print(f"equity to survive +50%: ${need:,.2f}; move ${btc.transfer(need, 10_000.0, 90_000.0, 0.0):,.2f} from spot")
+```
+
+Output:
+
+```text
+perp equity $    5,000: liquidation at $103,703.70 (3.70% above mark)
+perp equity $   10,000: liquidation at $108,641.98 (8.64% above mark)
+perp equity $   25,000: liquidation at $123,456.79 (23.46% above mark)
+perp equity $   50,000: liquidation at $148,148.15 (48.15% above mark)
+shock +50%, buffer 10% of maintenance
+equity to survive +50%: $51,875.10; move $41,875.10 from spot
+```
+
+With $10,000 of equity behind a $100,000 short, the hedge survives only an 8.64% rise. Surviving a 50% rise with a 10% buffer needs $51,875.10 on the perp side, so $41,875.10 must move over from spot. A carry bot must watch this distance and move collateral before it closes; see [margin](../margin.md).
+
+The margin table here is an example. Read each asset's tiers from the venue. Other venues' margin rules are not implemented in fundingkit.
+
+---
+
+Source: https://xtley001.github.io/fundingkit/comparison.md
+
+# fundingkit, ccxt, Hummingbot or DIY
+
+These tools solve different problems and are often used together. This table states what each does, as of December 2026.
+
+| | fundingkit | ccxt | Hummingbot | Your own code |
+|---|---|---|---|---|
+| What it is | Funding and carry math library, plus read-only venue data adapters | Unified exchange API client for 100+ exchanges | Trading bot framework with exchange connectors and strategies | Whatever you write |
+| Reads funding rates | 5 venues natively; others through the ccxt bridge | Yes: `fetchFundingRate`, `fetchFundingRateHistory` on supported exchanges | Through its connectors | You implement each venue's API |
+| Rate carries its interval | Always: every value is a `Rate` with an interval; history rows carry `intervalMs` | `interval` field where the exchange reports one | Depends on the connector | Up to you |
+| Venue settlement formulas (premium → rate, prediction) | 5 venues, reproduced against recorded settlements | No | No | You implement and verify them |
+| Fees, break-even, net carry, margin, backtest, P&L attribution | Yes | No | Inside its strategies | You implement them |
+| Places orders | No | Yes | Yes | Up to you |
+| Languages | Rust, Python, Node, WebAssembly, with bit-identical results | JavaScript, Python, PHP, C#, Go | Python | Any |
+| License | MIT OR Apache-2.0 | MIT | Apache-2.0 | Yours |
+
+**When to use which**
+
+- **fundingkit** when you need funding numbers you can trust across venues and intervals: comparing rates, costing a trade, sizing margin, backtesting a carry strategy. Use it beside an execution layer.
+- **ccxt** when you need to trade or read market data on many exchanges through one API. `fundingkit.data.from_ccxt` turns its funding responses into interval-safe records.
+- **Hummingbot** when you want a complete bot with order management and ready-made strategies, and are willing to adopt its framework.
+- **Your own code** when you trade one venue with one formula and can test it yourself. The common bug is mixing per-8h and per-1h rates; see [8h vs 1h](questions/8h-vs-1h.md).
+
+Corrections are welcome as issues or pull requests in the [repository](https://github.com/Xtley001/fundingkit).
+
+---
+
+Source: https://xtley001.github.io/fundingkit/spec.md
+
+# Open Funding Schema v0
+
+<!-- Generated by docs/spec/gen_spec.py from crates/schema. Do not edit. -->
+
+The record types every fundingkit runtime reads and writes: funding rates, funding payments, fee
+schedules and carry positions. Any tool can produce or consume them. The JSON Schema is
+`docs/spec/v0/schema.json` in the repository, published at <https://xtley001.github.io/fundingkit/spec/v0/schema.json>.
+
+## Conventions
+
+- **Encoding.** JSON objects with camelCase field names. Unknown fields are an error.
+- **Optional fields** are omitted when absent. Writers must not emit `null`.
+- **Rates** are decimal fractions per `intervalMs` (`0.0001` = 0.01% per interval). A rate without its interval is not a valid record.
+- **Sign.** Positive funding means longs pay shorts. A positive payment `amount` is received.
+- **Time.** Timestamps are UTC epoch milliseconds. Integers are exact up to 2^53.
+- **Fees** in a `Fees` record are decimal fractions of notional (`0.00045` = 4.5 bps).
+- **Version.** This is schema version `0`. A breaking change bumps the version and the path (`v1/`).
+
+## Types
+
+### FundingRate
+
+A funding rate observed on (or predicted for) a venue.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `venue` | string | yes | Venue id, e.g. "hyperliquid", "binance". |
+| `symbol` | string | yes | Venue-native symbol. |
+| `base` | string | yes | Normalized base asset, e.g. "BTC". |
+| `quote` | string | yes | Normalized quote asset, e.g. "USD". |
+| `rate` | number (IEEE-754 double) | yes | Decimal rate per interval (0.0001 = 0.01%). |
+| `intervalMs` | integer | yes | Interval the rate applies to, in ms (3600000 = 1h). |
+| `timestamp` | integer | yes | UTC ms the rate applies to or was observed. |
+| `nextFundingTime` | integer | no | UTC ms of the next funding settlement. |
+| `predicted` | boolean | no | True if this is an estimate for the current interval. |
+| `premium` | number (IEEE-754 double) | no | Premium component, decimal per interval. |
+| `interestRate` | number (IEEE-754 double) | no | Interest component, decimal per interval. |
+| `cap` | number (IEEE-754 double) | no | Upper clamp on the rate, decimal per interval. |
+| `floor` | number (IEEE-754 double) | no | Lower clamp on the rate, decimal per interval. |
+| `markPrice` | number (IEEE-754 double) | no | Mark price at `timestamp`. |
+| `indexPrice` | number (IEEE-754 double) | no | Index (oracle) price at `timestamp`. |
+| `openInterestUsd` | number (IEEE-754 double) | no | Open interest in USD. |
+
+Minimal example:
+
+```json
+{
+  "venue": "hyperliquid",
+  "symbol": "BTC",
+  "base": "BTC",
+  "quote": "USD",
+  "rate": 1.25e-05,
+  "intervalMs": 3600000,
+  "timestamp": 1765000000000
+}
+```
+
+Example with optional fields:
+
+```json
+{
+  "venue": "binance",
+  "symbol": "BTCUSDT",
+  "base": "BTC",
+  "quote": "USDT",
+  "rate": -0.0001,
+  "intervalMs": 28800000,
+  "timestamp": 1765000000000,
+  "nextFundingTime": 1765028800000,
+  "predicted": true,
+  "premium": -0.0002,
+  "interestRate": 0.0001,
+  "cap": 0.003,
+  "floor": -0.003,
+  "markPrice": 100000.5,
+  "indexPrice": 100010.25,
+  "openInterestUsd": 7500000000.0
+}
+```
+
+### FundingPayment
+
+A funding cash flow on a position. Positive amount = received.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `venue` | string | yes | Venue id. |
+| `symbol` | string | yes | Venue-native symbol. |
+| `timestamp` | integer | yes | UTC ms of the settlement. |
+| `amount` | number (IEEE-754 double) | yes | Cash flow in quote currency; positive = received. |
+| `rate` | number (IEEE-754 double) | yes | Rate applied, decimal per the venue's interval. |
+| `positionSize` | number (IEEE-754 double) | yes | Signed position size in base units (negative = short). |
+
+Minimal example:
+
+```json
+{
+  "venue": "hyperliquid",
+  "symbol": "ETH",
+  "timestamp": 1765000000000,
+  "amount": 0.4375,
+  "rate": 1.25e-05,
+  "positionSize": -10.0
+}
+```
+
+### FeeSource
+
+Where a fee schedule came from.
+
+One of: `"live"`, `"tier"`, `"fallback"`.
+
+### Fees
+
+Fee rates as decimal fractions of notional (0.00045 = 4.5 bps).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `makerPerp` | number (IEEE-754 double) | yes | Perp maker fee. |
+| `takerPerp` | number (IEEE-754 double) | yes | Perp taker fee. |
+| `makerSpot` | number (IEEE-754 double) | no | Spot maker fee. |
+| `takerSpot` | number (IEEE-754 double) | no | Spot taker fee. |
+| `source` | [`FeeSource`](#feesource) | yes | Where these numbers came from. |
+
+Minimal example:
+
+```json
+{
+  "makerPerp": 0.00015,
+  "takerPerp": 0.00045,
+  "source": "tier"
+}
+```
+
+Example with optional fields:
+
+```json
+{
+  "makerPerp": 0.0,
+  "takerPerp": 0.0004,
+  "makerSpot": 0.0004,
+  "takerSpot": 0.0007,
+  "source": "live"
+}
+```
+
+### LegKind
+
+Instrument type of a leg.
+
+One of: `"perp"`, `"spot"`, `"future"`.
+
+### Side
+
+Direction of a leg.
+
+One of: `"long"`, `"short"`.
+
+### Leg
+
+One leg of a carry position.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `venue` | string | yes | Venue id. |
+| `symbol` | string | yes | Venue-native symbol. |
+| `kind` | [`LegKind`](#legkind) | yes | Instrument type. |
+| `side` | [`Side`](#side) | yes | Direction. |
+| `qty` | number (IEEE-754 double) | yes | Size in base units (always positive; direction is `side`). |
+| `entryPrice` | number (IEEE-754 double) | yes | Average entry price in quote currency. |
+
+### CarryPosition
+
+A multi-leg carry position (e.g. short perp + long spot).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `legs` | list of [`Leg`](#leg) | yes | The legs, in entry order. |
+| `openedAt` | integer | yes | UTC ms the position was opened. |
+
+Minimal example:
+
+```json
+{
+  "openedAt": 1765000000000,
+  "legs": [
+    {
+      "venue": "hyperliquid",
+      "symbol": "BTC",
+      "kind": "perp",
+      "side": "short",
+      "qty": 0.5,
+      "entryPrice": 100000.0
+    },
+    {
+      "venue": "hyperliquid",
+      "symbol": "UBTC/USDC",
+      "kind": "spot",
+      "side": "long",
+      "qty": 0.5,
+      "entryPrice": 100020.0
+    }
+  ]
+}
+```
+
+### CarrySource
+
+What a carry-curve point is priced from.
+
+One of: `"funding"`, `"basis"`, `"lending"`, `"borrow"`, `"staking"`.
+
+### Compounding
+
+How an annual rate compounds (ACT/365): simple 1 + r·t, compound (1 + r)^t, continuous e^(r·t).
+
+One of: `"simple"`, `"compound"`, `"continuous"`.
+
+### FuturesQuote
+
+A dated (expiring) futures price with its spot index, from a venue.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `venue` | string | yes | Venue id, e.g. "binance", "okx". |
+| `symbol` | string | yes | Venue-native instrument id, e.g. "BTCUSDT_261225". |
+| `base` | string | yes | Normalized base asset. |
+| `quote` | string | yes | Normalized quote asset. |
+| `expiry` | integer | yes | UTC ms of delivery/expiry. |
+| `price` | number (IEEE-754 double) | yes | Futures mark price in quote currency. |
+| `indexPrice` | number (IEEE-754 double) | yes | Spot index price the future delivers against. |
+| `timestamp` | integer | yes | UTC ms the prices were observed. |
+| `inverse` | boolean | yes | True for coin-margined (inverse) contracts. |
+
+Minimal example:
+
+```json
+{
+  "venue": "binance",
+  "symbol": "BTCUSD_261225",
+  "base": "BTC",
+  "quote": "USD",
+  "expiry": 1798185600000,
+  "price": 47884.28957899,
+  "indexPrice": 47864.0569778,
+  "timestamp": 1797171835002,
+  "inverse": true
+}
+```
+
+### RateQuote
+
+A quoted annual rate: lending, borrowing or staking yield.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `source` | [`CarrySource`](#carrysource) | yes | lending, borrow or staking. |
+| `venue` | string | yes | Where the rate is quoted. |
+| `asset` | string | yes | Asset the rate applies to, e.g. "USDC", "ETH". |
+| `rate` | number (IEEE-754 double) | yes | Annual decimal rate (0.05 = 5%). |
+| `compounding` | [`Compounding`](#compounding) | yes | How `rate` is quoted. |
+| `tenorMs` | integer | yes | Term of the rate in ms (variable-rate: the reset period). |
+| `timestamp` | integer | yes | UTC ms the rate was observed. |
+
+Minimal example:
+
+```json
+{
+  "source": "staking",
+  "venue": "lido",
+  "asset": "ETH",
+  "rate": 0.031,
+  "compounding": "compound",
+  "tenorMs": 86400000,
+  "timestamp": 1797171835002
+}
+```
+
+### CarryPoint
+
+One point of a carry curve: an annual rate for a tenor.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `source` | [`CarrySource`](#carrysource) | yes | What the rate is priced from. |
+| `venue` | string | yes | Venue id. |
+| `symbol` | string | yes | Instrument or asset. |
+| `tenorMs` | integer | yes | Time the rate is locked for, ms (funding: its interval; futures: time to expiry). |
+| `rate` | number (IEEE-754 double) | yes | Annual decimal rate, ACT/365. |
+| `compounding` | [`Compounding`](#compounding) | yes | Compounding basis of `rate`. |
+| `timestamp` | integer | yes | UTC ms of the observation. |
+| `expiry` | integer | no | UTC ms of expiry, for dated futures. |
+
+Minimal example:
+
+```json
+{
+  "source": "basis",
+  "venue": "okx",
+  "symbol": "BTC-USD-261225",
+  "tenorMs": 1013228402,
+  "rate": -0.0402,
+  "compounding": "simple",
+  "timestamp": 1797172371598,
+  "expiry": 1798185600000
+}
+```
+
+Example with optional fields:
+
+```json
+{
+  "source": "funding",
+  "venue": "binance",
+  "symbol": "BTCUSDT",
+  "tenorMs": 28800000,
+  "rate": 0.1095,
+  "compounding": "compound",
+  "timestamp": 1797171813000
+}
+```
+
+## Recorded records
+
+Real `FundingRate` records from the recorder, 2 per venue
+(`fixtures/data/<venue>.json`, field `recorder`). CI validates every recorded record in those
+fixtures against `schema.json`.
+
+```json
+[
+  {
+    "venue": "hyperliquid",
+    "symbol": "BTC",
+    "base": "BTC",
+    "quote": "USD",
+    "rate": 8.6497e-06,
+    "intervalMs": 3600000,
+    "timestamp": 1796882400031,
+    "predicted": false,
+    "premium": -0.0004308022
+  },
+  {
+    "venue": "hyperliquid",
+    "symbol": "BTC",
+    "base": "BTC",
+    "quote": "USD",
+    "rate": 1.25e-05,
+    "intervalMs": 3600000,
+    "timestamp": 1796886000023,
+    "predicted": false,
+    "premium": -0.000330955
+  },
+  {
+    "venue": "binance",
+    "symbol": "BTCUSDT",
+    "base": "BTC",
+    "quote": "USDT",
+    "rate": 3.093e-05,
+    "intervalMs": 28800000,
+    "timestamp": 1796889600001,
+    "predicted": false,
+    "markPrice": 48465.48781159
+  },
+  {
+    "venue": "binance",
+    "symbol": "BTCUSDT",
+    "base": "BTC",
+    "quote": "USDT",
+    "rate": -1.01e-06,
+    "intervalMs": 28800000,
+    "timestamp": 1796918400001,
+    "predicted": false,
+    "markPrice": 47229.75274638
+  },
+  {
+    "venue": "bybit",
+    "symbol": "BTCUSDT",
+    "base": "BTC",
+    "quote": "USDT",
+    "rate": -2.822e-05,
+    "intervalMs": 28800000,
+    "timestamp": 1796889600000,
+    "predicted": false
+  },
+  {
+    "venue": "bybit",
+    "symbol": "BTCUSDT",
+    "base": "BTC",
+    "quote": "USDT",
+    "rate": -2.31e-06,
+    "intervalMs": 28800000,
+    "timestamp": 1796918400000,
+    "predicted": false
+  },
+  {
+    "venue": "okx",
+    "symbol": "BTC-USDT-SWAP",
+    "base": "BTC",
+    "quote": "USDT",
+    "rate": 6.2766479486e-06,
+    "intervalMs": 28800000,
+    "timestamp": 1796889600000,
+    "predicted": false
+  },
+  {
+    "venue": "okx",
+    "symbol": "BTC-USDT-SWAP",
+    "base": "BTC",
+    "quote": "USDT",
+    "rate": 5.3415548762e-06,
+    "intervalMs": 28800000,
+    "timestamp": 1796918400000,
+    "predicted": false
+  },
+  {
+    "venue": "dydx",
+    "symbol": "BTC-USD",
+    "base": "BTC",
+    "quote": "USD",
+    "rate": 1.25e-07,
+    "intervalMs": 3600000,
+    "timestamp": 1796882400228,
+    "predicted": false,
+    "indexPrice": 48637.14054
+  },
+  {
+    "venue": "dydx",
+    "symbol": "BTC-USD",
+    "base": "BTC",
+    "quote": "USD",
+    "rate": 1.5e-06,
+    "intervalMs": 3600000,
+    "timestamp": 1796886000109,
+    "predicted": false,
+    "indexPrice": 48792.09
+  }
+]
+```
+
+---
+
+Source: https://xtley001.github.io/fundingkit/exec.md
+
+# Execution
+
+**Not available.** No execution API has been merged into fundingkit. The released packages compute and read public data only: they hold no keys and send no orders.
+
+This page will list the execution API when it ships. Until then, the [changelog](https://github.com/Xtley001/fundingkit/blob/main/CHANGELOG.md) is the record of what is released.
+
+---
+
+Source: https://xtley001.github.io/fundingkit/mcp.md
+
+# MCP server
+
+**Not available.** No Model Context Protocol server has been merged into fundingkit.
+
+For LLM tools today, use [llms.txt](https://github.com/Xtley001/fundingkit/blob/main/llms.txt) and the Markdown copy of every page on this site (replace `.html` with `.md`).

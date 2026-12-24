@@ -1,0 +1,412 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xtley001.github.io/fundingkit/spec/v0/schema.json",
+  "title": "Open Funding Schema v0",
+  "description": "Records shared by every fundingkit runtime. Generated from crates/schema; do not edit.",
+  "$defs": {
+    "FundingRate": {
+      "description": "A funding rate observed on (or predicted for) a venue.",
+      "type": "object",
+      "properties": {
+        "venue": {
+          "type": "string",
+          "description": "Venue id, e.g. \"hyperliquid\", \"binance\"."
+        },
+        "symbol": {
+          "type": "string",
+          "description": "Venue-native symbol."
+        },
+        "base": {
+          "type": "string",
+          "description": "Normalized base asset, e.g. \"BTC\"."
+        },
+        "quote": {
+          "type": "string",
+          "description": "Normalized quote asset, e.g. \"USD\"."
+        },
+        "rate": {
+          "type": "number",
+          "description": "Decimal rate per interval (0.0001 = 0.01%)."
+        },
+        "intervalMs": {
+          "type": "integer",
+          "description": "Interval the rate applies to, in ms (3600000 = 1h)."
+        },
+        "timestamp": {
+          "type": "integer",
+          "description": "UTC ms the rate applies to or was observed."
+        },
+        "nextFundingTime": {
+          "type": "integer",
+          "description": "UTC ms of the next funding settlement."
+        },
+        "predicted": {
+          "type": "boolean",
+          "description": "True if this is an estimate for the current interval."
+        },
+        "premium": {
+          "type": "number",
+          "description": "Premium component, decimal per interval."
+        },
+        "interestRate": {
+          "type": "number",
+          "description": "Interest component, decimal per interval."
+        },
+        "cap": {
+          "type": "number",
+          "description": "Upper clamp on the rate, decimal per interval."
+        },
+        "floor": {
+          "type": "number",
+          "description": "Lower clamp on the rate, decimal per interval."
+        },
+        "markPrice": {
+          "type": "number",
+          "description": "Mark price at `timestamp`."
+        },
+        "indexPrice": {
+          "type": "number",
+          "description": "Index (oracle) price at `timestamp`."
+        },
+        "openInterestUsd": {
+          "type": "number",
+          "description": "Open interest in USD."
+        }
+      },
+      "required": [
+        "venue",
+        "symbol",
+        "base",
+        "quote",
+        "rate",
+        "intervalMs",
+        "timestamp"
+      ],
+      "additionalProperties": false
+    },
+    "FundingPayment": {
+      "description": "A funding cash flow on a position. Positive amount = received.",
+      "type": "object",
+      "properties": {
+        "venue": {
+          "type": "string",
+          "description": "Venue id."
+        },
+        "symbol": {
+          "type": "string",
+          "description": "Venue-native symbol."
+        },
+        "timestamp": {
+          "type": "integer",
+          "description": "UTC ms of the settlement."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Cash flow in quote currency; positive = received."
+        },
+        "rate": {
+          "type": "number",
+          "description": "Rate applied, decimal per the venue's interval."
+        },
+        "positionSize": {
+          "type": "number",
+          "description": "Signed position size in base units (negative = short)."
+        }
+      },
+      "required": [
+        "venue",
+        "symbol",
+        "timestamp",
+        "amount",
+        "rate",
+        "positionSize"
+      ],
+      "additionalProperties": false
+    },
+    "FeeSource": {
+      "description": "Where a fee schedule came from.",
+      "type": "string",
+      "enum": [
+        "live",
+        "tier",
+        "fallback"
+      ]
+    },
+    "Fees": {
+      "description": "Fee rates as decimal fractions of notional (0.00045 = 4.5 bps).",
+      "type": "object",
+      "properties": {
+        "makerPerp": {
+          "type": "number",
+          "description": "Perp maker fee."
+        },
+        "takerPerp": {
+          "type": "number",
+          "description": "Perp taker fee."
+        },
+        "makerSpot": {
+          "type": "number",
+          "description": "Spot maker fee."
+        },
+        "takerSpot": {
+          "type": "number",
+          "description": "Spot taker fee."
+        },
+        "source": {
+          "$ref": "#/$defs/FeeSource",
+          "description": "Where these numbers came from."
+        }
+      },
+      "required": [
+        "makerPerp",
+        "takerPerp",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "LegKind": {
+      "description": "Instrument type of a leg.",
+      "type": "string",
+      "enum": [
+        "perp",
+        "spot",
+        "future"
+      ]
+    },
+    "Side": {
+      "description": "Direction of a leg.",
+      "type": "string",
+      "enum": [
+        "long",
+        "short"
+      ]
+    },
+    "Leg": {
+      "description": "One leg of a carry position.",
+      "type": "object",
+      "properties": {
+        "venue": {
+          "type": "string",
+          "description": "Venue id."
+        },
+        "symbol": {
+          "type": "string",
+          "description": "Venue-native symbol."
+        },
+        "kind": {
+          "$ref": "#/$defs/LegKind",
+          "description": "Instrument type."
+        },
+        "side": {
+          "$ref": "#/$defs/Side",
+          "description": "Direction."
+        },
+        "qty": {
+          "type": "number",
+          "description": "Size in base units (always positive; direction is `side`)."
+        },
+        "entryPrice": {
+          "type": "number",
+          "description": "Average entry price in quote currency."
+        }
+      },
+      "required": [
+        "venue",
+        "symbol",
+        "kind",
+        "side",
+        "qty",
+        "entryPrice"
+      ],
+      "additionalProperties": false
+    },
+    "CarryPosition": {
+      "description": "A multi-leg carry position (e.g. short perp + long spot).",
+      "type": "object",
+      "properties": {
+        "legs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Leg"
+          },
+          "description": "The legs, in entry order."
+        },
+        "openedAt": {
+          "type": "integer",
+          "description": "UTC ms the position was opened."
+        }
+      },
+      "required": [
+        "legs",
+        "openedAt"
+      ],
+      "additionalProperties": false
+    },
+    "CarrySource": {
+      "description": "What a carry-curve point is priced from.",
+      "type": "string",
+      "enum": [
+        "funding",
+        "basis",
+        "lending",
+        "borrow",
+        "staking"
+      ]
+    },
+    "Compounding": {
+      "description": "How an annual rate compounds (ACT/365): simple 1 + r\u00b7t, compound (1 + r)^t, continuous e^(r\u00b7t).",
+      "type": "string",
+      "enum": [
+        "simple",
+        "compound",
+        "continuous"
+      ]
+    },
+    "FuturesQuote": {
+      "description": "A dated (expiring) futures price with its spot index, from a venue.",
+      "type": "object",
+      "properties": {
+        "venue": {
+          "type": "string",
+          "description": "Venue id, e.g. \"binance\", \"okx\"."
+        },
+        "symbol": {
+          "type": "string",
+          "description": "Venue-native instrument id, e.g. \"BTCUSDT_261225\"."
+        },
+        "base": {
+          "type": "string",
+          "description": "Normalized base asset."
+        },
+        "quote": {
+          "type": "string",
+          "description": "Normalized quote asset."
+        },
+        "expiry": {
+          "type": "integer",
+          "description": "UTC ms of delivery/expiry."
+        },
+        "price": {
+          "type": "number",
+          "description": "Futures mark price in quote currency."
+        },
+        "indexPrice": {
+          "type": "number",
+          "description": "Spot index price the future delivers against."
+        },
+        "timestamp": {
+          "type": "integer",
+          "description": "UTC ms the prices were observed."
+        },
+        "inverse": {
+          "type": "boolean",
+          "description": "True for coin-margined (inverse) contracts."
+        }
+      },
+      "required": [
+        "venue",
+        "symbol",
+        "base",
+        "quote",
+        "expiry",
+        "price",
+        "indexPrice",
+        "timestamp",
+        "inverse"
+      ],
+      "additionalProperties": false
+    },
+    "RateQuote": {
+      "description": "A quoted annual rate: lending, borrowing or staking yield.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/CarrySource",
+          "description": "lending, borrow or staking."
+        },
+        "venue": {
+          "type": "string",
+          "description": "Where the rate is quoted."
+        },
+        "asset": {
+          "type": "string",
+          "description": "Asset the rate applies to, e.g. \"USDC\", \"ETH\"."
+        },
+        "rate": {
+          "type": "number",
+          "description": "Annual decimal rate (0.05 = 5%)."
+        },
+        "compounding": {
+          "$ref": "#/$defs/Compounding",
+          "description": "How `rate` is quoted."
+        },
+        "tenorMs": {
+          "type": "integer",
+          "description": "Term of the rate in ms (variable-rate: the reset period)."
+        },
+        "timestamp": {
+          "type": "integer",
+          "description": "UTC ms the rate was observed."
+        }
+      },
+      "required": [
+        "source",
+        "venue",
+        "asset",
+        "rate",
+        "compounding",
+        "tenorMs",
+        "timestamp"
+      ],
+      "additionalProperties": false
+    },
+    "CarryPoint": {
+      "description": "One point of a carry curve: an annual rate for a tenor.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/CarrySource",
+          "description": "What the rate is priced from."
+        },
+        "venue": {
+          "type": "string",
+          "description": "Venue id."
+        },
+        "symbol": {
+          "type": "string",
+          "description": "Instrument or asset."
+        },
+        "tenorMs": {
+          "type": "integer",
+          "description": "Time the rate is locked for, ms (funding: its interval; futures: time to expiry)."
+        },
+        "rate": {
+          "type": "number",
+          "description": "Annual decimal rate, ACT/365."
+        },
+        "compounding": {
+          "$ref": "#/$defs/Compounding",
+          "description": "Compounding basis of `rate`."
+        },
+        "timestamp": {
+          "type": "integer",
+          "description": "UTC ms of the observation."
+        },
+        "expiry": {
+          "type": "integer",
+          "description": "UTC ms of expiry, for dated futures."
+        }
+      },
+      "required": [
+        "source",
+        "venue",
+        "symbol",
+        "tenorMs",
+        "rate",
+        "compounding",
+        "timestamp"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

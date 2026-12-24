@@ -81,3 +81,11 @@ for (const venue of ['okx', 'bybit', 'hyperliquid']) test(venue + ' stream sends
   assert.equal(value.symbol, symbols[venue])
   assert.ok(pings >= 2)
 })
+
+for (const status of [403, 451]) test('reports HTTP ' + status + ' without retrying', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, {status}))
+  await assert.rejects(adapter('bybit').currentRates('BTCUSDT'), {message: 'bybit HTTP ' + status})
+  assert.equal(fetch.mock.callCount(), 1)
+  const headers = new Headers(fetch.mock.calls[0].arguments[1].headers)
+  assert.equal(headers.get('User-Agent'), 'fundingkit/0.1')
+})

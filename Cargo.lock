@@ -155,7 +155,7 @@ checksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"
 
 [[package]]
 name = "fundingkit"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "fundingkit-schema",
  "libm",
@@ -166,7 +166,7 @@ dependencies = [
 
 [[package]]
 name = "fundingkit-node"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "fundingkit",
  "napi",
@@ -176,7 +176,7 @@ dependencies = [
 
 [[package]]
 name = "fundingkit-parity"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "fundingkit",
  "serde_json",
@@ -184,7 +184,7 @@ dependencies = [
 
 [[package]]
 name = "fundingkit-py"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "fundingkit",
  "pyo3",
@@ -193,7 +193,7 @@ dependencies = [
 
 [[package]]
 name = "fundingkit-schema"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -201,7 +201,7 @@ dependencies = [
 
 [[package]]
 name = "fundingkit-wasm"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "fundingkit",
  "js-sys",

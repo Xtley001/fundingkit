@@ -20,5 +20,11 @@ for (const rows of [current, history, [frame]]) {
     assert.ok(Number.isFinite(r.rate) && r.intervalMs > 0 && Number.isSafeInteger(r.timestamp), JSON.stringify(r))
   }
 }
-console.log(venue, current.length, history.length, frame.timestamp)
+let futures = []
+if (venue === 'binance' || venue === 'okx') {
+  futures = await api.futures('BTC')
+  assert.ok(futures.length && futures.every(q => q.expiry > q.timestamp && q.price > 0 && q.indexPrice > 0), venue + ': futures')
+  assert.deepEqual(new Set(futures.map(q => q.inverse)), new Set([true, false]))
+}
+console.log(venue, current.length, history.length, frame.timestamp, futures.length)
 process.exit(0)

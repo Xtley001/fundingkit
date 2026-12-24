@@ -1,0 +1,45 @@
+{
+  "type": "CarryPoint",
+  "valid": [
+    {
+      "source": "basis",
+      "venue": "okx",
+      "symbol": "BTC-USD-261225",
+      "tenorMs": 1013228402,
+      "rate": -0.0402,
+      "compounding": "simple",
+      "timestamp": 1797172371598,
+      "expiry": 1798185600000
+    },
+    {
+      "source": "funding",
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "tenorMs": 28800000,
+      "rate": 0.1095,
+      "compounding": "compound",
+      "timestamp": 1797171813000
+    }
+  ],
+  "invalid": [
+    {
+      "source": "Basis",
+      "venue": "okx",
+      "symbol": "BTC-USD-261225",
+      "tenorMs": 1013228402,
+      "rate": -0.0402,
+      "compounding": "simple",
+      "timestamp": 1797172371598,
+      "expiry": 1798185600000
+    },
+    {
+      "source": "basis",
+      "venue": "okx",
+      "symbol": "BTC-USD-261225",
+      "rate": -0.0402,
+      "compounding": "simple",
+      "timestamp": 1797172371598,
+      "expiry": 1798185600000
+    }
+  ]
+}
