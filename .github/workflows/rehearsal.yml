@@ -1,5 +1,14 @@
 name: Release rehearsal
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/rehearsal.yml
+      - Cargo.toml
+      - Cargo.lock
+      - bindings/node/package.json
+      - bindings/python/pyproject.toml
 permissions:
   contents: read
 jobs:
@@ -61,14 +70,20 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
+        runtime:
+          - {node: '22', python: '3.10'}
+          - {node: '22', python: '3.11'}
+          - {node: '24', python: '3.12'}
+          - {node: '24', python: '3.13'}
+          - {node: '26', python: '3.14'}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: ${{ matrix.runtime.node }}
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.runtime.python }}
       - uses: actions/download-artifact@v4
         with:
           name: combined-node
@@ -78,6 +93,6 @@ jobs:
       - shell: bash
         run: |
           npm install --ignore-scripts ./*.tgz
-          node -e "require('fundingkit')"
+          node -e "const fk = require('fundingkit'); require('node:assert/strict').equal(fk.toInterval(new fk.Rate(0.0001,'1h'),'8h').value, 0.0008)"
           python -m pip install ./*.whl
           python -c "import fundingkit as fk; assert fk.to_interval(fk.Rate(0.0001,'1h'),'8h') == fk.Rate(0.0008,'8h')"
