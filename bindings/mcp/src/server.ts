@@ -26,7 +26,7 @@ export interface ServerOptions {
   adapter?: (venue: Venue) => MarketData
 }
 
-export const VERSION = '0.0.1'
+export const VERSION = '0.1.0'
 const VENUES = ['hyperliquid', 'binance', 'bybit', 'okx', 'dydx'] as const
 const MAX_HISTORY_MS = 31 * 86_400_000
 /** Every tool: reads or computes only. */

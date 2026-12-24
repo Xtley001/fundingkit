@@ -1,0 +1,83 @@
+name: Release rehearsal
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix bindings/node
+      - run: npm run build --prefix bindings/node
+      - run: npm test --prefix bindings/node
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.os }}
+          path: bindings/node/*.node
+          if-no-files-found: error
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: build
+          args: --locked --release --manifest-path bindings/python/Cargo.toml --out wheels
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}
+          path: wheels/*.whl
+          if-no-files-found: error
+  pack:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: bindings/node
+      - run: npm run test:package --prefix bindings/node -- fundingkit.win32-x64-msvc.node fundingkit.linux-x64-gnu.node fundingkit.darwin-arm64.node
+      - run: npm pack ./bindings/node
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combined-node
+          path: '*.tgz'
+          if-no-files-found: error
+  install:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: combined-node
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}
+      - shell: bash
+        run: |
+          npm install --ignore-scripts ./*.tgz
+          node -e "require('fundingkit')"
+          python -m pip install ./*.whl
+          python -c "import fundingkit as fk; assert fk.to_interval(fk.Rate(0.0001,'1h'),'8h') == fk.Rate(0.0008,'8h')"

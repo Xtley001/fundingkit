@@ -30,6 +30,9 @@ COPIES = [
     Path("."),
     Path("bindings/node"),
     Path("bindings/data"),
+    Path("bindings/exec"),
+    Path("bindings/mcp"),
+    Path("crates/schema"),
     Path("bindings/python/python/fundingkit"),
     Path("crates/fundingkit-core"),
 ]

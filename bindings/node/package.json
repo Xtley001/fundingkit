@@ -1,7 +1,8 @@
 {
   "name": "fundingkit",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Unit-safe funding-rate math",
+  "repository": "github:Xtley001/fundingkit",
   "license": "MIT OR Apache-2.0",
   "main": "public.cjs",
   "types": "public.d.ts",
@@ -62,9 +63,9 @@
     "build": "napi build --platform --release",
     "test": "node --test test/*.test.cjs",
     "test:package": "node ../../tools/check-js-package.mjs . index.js index.d.ts schema.d.ts",
-    "test:wasm-package": "node ../../tools/check-js-package.mjs ../wasm/pkg fundingkit_wasm.js fundingkit_wasm.d.ts fundingkit_wasm_bg.wasm",
+    "test:wasm-package": "node ../../tools/check-js-package.mjs ../wasm/pkg fundingkit_wasm.js fundingkit_wasm.d.ts fundingkit_wasm_bg.wasm llms.txt llms-full.txt",
     "typecheck": "tsc --strict --noEmit --target es2022 --module nodenext schema.d.ts backtest.d.ts pnl.d.ts carry.d.ts public.d.ts test/schema.ts",
-    "build:wasm": "wasm-pack build ../wasm --target nodejs --release",
+    "build:wasm": "wasm-pack build ../wasm --target nodejs --release && node ../../tools/wasm-docs.mjs",
     "test:wasm": "node --test ../wasm/test/*.test.cjs"
   },
   "devDependencies": {
