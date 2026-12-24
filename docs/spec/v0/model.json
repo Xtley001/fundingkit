@@ -382,6 +382,269 @@
       ],
       "kind": "struct",
       "name": "CarryPosition"
+    },
+    {
+      "doc": "What a carry-curve point is priced from.",
+      "kind": "enum",
+      "name": "CarrySource",
+      "variants": [
+        "funding",
+        "basis",
+        "lending",
+        "borrow",
+        "staking"
+      ]
+    },
+    {
+      "doc": "How an annual rate compounds (ACT/365): simple 1 + r\u00b7t, compound (1 + r)^t, continuous e^(r\u00b7t).",
+      "kind": "enum",
+      "name": "Compounding",
+      "variants": [
+        "simple",
+        "compound",
+        "continuous"
+      ]
+    },
+    {
+      "doc": "A dated (expiring) futures price with its spot index, from a venue.",
+      "fields": [
+        {
+          "doc": "Venue id, e.g. \"binance\", \"okx\".",
+          "json": "venue",
+          "name": "venue",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Venue-native instrument id, e.g. \"BTCUSDT_261225\".",
+          "json": "symbol",
+          "name": "symbol",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Normalized base asset.",
+          "json": "base",
+          "name": "base",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Normalized quote asset.",
+          "json": "quote",
+          "name": "quote",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "UTC ms of delivery/expiry.",
+          "json": "expiry",
+          "name": "expiry",
+          "optional": false,
+          "type": {
+            "kind": "int"
+          }
+        },
+        {
+          "doc": "Futures mark price in quote currency.",
+          "json": "price",
+          "name": "price",
+          "optional": false,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Spot index price the future delivers against.",
+          "json": "indexPrice",
+          "name": "index_price",
+          "optional": false,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "UTC ms the prices were observed.",
+          "json": "timestamp",
+          "name": "timestamp",
+          "optional": false,
+          "type": {
+            "kind": "int"
+          }
+        },
+        {
+          "doc": "True for coin-margined (inverse) contracts.",
+          "json": "inverse",
+          "name": "inverse",
+          "optional": false,
+          "type": {
+            "kind": "bool"
+          }
+        }
+      ],
+      "kind": "struct",
+      "name": "FuturesQuote"
+    },
+    {
+      "doc": "A quoted annual rate: lending, borrowing or staking yield.",
+      "fields": [
+        {
+          "doc": "lending, borrow or staking.",
+          "json": "source",
+          "name": "source",
+          "optional": false,
+          "type": {
+            "kind": "named",
+            "name": "CarrySource"
+          }
+        },
+        {
+          "doc": "Where the rate is quoted.",
+          "json": "venue",
+          "name": "venue",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Asset the rate applies to, e.g. \"USDC\", \"ETH\".",
+          "json": "asset",
+          "name": "asset",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Annual decimal rate (0.05 = 5%).",
+          "json": "rate",
+          "name": "rate",
+          "optional": false,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "How `rate` is quoted.",
+          "json": "compounding",
+          "name": "compounding",
+          "optional": false,
+          "type": {
+            "kind": "named",
+            "name": "Compounding"
+          }
+        },
+        {
+          "doc": "Term of the rate in ms (variable-rate: the reset period).",
+          "json": "tenorMs",
+          "name": "tenor_ms",
+          "optional": false,
+          "type": {
+            "kind": "int"
+          }
+        },
+        {
+          "doc": "UTC ms the rate was observed.",
+          "json": "timestamp",
+          "name": "timestamp",
+          "optional": false,
+          "type": {
+            "kind": "int"
+          }
+        }
+      ],
+      "kind": "struct",
+      "name": "RateQuote"
+    },
+    {
+      "doc": "One point of a carry curve: an annual rate for a tenor.",
+      "fields": [
+        {
+          "doc": "What the rate is priced from.",
+          "json": "source",
+          "name": "source",
+          "optional": false,
+          "type": {
+            "kind": "named",
+            "name": "CarrySource"
+          }
+        },
+        {
+          "doc": "Venue id.",
+          "json": "venue",
+          "name": "venue",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Instrument or asset.",
+          "json": "symbol",
+          "name": "symbol",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Time the rate is locked for, ms (funding: its interval; futures: time to expiry).",
+          "json": "tenorMs",
+          "name": "tenor_ms",
+          "optional": false,
+          "type": {
+            "kind": "int"
+          }
+        },
+        {
+          "doc": "Annual decimal rate, ACT/365.",
+          "json": "rate",
+          "name": "rate",
+          "optional": false,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "doc": "Compounding basis of `rate`.",
+          "json": "compounding",
+          "name": "compounding",
+          "optional": false,
+          "type": {
+            "kind": "named",
+            "name": "Compounding"
+          }
+        },
+        {
+          "doc": "UTC ms of the observation.",
+          "json": "timestamp",
+          "name": "timestamp",
+          "optional": false,
+          "type": {
+            "kind": "int"
+          }
+        },
+        {
+          "doc": "UTC ms of expiry, for dated futures.",
+          "json": "expiry",
+          "name": "expiry",
+          "optional": true,
+          "type": {
+            "kind": "int"
+          }
+        }
+      ],
+      "kind": "struct",
+      "name": "CarryPoint"
     }
   ],
   "version": "0"

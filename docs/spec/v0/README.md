@@ -204,6 +204,122 @@ Minimal example:
 }
 ```
 
+### CarrySource
+
+What a carry-curve point is priced from.
+
+One of: `"funding"`, `"basis"`, `"lending"`, `"borrow"`, `"staking"`.
+
+### Compounding
+
+How an annual rate compounds (ACT/365): simple 1 + r·t, compound (1 + r)^t, continuous e^(r·t).
+
+One of: `"simple"`, `"compound"`, `"continuous"`.
+
+### FuturesQuote
+
+A dated (expiring) futures price with its spot index, from a venue.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `venue` | string | yes | Venue id, e.g. "binance", "okx". |
+| `symbol` | string | yes | Venue-native instrument id, e.g. "BTCUSDT_261225". |
+| `base` | string | yes | Normalized base asset. |
+| `quote` | string | yes | Normalized quote asset. |
+| `expiry` | integer | yes | UTC ms of delivery/expiry. |
+| `price` | number (IEEE-754 double) | yes | Futures mark price in quote currency. |
+| `indexPrice` | number (IEEE-754 double) | yes | Spot index price the future delivers against. |
+| `timestamp` | integer | yes | UTC ms the prices were observed. |
+| `inverse` | boolean | yes | True for coin-margined (inverse) contracts. |
+
+Minimal example:
+
+```json
+{
+  "venue": "binance",
+  "symbol": "BTCUSD_261225",
+  "base": "BTC",
+  "quote": "USD",
+  "expiry": 1798185600000,
+  "price": 47884.28957899,
+  "indexPrice": 47864.0569778,
+  "timestamp": 1797171835002,
+  "inverse": true
+}
+```
+
+### RateQuote
+
+A quoted annual rate: lending, borrowing or staking yield.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `source` | [`CarrySource`](#carrysource) | yes | lending, borrow or staking. |
+| `venue` | string | yes | Where the rate is quoted. |
+| `asset` | string | yes | Asset the rate applies to, e.g. "USDC", "ETH". |
+| `rate` | number (IEEE-754 double) | yes | Annual decimal rate (0.05 = 5%). |
+| `compounding` | [`Compounding`](#compounding) | yes | How `rate` is quoted. |
+| `tenorMs` | integer | yes | Term of the rate in ms (variable-rate: the reset period). |
+| `timestamp` | integer | yes | UTC ms the rate was observed. |
+
+Minimal example:
+
+```json
+{
+  "source": "staking",
+  "venue": "lido",
+  "asset": "ETH",
+  "rate": 0.031,
+  "compounding": "compound",
+  "tenorMs": 86400000,
+  "timestamp": 1797171835002
+}
+```
+
+### CarryPoint
+
+One point of a carry curve: an annual rate for a tenor.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `source` | [`CarrySource`](#carrysource) | yes | What the rate is priced from. |
+| `venue` | string | yes | Venue id. |
+| `symbol` | string | yes | Instrument or asset. |
+| `tenorMs` | integer | yes | Time the rate is locked for, ms (funding: its interval; futures: time to expiry). |
+| `rate` | number (IEEE-754 double) | yes | Annual decimal rate, ACT/365. |
+| `compounding` | [`Compounding`](#compounding) | yes | Compounding basis of `rate`. |
+| `timestamp` | integer | yes | UTC ms of the observation. |
+| `expiry` | integer | no | UTC ms of expiry, for dated futures. |
+
+Minimal example:
+
+```json
+{
+  "source": "basis",
+  "venue": "okx",
+  "symbol": "BTC-USD-261225",
+  "tenorMs": 1013228402,
+  "rate": -0.0402,
+  "compounding": "simple",
+  "timestamp": 1797172371598,
+  "expiry": 1798185600000
+}
+```
+
+Example with optional fields:
+
+```json
+{
+  "source": "funding",
+  "venue": "binance",
+  "symbol": "BTCUSDT",
+  "tenorMs": 28800000,
+  "rate": 0.1095,
+  "compounding": "compound",
+  "timestamp": 1797171813000
+}
+```
+
 ## Recorded records
 
 Real `FundingRate` records from the recorder, 2 per venue

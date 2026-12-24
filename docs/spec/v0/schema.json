@@ -241,6 +241,172 @@
         "openedAt"
       ],
       "additionalProperties": false
+    },
+    "CarrySource": {
+      "description": "What a carry-curve point is priced from.",
+      "type": "string",
+      "enum": [
+        "funding",
+        "basis",
+        "lending",
+        "borrow",
+        "staking"
+      ]
+    },
+    "Compounding": {
+      "description": "How an annual rate compounds (ACT/365): simple 1 + r\u00b7t, compound (1 + r)^t, continuous e^(r\u00b7t).",
+      "type": "string",
+      "enum": [
+        "simple",
+        "compound",
+        "continuous"
+      ]
+    },
+    "FuturesQuote": {
+      "description": "A dated (expiring) futures price with its spot index, from a venue.",
+      "type": "object",
+      "properties": {
+        "venue": {
+          "type": "string",
+          "description": "Venue id, e.g. \"binance\", \"okx\"."
+        },
+        "symbol": {
+          "type": "string",
+          "description": "Venue-native instrument id, e.g. \"BTCUSDT_261225\"."
+        },
+        "base": {
+          "type": "string",
+          "description": "Normalized base asset."
+        },
+        "quote": {
+          "type": "string",
+          "description": "Normalized quote asset."
+        },
+        "expiry": {
+          "type": "integer",
+          "description": "UTC ms of delivery/expiry."
+        },
+        "price": {
+          "type": "number",
+          "description": "Futures mark price in quote currency."
+        },
+        "indexPrice": {
+          "type": "number",
+          "description": "Spot index price the future delivers against."
+        },
+        "timestamp": {
+          "type": "integer",
+          "description": "UTC ms the prices were observed."
+        },
+        "inverse": {
+          "type": "boolean",
+          "description": "True for coin-margined (inverse) contracts."
+        }
+      },
+      "required": [
+        "venue",
+        "symbol",
+        "base",
+        "quote",
+        "expiry",
+        "price",
+        "indexPrice",
+        "timestamp",
+        "inverse"
+      ],
+      "additionalProperties": false
+    },
+    "RateQuote": {
+      "description": "A quoted annual rate: lending, borrowing or staking yield.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/CarrySource",
+          "description": "lending, borrow or staking."
+        },
+        "venue": {
+          "type": "string",
+          "description": "Where the rate is quoted."
+        },
+        "asset": {
+          "type": "string",
+          "description": "Asset the rate applies to, e.g. \"USDC\", \"ETH\"."
+        },
+        "rate": {
+          "type": "number",
+          "description": "Annual decimal rate (0.05 = 5%)."
+        },
+        "compounding": {
+          "$ref": "#/$defs/Compounding",
+          "description": "How `rate` is quoted."
+        },
+        "tenorMs": {
+          "type": "integer",
+          "description": "Term of the rate in ms (variable-rate: the reset period)."
+        },
+        "timestamp": {
+          "type": "integer",
+          "description": "UTC ms the rate was observed."
+        }
+      },
+      "required": [
+        "source",
+        "venue",
+        "asset",
+        "rate",
+        "compounding",
+        "tenorMs",
+        "timestamp"
+      ],
+      "additionalProperties": false
+    },
+    "CarryPoint": {
+      "description": "One point of a carry curve: an annual rate for a tenor.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/CarrySource",
+          "description": "What the rate is priced from."
+        },
+        "venue": {
+          "type": "string",
+          "description": "Venue id."
+        },
+        "symbol": {
+          "type": "string",
+          "description": "Instrument or asset."
+        },
+        "tenorMs": {
+          "type": "integer",
+          "description": "Time the rate is locked for, ms (funding: its interval; futures: time to expiry)."
+        },
+        "rate": {
+          "type": "number",
+          "description": "Annual decimal rate, ACT/365."
+        },
+        "compounding": {
+          "$ref": "#/$defs/Compounding",
+          "description": "Compounding basis of `rate`."
+        },
+        "timestamp": {
+          "type": "integer",
+          "description": "UTC ms of the observation."
+        },
+        "expiry": {
+          "type": "integer",
+          "description": "UTC ms of expiry, for dated futures."
+        }
+      },
+      "required": [
+        "source",
+        "venue",
+        "symbol",
+        "tenorMs",
+        "rate",
+        "compounding",
+        "timestamp"
+      ],
+      "additionalProperties": false
     }
   }
 }
