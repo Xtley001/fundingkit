@@ -63,6 +63,20 @@ jobs:
       - run: npm test --prefix bindings/node
       - run: npm run test:package --prefix bindings/node
       - run: npm run typecheck --prefix bindings/node
+  exec:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix bindings/exec
+      - run: npm run typecheck --prefix bindings/exec
+      - run: npm test --prefix bindings/exec
   wasm:
     runs-on: ${{ matrix.os }}
     strategy:

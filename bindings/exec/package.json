@@ -1,0 +1,28 @@
+{
+  "name": "fundingkit-exec",
+  "version": "0.0.1",
+  "description": "Two-leg funding-carry execution (Hyperliquid perp + spot hedge) with a fake venue and invariant checker for testing. Opt-in: places orders.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./testing": { "types": "./dist/testing/index.d.ts", "import": "./dist/testing/index.js" }
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "test": "npm run build && vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nktkas/hyperliquid": "^0.33.3",
+    "ethers": "^6.13.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "fast-check": "^4.11.0",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.2"
+  }
+}
