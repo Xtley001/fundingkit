@@ -120,3 +120,69 @@ pub struct CarryPosition {
     pub legs: Vec<Leg>,
     pub opened_at: i64,
 }
+
+/// What a carry-curve point is priced from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CarrySource {
+    Funding,
+    Basis,
+    Lending,
+    Borrow,
+    Staking,
+}
+
+/// How an annual rate compounds. All annual rates use ACT/365.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Compounding {
+    /// APR: growth over `t` years is `1 + r·t`.
+    Simple,
+    /// APY, compounded once a year: growth is `(1 + r)^t`.
+    Compound,
+    /// Continuously compounded: growth is `e^(r·t)`.
+    Continuous,
+}
+
+/// A dated (expiring) futures price with its spot index, from a venue.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FuturesQuote {
+    pub venue: String,
+    pub symbol: String,
+    pub base: String,
+    pub quote: String,
+    pub expiry: i64,
+    pub price: f64,
+    pub index_price: f64,
+    pub timestamp: i64,
+    pub inverse: bool,
+}
+
+/// A quoted annual rate: lending, borrowing or staking yield.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RateQuote {
+    pub source: CarrySource,
+    pub venue: String,
+    pub asset: String,
+    pub rate: f64,
+    pub compounding: Compounding,
+    pub tenor_ms: u64,
+    pub timestamp: i64,
+}
+
+/// One point of a carry curve: an annual rate for a tenor.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CarryPoint {
+    pub source: CarrySource,
+    pub venue: String,
+    pub symbol: String,
+    pub tenor_ms: u64,
+    pub rate: f64,
+    pub compounding: Compounding,
+    pub timestamp: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expiry: Option<i64>,
+}

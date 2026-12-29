@@ -99,3 +99,69 @@ export interface CarryPosition {
   /** UTC ms the position was opened. */
   openedAt: number;
 }
+
+/** What a carry-curve point is priced from. */
+export type CarrySource = "funding" | "basis" | "lending" | "borrow" | "staking";
+
+/** How an annual rate compounds (ACT/365): simple 1 + r·t, compound (1 + r)^t, continuous e^(r·t). */
+export type Compounding = "simple" | "compound" | "continuous";
+
+/** A dated (expiring) futures price with its spot index, from a venue. */
+export interface FuturesQuote {
+  /** Venue id, e.g. "binance", "okx". */
+  venue: string;
+  /** Venue-native instrument id, e.g. "BTCUSDT_261225". */
+  symbol: string;
+  /** Normalized base asset. */
+  base: string;
+  /** Normalized quote asset. */
+  quote: string;
+  /** UTC ms of delivery/expiry. */
+  expiry: number;
+  /** Futures mark price in quote currency. */
+  price: number;
+  /** Spot index price the future delivers against. */
+  indexPrice: number;
+  /** UTC ms the prices were observed. */
+  timestamp: number;
+  /** True for coin-margined (inverse) contracts. */
+  inverse: boolean;
+}
+
+/** A quoted annual rate: lending, borrowing or staking yield. */
+export interface RateQuote {
+  /** lending, borrow or staking. */
+  source: CarrySource;
+  /** Where the rate is quoted. */
+  venue: string;
+  /** Asset the rate applies to, e.g. "USDC", "ETH". */
+  asset: string;
+  /** Annual decimal rate (0.05 = 5%). */
+  rate: number;
+  /** How `rate` is quoted. */
+  compounding: Compounding;
+  /** Term of the rate in ms (variable-rate: the reset period). */
+  tenorMs: number;
+  /** UTC ms the rate was observed. */
+  timestamp: number;
+}
+
+/** One point of a carry curve: an annual rate for a tenor. */
+export interface CarryPoint {
+  /** What the rate is priced from. */
+  source: CarrySource;
+  /** Venue id. */
+  venue: string;
+  /** Instrument or asset. */
+  symbol: string;
+  /** Time the rate is locked for, ms (funding: its interval; futures: time to expiry). */
+  tenorMs: number;
+  /** Annual decimal rate, ACT/365. */
+  rate: number;
+  /** Compounding basis of `rate`. */
+  compounding: Compounding;
+  /** UTC ms of the observation. */
+  timestamp: number;
+  /** UTC ms of expiry, for dated futures. */
+  expiry?: number;
+}

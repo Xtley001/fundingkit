@@ -7,7 +7,7 @@ from fractions import Fraction
 from typing import Any
 
 import pytest
-from fundingkit_oracle import OracleError, pnl
+from fundingkit_oracle import OracleError, carry, pnl
 from fundingkit_oracle.core_math import FUNCTIONS, evaluate
 
 GOLDEN_DIR = pathlib.Path(__file__).parents[2] / "fixtures/golden"
@@ -21,7 +21,7 @@ CASES = [
 
 def test_every_function_has_golden_cases() -> None:
     covered = {fn for fn, _ in CASES} | {"to_interval"}
-    assert covered == set(FUNCTIONS) | set(pnl.FUNCTIONS)
+    assert covered == set(FUNCTIONS) | set(pnl.FUNCTIONS) | set(carry.FUNCTIONS)
 
 
 @pytest.mark.parametrize("fn,case", CASES, ids=[f"{fn}/{c['id']}" for fn, c in CASES])
@@ -36,7 +36,9 @@ def test_golden(fn: str, case: dict[str, Any]) -> None:
     assert set(out) == set(expect)
     for field, want in expect.items():
         got, _ = out[field]
-        if want is None:
+        if isinstance(want, str) and want.startswith("str:"):
+            assert got == want[4:]
+        elif want is None:
             assert got is None
         elif isinstance(want, int):
             assert got == want

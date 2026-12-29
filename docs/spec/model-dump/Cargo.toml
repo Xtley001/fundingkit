@@ -1,0 +1,13 @@
+# Prints fundingkit_schema::MODEL as JSON for docs/spec/gen_spec.py. Not published;
+# its own workspace so the root workspace and Cargo.lock are untouched.
+[package]
+name = "fundingkit-schema-model-dump"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+fundingkit-schema = { path = "../../../crates/schema" }
+serde_json = "1"
+
+[workspace]

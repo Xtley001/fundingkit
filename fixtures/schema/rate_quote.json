@@ -1,0 +1,34 @@
+{
+  "type": "RateQuote",
+  "valid": [
+    {
+      "source": "staking",
+      "venue": "lido",
+      "asset": "ETH",
+      "rate": 0.031,
+      "compounding": "compound",
+      "tenorMs": 86400000,
+      "timestamp": 1797171835002
+    }
+  ],
+  "invalid": [
+    {
+      "source": "basis2",
+      "venue": "lido",
+      "asset": "ETH",
+      "rate": 0.031,
+      "compounding": "compound",
+      "tenorMs": 86400000,
+      "timestamp": 1797171835002
+    },
+    {
+      "source": "staking",
+      "venue": "lido",
+      "asset": "ETH",
+      "rate": 0.031,
+      "compounding": "daily",
+      "tenorMs": 86400000,
+      "timestamp": 1797171835002
+    }
+  ]
+}

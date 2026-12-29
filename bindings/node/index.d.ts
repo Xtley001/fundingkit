@@ -71,6 +71,12 @@ export interface Carry {
   apr: number
 }
 
+/**
+ * Carry curve and implied rates: `name` is `implied_rate`, `convert_rate`,
+ * `funding_point`, `basis_point`, `rate_point` or `curve`; JSON in, JSON out.
+ */
+export declare function carryJson(name: string, input: string): string
+
 /** The per-`interval` Rate whose annual rate is `annual`. */
 export declare function deannualize(annual: number, method: 'simple' | 'compound', interval: string | number): Rate
 

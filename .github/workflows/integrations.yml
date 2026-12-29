@@ -1,0 +1,28 @@
+name: Integrations
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  integrations:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - packages: backtrader==1.9.78.123 vectorbt==1.2.2
+            tests: rules or backtrader or vectorbt or hummingbot
+          - packages: freqtrade==2026.11
+            tests: freqtrade
+          - packages: nautilus_trader==1.231.0
+            tests: nautilus
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python python .venv
+      - run: uv pip install maturin pytest ${{ matrix.packages }}
+      - run: uv run --no-project maturin develop --release --uv --manifest-path bindings/python/Cargo.toml
+      - run: uv run --no-project pytest bindings/integrations -k "${{ matrix.tests }}"

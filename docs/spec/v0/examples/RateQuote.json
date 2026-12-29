@@ -1,0 +1,11 @@
+[
+  {
+    "source": "staking",
+    "venue": "lido",
+    "asset": "ETH",
+    "rate": 0.031,
+    "compounding": "compound",
+    "tenorMs": 86400000,
+    "timestamp": 1797171835002
+  }
+]

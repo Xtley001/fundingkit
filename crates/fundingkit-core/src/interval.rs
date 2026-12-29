@@ -9,7 +9,7 @@ use std::fmt;
 pub struct Interval(u64);
 
 const MS: u64 = 1;
-const SECOND: u64 = 1_000 * MS;
+const SECOND: u64 = 1_000;
 const MINUTE: u64 = 60 * SECOND;
 const HOUR: u64 = 60 * MINUTE;
 const DAY: u64 = 24 * HOUR;
@@ -182,6 +182,15 @@ mod tests {
         assert!(Interval::from_ms(0).is_err());
         assert!(Interval::from_ms(Interval::MAX_MS).is_ok());
         assert!(Interval::from_ms(Interval::MAX_MS + 1).is_err());
+        let max = Interval::MAX_MS as f64;
+        assert_eq!(
+            Interval::from_ms_f64(max).unwrap().as_ms(),
+            Interval::MAX_MS
+        );
+        assert!(Interval::from_ms_f64(max + 1.0)
+            .unwrap_err()
+            .detail()
+            .contains("outside"));
         assert!(Interval::from_ms_f64(1.5).is_err());
         assert!(Interval::from_ms_f64(f64::NAN).is_err());
         assert!(Interval::from_ms_f64(-1.0).is_err());

@@ -63,6 +63,20 @@ jobs:
       - run: npm test --prefix bindings/node
       - run: npm run test:package --prefix bindings/node
       - run: npm run typecheck --prefix bindings/node
+  exec:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix bindings/exec
+      - run: npm run typecheck --prefix bindings/exec
+      - run: npm test --prefix bindings/exec
   wasm:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -77,6 +91,9 @@ jobs:
           node-version: '26'
       - run: npm ci --prefix bindings/node
       - run: rustup target add wasm32-unknown-unknown
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.15.1
       - run: npm run build:wasm --prefix bindings/node
       - run: npm run test:wasm --prefix bindings/node
       - run: npm run test:wasm-package --prefix bindings/node
@@ -102,6 +119,9 @@ jobs:
       - run: npm ci --prefix bindings/node
       - run: npm run build --prefix bindings/node
       - run: rustup target add wasm32-unknown-unknown
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.15.1
       - run: npm run build:wasm --prefix bindings/node
       - run: uv run --no-project python tools/parity/run.py
       - run: uv run --no-project python tools/parity/venues.py

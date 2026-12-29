@@ -1,0 +1,4 @@
+{'funding': 120.0, 'fees': -45.0, 'basis': 30.0, 'pricePerp': 0.0, 'priceHedge': 0.0, 'slippage': -20.0, 'total': 85.0}
+[{'timestamp': 0, 'equity': 10000.0}, {'timestamp': 86400000, 'equity': 10050.0}, {'timestamp': 172800000, 'equity': 10030.0}, {'timestamp': 259200000, 'equity': 10110.0}]
+0.0019900497512437276
+{'sharpe': 13.67521681760672, 'cagr': 2.7849248726890896, 'maxDrawdown': 0.0019900497512437276}

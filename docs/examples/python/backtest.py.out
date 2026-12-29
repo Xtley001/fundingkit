@@ -1,0 +1,5 @@
+['cooldownMs', 'entryPerHour', 'exitPerHour', 'fees', 'initialEquity', 'makerFraction', 'maxHoldMs', 'quantity', 'symbol', 'venue']
+hold 1.0
+23.419536 -233.857451 -13.829499
+-224.267414
+90 199775.732586

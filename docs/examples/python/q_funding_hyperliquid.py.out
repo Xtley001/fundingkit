@@ -1,0 +1,5 @@
+inputs: interest 0.01% per 8h, clamp band ±0.05%, example cap ±0.5% per 1h
+P=+0.0000%  rate=+0.001250% per 1h  per 1h=+0.001250%  short $10,000 receives $+0.1250 per settlement
+P=+0.0300%  rate=+0.001250% per 1h  per 1h=+0.001250%  short $10,000 receives $+0.1250 per settlement
+P=-0.1200%  rate=-0.008750% per 1h  per 1h=-0.008750%  short $10,000 receives $-0.8750 per settlement
+P=+2.0000%  rate=+0.243750% per 1h  per 1h=+0.243750%  short $10,000 receives $+24.3750 per settlement

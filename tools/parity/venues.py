@@ -7,6 +7,7 @@ import json
 import random
 import struct
 import subprocess
+import os
 import sys
 import tempfile
 from fractions import Fraction
@@ -52,13 +53,16 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "cases.json"
         path.write_text(json.dumps([a for a, _, _ in data]))
+        packed = os.environ.get("FUNDINGKIT_PACKED_MODULES")
+        native = Path(packed) / "fundingkit" if packed else ROOT / "bindings/node"
+        wasm = Path(packed) / "fundingkit-wasm" if packed else ROOT / "bindings/wasm/pkg"
         js = str(ROOT/"tools/parity/venues_adapter.cjs")
         py = str(ROOT/"tools/parity/venues_adapter.py")
         cmds = [
             ["cargo","run","--quiet","-p","fundingkit-parity","--bin","venue_probe","--",str(path)],
             [sys.executable,py,str(path)],
-            ["node",js,str(ROOT/"bindings/node/index.js"),str(path)],
-            ["node",js,str(ROOT/"bindings/wasm/pkg/fundingkit_wasm.js"),str(path)],
+            ["node",js,str(native/"index.js"),str(path)],
+            ["node",js,str(wasm/"fundingkit_wasm.js"),str(path)],
         ]
         for i, cmd in enumerate(cmds):
             results = json.loads(subprocess.check_output(cmd, cwd=ROOT))

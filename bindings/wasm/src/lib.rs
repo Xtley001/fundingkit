@@ -226,6 +226,13 @@ pub fn backtest_json(input: &str) -> Result<String, JsError> {
     fundingkit::backtest::backtest_json(input).map_err(|e| err(&e))
 }
 
+/// Carry curve and implied rates: `name` is `implied_rate`, `convert_rate`,
+/// `funding_point`, `basis_point`, `rate_point` or `curve`; JSON in, JSON out.
+#[wasm_bindgen(js_name=carryJson)]
+pub fn carry_json(name: &str, input: &str) -> Result<String, JsError> {
+    fundingkit::carry::carry_json(name, input).map_err(|e| err(&e))
+}
+
 /// P&L attribution, equity curves and metrics: `name` is `attribute`,
 /// `attribute_ledger`, `equity_curve` or `metrics`; JSON in, JSON out.
 #[wasm_bindgen(js_name=pnlJson)]

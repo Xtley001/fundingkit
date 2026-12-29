@@ -315,6 +315,164 @@ class CarryPosition:
         return out
 
 
+CarrySource = Literal["funding", "basis", "lending", "borrow", "staking"]
+"""What a carry-curve point is priced from."""
+_CARRY_SOURCE_VALUES: Tuple[str, ...] = ("funding", "basis", "lending", "borrow", "staking",)
+
+
+Compounding = Literal["simple", "compound", "continuous"]
+"""How an annual rate compounds (ACT/365): simple 1 + r·t, compound (1 + r)^t, continuous e^(r·t)."""
+_COMPOUNDING_VALUES: Tuple[str, ...] = ("simple", "compound", "continuous",)
+
+
+@dataclass(frozen=True, kw_only=True)
+class FuturesQuote:
+    """A dated (expiring) futures price with its spot index, from a venue."""
+
+    venue: str
+    """Venue id, e.g. "binance", "okx"."""
+    symbol: str
+    """Venue-native instrument id, e.g. "BTCUSDT_261225"."""
+    base: str
+    """Normalized base asset."""
+    quote: str
+    """Normalized quote asset."""
+    expiry: int
+    """UTC ms of delivery/expiry."""
+    price: float
+    """Futures mark price in quote currency."""
+    index_price: float
+    """Spot index price the future delivers against."""
+    timestamp: int
+    """UTC ms the prices were observed."""
+    inverse: bool
+    """True for coin-margined (inverse) contracts."""
+
+    @classmethod
+    def from_dict(cls, d: Mapping[str, Any]) -> FuturesQuote:
+        _check_keys(d, ("venue", "symbol", "base", "quote", "expiry", "price", "indexPrice", "timestamp", "inverse",), ("venue", "symbol", "base", "quote", "expiry", "price", "indexPrice", "timestamp", "inverse",), "FuturesQuote")
+        return cls(
+            venue=_str(d["venue"], "venue"),
+            symbol=_str(d["symbol"], "symbol"),
+            base=_str(d["base"], "base"),
+            quote=_str(d["quote"], "quote"),
+            expiry=_int(d["expiry"], "expiry"),
+            price=_float(d["price"], "price"),
+            index_price=_float(d["indexPrice"], "indexPrice"),
+            timestamp=_int(d["timestamp"], "timestamp"),
+            inverse=_bool(d["inverse"], "inverse"),
+        )
+
+    def to_dict(self) -> Dict[str, Any]:
+        out: Dict[str, Any] = {
+            "venue": self.venue,
+            "symbol": self.symbol,
+            "base": self.base,
+            "quote": self.quote,
+            "expiry": self.expiry,
+            "price": self.price,
+            "indexPrice": self.index_price,
+            "timestamp": self.timestamp,
+            "inverse": self.inverse,
+        }
+        return out
+
+
+@dataclass(frozen=True, kw_only=True)
+class RateQuote:
+    """A quoted annual rate: lending, borrowing or staking yield."""
+
+    source: CarrySource
+    """lending, borrow or staking."""
+    venue: str
+    """Where the rate is quoted."""
+    asset: str
+    """Asset the rate applies to, e.g. "USDC", "ETH"."""
+    rate: float
+    """Annual decimal rate (0.05 = 5%)."""
+    compounding: Compounding
+    """How ``rate`` is quoted."""
+    tenor_ms: int
+    """Term of the rate in ms (variable-rate: the reset period)."""
+    timestamp: int
+    """UTC ms the rate was observed."""
+
+    @classmethod
+    def from_dict(cls, d: Mapping[str, Any]) -> RateQuote:
+        _check_keys(d, ("source", "venue", "asset", "rate", "compounding", "tenorMs", "timestamp",), ("source", "venue", "asset", "rate", "compounding", "tenorMs", "timestamp",), "RateQuote")
+        return cls(
+            source=_enum(d["source"], _CARRY_SOURCE_VALUES, "source"),
+            venue=_str(d["venue"], "venue"),
+            asset=_str(d["asset"], "asset"),
+            rate=_float(d["rate"], "rate"),
+            compounding=_enum(d["compounding"], _COMPOUNDING_VALUES, "compounding"),
+            tenor_ms=_int(d["tenorMs"], "tenorMs"),
+            timestamp=_int(d["timestamp"], "timestamp"),
+        )
+
+    def to_dict(self) -> Dict[str, Any]:
+        out: Dict[str, Any] = {
+            "source": self.source,
+            "venue": self.venue,
+            "asset": self.asset,
+            "rate": self.rate,
+            "compounding": self.compounding,
+            "tenorMs": self.tenor_ms,
+            "timestamp": self.timestamp,
+        }
+        return out
+
+
+@dataclass(frozen=True, kw_only=True)
+class CarryPoint:
+    """One point of a carry curve: an annual rate for a tenor."""
+
+    source: CarrySource
+    """What the rate is priced from."""
+    venue: str
+    """Venue id."""
+    symbol: str
+    """Instrument or asset."""
+    tenor_ms: int
+    """Time the rate is locked for, ms (funding: its interval; futures: time to expiry)."""
+    rate: float
+    """Annual decimal rate, ACT/365."""
+    compounding: Compounding
+    """Compounding basis of ``rate``."""
+    timestamp: int
+    """UTC ms of the observation."""
+    expiry: Optional[int] = None
+    """UTC ms of expiry, for dated futures."""
+
+    @classmethod
+    def from_dict(cls, d: Mapping[str, Any]) -> CarryPoint:
+        _check_keys(d, ("source", "venue", "symbol", "tenorMs", "rate", "compounding", "timestamp",), ("source", "venue", "symbol", "tenorMs", "rate", "compounding", "timestamp", "expiry",), "CarryPoint")
+        return cls(
+            source=_enum(d["source"], _CARRY_SOURCE_VALUES, "source"),
+            venue=_str(d["venue"], "venue"),
+            symbol=_str(d["symbol"], "symbol"),
+            tenor_ms=_int(d["tenorMs"], "tenorMs"),
+            rate=_float(d["rate"], "rate"),
+            compounding=_enum(d["compounding"], _COMPOUNDING_VALUES, "compounding"),
+            timestamp=_int(d["timestamp"], "timestamp"),
+            expiry=_int(d["expiry"], "expiry") if d.get("expiry") is not None else None,
+        )
+
+    def to_dict(self) -> Dict[str, Any]:
+        out: Dict[str, Any] = {
+            "source": self.source,
+            "venue": self.venue,
+            "symbol": self.symbol,
+            "tenorMs": self.tenor_ms,
+            "rate": self.rate,
+            "compounding": self.compounding,
+            "timestamp": self.timestamp,
+        }
+        if self.expiry is not None:
+            out["expiry"] = self.expiry
+        return out
+
+
 __all__ = [
     "SCHEMA_VERSION",
     "FundingRate",
@@ -325,4 +483,9 @@ __all__ = [
     "Side",
     "Leg",
     "CarryPosition",
+    "CarrySource",
+    "Compounding",
+    "FuturesQuote",
+    "RateQuote",
+    "CarryPoint",
 ]

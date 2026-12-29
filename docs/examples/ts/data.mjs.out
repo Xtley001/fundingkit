@@ -1,0 +1,13 @@
+request /info fundingHistory BTC
+24 {
+  venue: 'hyperliquid',
+  symbol: 'BTC',
+  base: 'BTC',
+  quote: 'USD',
+  rate: 0.0000086497,
+  intervalMs: 3600000,
+  timestamp: 1796882400031,
+  predicted: false,
+  premium: -0.0004308022
+}
+[ 'bybit', 'hyperliquid', 'okx' ]

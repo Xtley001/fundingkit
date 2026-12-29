@@ -8,7 +8,7 @@ mistaken for an 8h one::
     Rate(0.0008, "8h")
 """
 
-from . import data, datasets, margin, pnl, schema, stats
+from . import carry, data, datasets, margin, pnl, schema, stats
 from ._native import (
     Carry,
     Fees,
@@ -46,6 +46,7 @@ __all__ = [
     "backtest",
     "backtest_json",
     "breakeven_hours",
+    "carry",
     "data",
     "datasets",
     "deannualize",

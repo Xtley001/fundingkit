@@ -1,0 +1,39 @@
+{
+  "type": "FuturesQuote",
+  "valid": [
+    {
+      "venue": "binance",
+      "symbol": "BTCUSD_261225",
+      "base": "BTC",
+      "quote": "USD",
+      "expiry": 1798185600000,
+      "price": 47884.28957899,
+      "indexPrice": 47864.0569778,
+      "timestamp": 1797171835002,
+      "inverse": true
+    }
+  ],
+  "invalid": [
+    {
+      "venue": "binance",
+      "symbol": "BTCUSD_261225",
+      "base": "BTC",
+      "quote": "USD",
+      "expiry": 1798185600000,
+      "price": 47884.28957899,
+      "indexPrice": 47864.0569778,
+      "timestamp": 1797171835002,
+      "inverse": "yes"
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSD_261225",
+      "base": "BTC",
+      "quote": "USD",
+      "price": 47884.28957899,
+      "indexPrice": 47864.0569778,
+      "timestamp": 1797171835002,
+      "inverse": true
+    }
+  ]
+}

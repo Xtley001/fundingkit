@@ -1,0 +1,8 @@
+28800000 ms
+0.0000125
+0.1095
+0.11571396279168664
+0.0001
+0.0023
+Some(23.0)
+error: invalid_interval: interval must be > 0 ms

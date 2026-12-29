@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import adapters
+import contract
 import record
 import transport
 from drift import report
@@ -167,3 +168,20 @@ def test_client_moves_to_the_alternate_bybit_host_on_a_network_failure(monkeypat
     assert client("/v5/market/time") == {"retCode": 0, "result": {}}
     assert seen == ["api.bybit.com", "api.bytick.com"]
     assert client.base == "https://api.bytick.com"
+
+
+def test_contract_reports_adapter_issue(monkeypatch):
+    issue = adapters.Issue("BTCUSDT", "HTTP 451")
+    monkeypatch.setitem(adapters.ADAPTERS, "binance", lambda *_: iter([issue]))
+    with pytest.raises(RuntimeError, match="binance.*BTCUSDT.*HTTP 451"):
+        contract.check("binance")
+
+
+def test_contract_requires_both_observation_types(monkeypatch):
+    settled = row(T0)
+    predicted = row(T0, predicted=True, nextFundingTime=T0 + HOUR)
+    monkeypatch.setitem(adapters.ADAPTERS, "hyperliquid", lambda *_: iter([[settled]]))
+    with pytest.raises(ValueError, match="missing prediction"):
+        contract.check("hyperliquid")
+    monkeypatch.setitem(adapters.ADAPTERS, "hyperliquid", lambda *_: iter([[settled], [predicted]]))
+    contract.check("hyperliquid")

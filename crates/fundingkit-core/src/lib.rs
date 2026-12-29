@@ -17,7 +17,7 @@
 #![forbid(unsafe_code)]
 
 mod annualize;
-mod carry;
+pub mod carry;
 mod error;
 mod fees;
 mod interval;

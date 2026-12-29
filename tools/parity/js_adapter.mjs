@@ -6,9 +6,10 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const dispatch = require("./js_dispatch.cjs");
 const [runtime, path] = process.argv.slice(2);
+const packed = process.env.FUNDINGKIT_PACKED_MODULES;
 const lib =
-  runtime === "node" ? require("../../bindings/node/index.js")
-  : runtime === "wasm" ? require("../../bindings/wasm/pkg/fundingkit_wasm.js")
+  runtime === "node" ? require(packed ? packed + "/fundingkit/index.js" : "../../bindings/node/index.js")
+  : runtime === "wasm" ? require(packed ? packed + "/fundingkit-wasm/fundingkit_wasm.js" : "../../bindings/wasm/pkg/fundingkit_wasm.js")
   : (() => { throw new Error(`unknown runtime ${runtime}`); })();
 
 const run = dispatch(lib);

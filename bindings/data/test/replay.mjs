@@ -73,3 +73,15 @@ export async function replay(venue) {
     return {current: rates, history: settled, stream: frames}
   } finally { await server.close() }
 }
+
+/** Dated futures from a recorded cassette (calls matched on path, body and params). */
+export async function replayFutures(venue, base) {
+  const tape = JSON.parse(gunzipSync(read(venue + '-futures.json.gz')))
+  async function request(path, body, params = {}) {
+    const call = tape.calls.find(c => c.path === path && JSON.stringify(c.params) === JSON.stringify(params))
+    assert.ok(call, path)
+    assert.deepEqual(body ?? null, call.body)
+    return call.response
+  }
+  return adapter(venue, {request}).futures(base)
+}

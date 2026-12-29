@@ -93,7 +93,7 @@ impl Attribution {
             (price_perp + 0.0, price_hedge + 0.0, slippage + 0.0);
         let total = checked(
             "total P&L",
-            funding + fees + basis + price_perp + price_hedge + slippage + 0.0,
+            funding + fees + basis + price_perp + price_hedge + slippage,
         )?;
         Ok(Self {
             funding,
@@ -177,11 +177,8 @@ pub fn attribute(position: &HedgedPosition) -> Result<Attribution, Error> {
     let dp = checked("perp move", perp.reference.1 - perp.reference.0)?;
     let dh = checked("hedge move", hedge.reference.1 - hedge.reference.0)?;
     // Matched quantity, signed like the hedge leg.
-    let (s, m) = if perp.q * hedge.q < 0.0 {
-        (hedge.q.signum(), perp.q.abs().min(hedge.q.abs()))
-    } else {
-        (1.0, 0.0)
-    };
+    let s = hedge.q.signum();
+    let m = (-s * perp.q).clamp(0.0, hedge.q.abs());
     let basis = checked("basis", s * (m * (dh - dp)))?;
     let price_perp = checked("perp price P&L", (perp.q + s * m) * dp)?;
     let price_hedge = checked("hedge price P&L", (hedge.q - s * m) * dh)?;

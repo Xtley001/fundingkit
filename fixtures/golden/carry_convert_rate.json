@@ -1,0 +1,58 @@
+{
+ "function": "carry_convert_rate",
+ "description": "Restate an annual rate on another compounding basis with the same growth over the tenor.",
+ "derivation": "5% simple over one year grows 1.05: the same 5% compounded annually, ln(1.05) continuous. 4% continuous over 182.5 days (t = 0.5): growth e^0.02; simple = (e^0.02 - 1) / 0.5. Decimal to 45 digits.",
+ "tolerance": {
+  "relative": 1e-12
+ },
+ "cases": [
+  {
+   "id": "year-simple-to-compound",
+   "args": {
+    "rate": 0.05,
+    "from": "simple",
+    "to": "compound",
+    "tenorMs": 31536000000
+   },
+   "expect": {
+    "rate": "0.05"
+   }
+  },
+  {
+   "id": "year-simple-to-continuous",
+   "args": {
+    "rate": 0.05,
+    "from": "simple",
+    "to": "continuous",
+    "tenorMs": 31536000000
+   },
+   "expect": {
+    "rate": "0.0487901641694320030653744042231646586079736644"
+   }
+  },
+  {
+   "id": "half-year-continuous-to-simple",
+   "args": {
+    "rate": 0.04,
+    "from": "continuous",
+    "to": "simple",
+    "tenorMs": 15768000000
+   },
+   "expect": {
+    "rate": "0.04040268005351162032028784096630287060701798"
+   }
+  },
+  {
+   "id": "total-loss",
+   "args": {
+    "rate": -1,
+    "from": "compound",
+    "to": "simple",
+    "tenorMs": 31536000000
+   },
+   "expect": {
+    "error": "invalid_argument"
+   }
+  }
+ ]
+}

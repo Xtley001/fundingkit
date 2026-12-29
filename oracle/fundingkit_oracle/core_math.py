@@ -281,6 +281,6 @@ FUNCTIONS: dict[str, Callable[[dict[str, Any]], Out]] = {
 def evaluate(function: str, args: dict[str, Any]) -> Out:
     if function in FUNCTIONS:
         return FUNCTIONS[function](args)
-    from . import pnl  # L6 oracles share the same output shape
+    from . import carry, pnl  # L6 oracles share the same output shape
 
-    return pnl.FUNCTIONS[function](args)  # type: ignore[return-value]
+    return {**pnl.FUNCTIONS, **carry.FUNCTIONS}[function](args)  # type: ignore[return-value]
